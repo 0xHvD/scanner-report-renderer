@@ -1,0 +1,22 @@
+# build output
+bin/
+obj/
+publish/
+
+# generated documents (contain confidential directory data)
+reports/
+*-Report.html
+*-Appendix.html
+*-Anhang.html
+*-Dashboard.html
+
+# IDE and OS
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+.DS_Store
+
+# test results
+TestResults/
