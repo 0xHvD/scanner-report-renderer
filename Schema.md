@@ -2,8 +2,8 @@
 
 The report renderer reads **one** input: the findings file (`*-Findings.json`) of the AD-Security-Scanner Basic or Advanced. This page
 describes how that file has to look so that the renderer can read it. It is derived from the reader
-([`FindingsReader.cs`](src/ADSecurityScanner.Report/Model/FindingsReader.cs)) and the model
-([`ScanModel.cs`](src/ADSecurityScanner.Report/Model/ScanModel.cs)); the complete schema, including fields the renderer ignores, is
+([`findings_reader.py`](adsr_report/model/findings_reader.py)) and the model
+([`scan_model.py`](adsr_report/model/scan_model.py)); the complete schema, including fields the renderer ignores, is
 `docs/schema/findings.schema.json` in the scanner repository. A short summary is in [`docs/findings-contract.md`](docs/findings-contract.md),
 and complete files are in [`example/`](example/).
 

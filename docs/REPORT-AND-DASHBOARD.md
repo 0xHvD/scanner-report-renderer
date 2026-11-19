@@ -17,10 +17,10 @@ Statusquadrate Rot/Gelb/Grün. Übernommen ist nur die Gestaltung, nicht Inhalt 
 | Maßnahmenplan | Arbeitspakete in drei Phasen mit Verantwortlichem, Aufwand und Index nach dem Paket |
 | Methodik | Ablauf, Bewertungsskala, Hinweise zur Interpretation |
 | Anhang | je offenem Befund: betroffene Objekte, Risiko, Maßnahmen, Referenzen |
-| Schlussseite | Aussage, Adresse und Kontakt aus `src/ADSecurityScanner.Report/Resources/branding.json` |
+| Schlussseite | Aussage, Adresse und Kontakt aus `adsr_report/resources/branding.json` |
 
 Ein eingebettetes Skript verteilt die Kapitel auf feste Seiten, setzt Fortsetzungsköpfe und nummeriert „n / N“. Ohne Skript bleiben
-die Kapitel als lange Seiten lesbar. Firmendaten und Logo stehen in `src/ADSecurityScanner.Report/Resources/`.
+die Kapitel als lange Seiten lesbar. Firmendaten und Logo stehen in `adsr_report/resources/`.
 
 ## Das interaktive Dashboard
 
@@ -59,8 +59,8 @@ Maßnahmenplan. Sie fließen nicht in den Index ein, der allein aus den automati
 | Markdown | Kopftabelle, Übersichtstabelle, Details je Befund (für Wiki/Ticket) |
 | XML | Namensraum `urn:r-tec:ad-security-scanner:export:1`, ein `<finding>` je Befund |
 
-Die Formate erzeugt `Resources/dashboard-export.js` ohne Bibliothek im Browser (XLSX als SpreadsheetML in einem ZIP).
+Die Formate erzeugt `adsr_report/resources/dashboard-export.js` ohne Bibliothek im Browser (XLSX als SpreadsheetML in einem ZIP).
 
-Umsetzung: `Rendering/DashboardRenderer.cs` bereitet die Ergebnisse übersetzt als JSON auf
-(`<script type="application/json" id="dashboard-data">`); `Resources/dashboard.js` und `dashboard.css` zeichnen die Ansichten
+Umsetzung: `adsr_report/rendering/dashboard_renderer.py` bereitet die Ergebnisse übersetzt als JSON auf
+(`<script type="application/json" id="dashboard-data">`); `adsr_report/resources/dashboard.js` und `dashboard.css` zeichnen die Ansichten
 ohne Fremdbibliothek. `--anonymize` wirkt auch auf das Dashboard.

@@ -1,5 +1,5 @@
-"""Text helpers that reproduce the output of the .NET functions the C# renderer uses (WebUtility.HtmlEncode,
-System.Text.Json encoders, number and date formatting), so that both renderers write the same documents."""
+"""Text helpers for HTML encoding, JSON encoding and number and date formatting, so that the documents are written
+byte for byte as the reference documents in example/."""
 
 from __future__ import annotations
 

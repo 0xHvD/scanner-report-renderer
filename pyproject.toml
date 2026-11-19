@@ -11,8 +11,6 @@ license = { text = "Proprietary" }
 authors = [{ name = "Henri van Dorsten" }]
 dependencies = []
 
-
-
 [project.scripts]
 AD-Security-Scanner-Report = "adsr_report.cli:main"
 

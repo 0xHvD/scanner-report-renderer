@@ -13,10 +13,14 @@ repository. The documents have the language of the file (`metadata.language`).
 
 ## Usage
 
+Python 3.10 or newer, standard library only (no dependencies):
+
 ```bash
-dotnet run --project src/ADSecurityScanner.Report -- reports/AD-Security-Scanner-Basic-20261118-120000-Findings.json \
+python -m adsr_report reports/AD-Security-Scanner-Basic-20261118-120000-Findings.json \
     --customer "Contoso GmbH" --author "Max Muster" --output-dir out/
 ```
+
+Or install it (`pip install .`) and run `AD-Security-Scanner-Report`.
 
 | Option | Meaning |
 | --- | --- |
@@ -28,41 +32,22 @@ dotnet run --project src/ADSecurityScanner.Report -- reports/AD-Security-Scanner
 
 Exit codes: 0 done, 1 error (for example an unreadable file or an unsupported layout version), 2 invalid command line.
 
-The renderer also exists as a Python port in [`python/`](python/) (same options, same documents, no dependencies; Python 3.10 or newer):
-
-```bash
-cd python
-python -m adsr_report ../reports/AD-Security-Scanner-Basic-20261118-120000-Findings.json \
-    --customer "Contoso GmbH" --author "Max Muster" --output-dir out/
-```
-
-Publish as a single executable: `dotnet publish src/ADSecurityScanner.Report -c Release -r win-x64 --self-contained true /p:PublishSingleFile=true -o publish`.
-
 ## Development
 
 ```bash
-dotnet build ADSecurityScannerReport.slnx
-dotnet test
-```
-
-Python port (standard library only):
-
-```bash
-cd python
 python -m unittest discover -s tests -t .
 ```
 
-The tests include a comparison with the documents in `example/`, which the C# renderer wrote: the Python documents have to be identical byte for byte.
+The tests include a comparison with the documents in `example/`: the documents the renderer writes have to be identical byte for byte.
 
 ```text
-python/
-  adsr_report/  the Python port: model/, rendering/, resources/ (copy of the C# resources), cli.py
-  tests/        unittest tests; the findings files come from tests/ADSecurityScanner.Report.Tests/Fixtures and example/
-src/ADSecurityScanner.Report/
-  Model/        the model of the findings file and its reader
-  Rendering/    report, appendix and dashboard
-  Resources/    CSS, scripts, fonts, logo and branding.json (company data of the cover and the closing page)
-tests/          renderer tests with small findings files in Fixtures/
+adsr_report/
+  model/        the model of the findings file and its reader
+  rendering/    report, appendix and dashboard
+  resources/    CSS, scripts, fonts, logo and branding.json (company data of the cover and the closing page)
+  cli.py        command line
+tests/          unittest tests with small findings files in fixtures/
+example/        example documents built from simulated scanner data
 docs/           contract, structure of the report, report and dashboard
 ```
 

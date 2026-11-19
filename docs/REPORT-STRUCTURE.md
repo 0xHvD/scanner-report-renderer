@@ -30,7 +30,7 @@ The check categories are an inventory (eleven of them); the areas are a way to *
 | Policies and hardening | SYSVOL, Group Policy hygiene, domain-wide settings, hardening of clients and servers, the baselines |
 | Operations and logging | audit and logging, recovery and replication, unsupported and unused systems |
 
-The area of a check is the area of its **work package** (`Resources/action-plan.json`, field `area`); a check that no package lists gets the area of its
+The area of a check is the area of its **work package** (`Resources/action-plan.json` (of the scanner), field `area`); a check that no package lists gets the area of its
 category (`categoryAreas`). The area index uses the same formula and critical gate as the overall index, over the checks of the area; it is shown with
 the grade bands of the overall index. The overall index itself is **not** the minimum of the areas: it is still the weighted index with the critical gate
 ([`SCORING.md`](SCORING.md)), so that figures of earlier runs stay comparable. The report names the weakest area next to it.

@@ -1,7 +1,6 @@
 # build output
-bin/
-obj/
-publish/
+build/
+dist/
 
 # generated documents (contain confidential directory data)
 reports/
@@ -11,15 +10,9 @@ reports/
 *-Dashboard.html
 
 # IDE and OS
-.vs/
 .idea/
 .vscode/
-*.user
-*.suo
 .DS_Store
-
-# test results
-TestResults/
 
 # keep the example documents (simulated data, no real directory)
 !example/**

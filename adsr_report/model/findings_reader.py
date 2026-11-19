@@ -37,7 +37,7 @@ class InvalidDataError(Exception):
 def read(path: str) -> ScanData:
     try:
         with open(path, "r", encoding="utf-8-sig") as stream:
-            # parse_float=Decimal keeps the scale of numbers such as 9.0, as the C# decimal does
+            # parse_float=Decimal keeps the scale of numbers such as 9.0
             document = json.load(stream, parse_float=Decimal)
     except (json.JSONDecodeError, UnicodeDecodeError) as ex:
         raise InvalidDataError(f"'{path}' is not valid JSON: {ex}") from ex
@@ -91,7 +91,7 @@ def _completed_at(value: Any) -> datetime:
     text = value.strip()
     if text.endswith(("Z", "z")):
         text = text[:-1] + "+00:00"
-    # .NET writes up to 7 fractional digits, Python reads at most 6
+    # the scanner writes up to 7 fractional digits, Python reads at most 6
     text = re.sub(r"(\.\d{6})\d+", r"\1", text)
     try:
         return datetime.fromisoformat(text)

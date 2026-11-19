@@ -11,15 +11,15 @@ import time
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "python"))
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 
 from adsr_report.cli import main  # noqa: E402
 from adsr_report.model import CheckOutcome, InvalidDataError, ReportOptions, ScanData, ScanProfile, read  # noqa: E402
 from adsr_report.rendering import DashboardRenderer, ReportPart, ReportRenderer, markdown_lite  # noqa: E402
 from adsr_report.rendering.text import fmt_num, html_encode, json_default, json_relaxed  # noqa: E402
 
-FIXTURES = ROOT / "tests" / "ADSecurityScanner.Report.Tests" / "Fixtures"
+FIXTURES = ROOT / "tests" / "fixtures"
 EXAMPLES = ROOT / "example"
 LANGUAGES = ("en", "de")
 
@@ -122,7 +122,7 @@ class RendererTests(unittest.TestCase):
 
 
 class PiecesTests(unittest.TestCase):
-    """The functions that reproduce what the C# renderer gets from .NET."""
+    """The text helpers (HTML encoding, number and date formats)."""
 
     def test_html_encode_matches_webutility(self):
         self.assertEqual("a&lt;b&gt;&amp;&quot;&#39;", html_encode("a<b>&\"'"))
@@ -143,11 +143,11 @@ class PiecesTests(unittest.TestCase):
     def test_a_numbered_list_keeps_its_number(self):
         self.assertIn('<ol start="3">', markdown_lite.to_html("3. three\n4. four"))
 
-    def test_number_formats_match_dotnet(self):
+    def test_number_formats(self):
         self.assertEqual("125.66", fmt_num(125.66370614359172, 2))
         self.assertEqual("160", fmt_num(160.0, 0))
         self.assertEqual("97.5", fmt_num(97.5, 1))
-        self.assertEqual("0.13", fmt_num(0.125, 2))   # .NET rounds halves away from zero
+        self.assertEqual("0.13", fmt_num(0.125, 2))   # halves are rounded away from zero
 
     def test_json_encoders_match_system_text_json(self):
         self.assertEqual('{"a":"M\\u00FCller \\u0026 \\u003CCo\\u003E \\u0027x\\u0027"}', json_default({"a": "Müller & <Co> 'x'"}))
@@ -182,7 +182,7 @@ class CommandLineTests(unittest.TestCase):
 
 @unittest.skipUnless(hasattr(time, "tzset"), "needs time.tzset")
 class GoldenFileTests(unittest.TestCase):
-    """The documents of the C# renderer (example/) are the reference: the Python documents have to be identical byte for byte."""
+    """The documents in example/ are the reference: the Python documents have to be identical byte for byte."""
 
     def setUp(self):
         # the example documents were written in Central European time
@@ -197,7 +197,7 @@ class GoldenFileTests(unittest.TestCase):
             os.environ["TZ"] = self._tz
         time.tzset()
 
-    def test_the_documents_are_identical_to_the_examples_of_the_csharp_renderer(self):
+    def test_the_documents_are_identical_to_the_examples(self):
         cases = [
             ("basic-en", "Basic-en", "Example Ltd", ["Report", "Appendix", "Dashboard"]),
             ("advanced-de", "Advanced-de", "Beispiel GmbH", ["Report", "Anhang", "Dashboard"]),

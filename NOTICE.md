@@ -1,7 +1,7 @@
 AD-Security-Scanner Report Renderer
 Copyright 2026 Henri van Dorsten
 
-Bundled third-party material in the documents of the report renderer (src/ADSecurityScanner.Report/Resources):
+Bundled third-party material in the documents of the report renderer (adsr_report/resources):
 
 * DM Mono, Copyright 2020 The DM Mono Project Authors, licensed under the SIL Open Font
   License 1.1 (DM-Mono-OFL.txt in the same folder). The font is embedded in the documents.
