@@ -20,3 +20,6 @@ reports/
 
 # test results
 TestResults/
+
+# keep the example documents (simulated data, no real directory)
+!example/**
