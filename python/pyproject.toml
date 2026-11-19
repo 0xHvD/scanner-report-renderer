@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "adsr-report"
+version = "1.0.0"
+description = "Report, technical appendix and dashboard from the findings file of the AD-Security-Scanner"
+requires-python = ">=3.10"
+license = { text = "Proprietary" }
+authors = [{ name = "Henri van Dorsten" }]
+dependencies = []
+
+
+
+[project.scripts]
+AD-Security-Scanner-Report = "adsr_report.cli:main"
+
+[tool.setuptools]
+packages = ["adsr_report", "adsr_report.model", "adsr_report.rendering"]
+
+[tool.setuptools.package-data]
+adsr_report = ["resources/*"]
+

@@ -1,0 +1,104 @@
+"""The command line of the report renderer. Exit codes: 0 done, 1 error, 2 invalid command line."""
+
+from __future__ import annotations
+
+import os
+import sys
+from typing import Optional, Sequence
+
+from .model import InvalidDataError, ReportOptions, read
+from .rendering import DashboardRenderer, ReportPart, ReportRenderer
+
+_PARTS = ("report", "appendix", "dashboard")
+
+
+def main(argv: Optional[Sequence[str]] = None) -> int:
+    args = list(sys.argv[1:] if argv is None else argv)
+    try:
+        return _run(args)
+    except (InvalidDataError, OSError) as ex:
+        print(f"[ERROR] {ex}", file=sys.stderr)
+        return 1
+
+
+def _run(args: list[str]) -> int:
+    if not args or any(a in ("--help", "-h", "-?") for a in args):
+        _print_usage()
+        return 2 if not args else 0
+
+    inputs: list[str] = []
+    output_dir: Optional[str] = None
+    customer: Optional[str] = None
+    author: Optional[str] = None
+    parts = set(_PARTS)
+    i = 0
+    while i < len(args):
+        arg = args[i]
+        has_value = i + 1 < len(args)
+        if arg == "--output-dir" and has_value:
+            i += 1
+            output_dir = args[i]
+        elif arg == "--customer" and has_value:
+            i += 1
+            customer = args[i]
+        elif arg == "--author" and has_value:
+            i += 1
+            author = args[i]
+        elif arg == "--only" and has_value:
+            i += 1
+            parts = {p.strip().lower() for p in args[i].split(",") if p.strip()}
+            if not parts or any(p not in _PARTS for p in parts):
+                return _usage("--only takes report, appendix and dashboard, separated by commas.")
+        elif arg.startswith("--"):
+            return _usage(f"Unknown option or missing value: '{arg}'.")
+        else:
+            inputs.append(arg)
+        i += 1
+
+    if not inputs:
+        return _usage("No findings file given.")
+
+    options = ReportOptions(customer, author)
+    for source in inputs:
+        data = read(source)
+        directory = output_dir if output_dir is not None else (os.path.dirname(os.path.abspath(source)) or ".")
+        os.makedirs(directory, exist_ok=True)
+        name = os.path.basename(source)
+        stem = name[: -len("-Findings.json")] if name.lower().endswith("-findings.json") else os.path.splitext(name)[0]
+        german = data.language.lower() == "de"
+
+        if "report" in parts:
+            ReportRenderer().write_to_file(data, os.path.join(directory, stem + "-Report.html"), options, ReportPart.MAIN)
+            print(f"Report written to {os.path.join(directory, stem + '-Report.html')}")
+
+        if "appendix" in parts:
+            path = os.path.join(directory, stem + ("-Anhang.html" if german else "-Appendix.html"))
+            ReportRenderer().write_to_file(data, path, options, ReportPart.APPENDIX)
+            print(f"Technical appendix written to {path}")
+
+        if "dashboard" in parts:
+            path = os.path.join(directory, stem + "-Dashboard.html")
+            DashboardRenderer().write_to_file(data, path, options)
+            print(f"Dashboard written to {path}")
+
+    return 0
+
+
+def _usage(message: str) -> int:
+    print(f"[ERROR] {message}", file=sys.stderr)
+    _print_usage()
+    return 2
+
+
+def _print_usage() -> None:
+    print("AD-Security-Scanner report renderer")
+    print()
+    print("Usage: AD-Security-Scanner-Report <findings.json> [<findings.json> ...] [--output-dir <folder>] [--customer <name>] [--author <name>] [--only report,appendix,dashboard]")
+    print()
+    print("  <findings.json>  findings file of the AD-Security-Scanner Basic or Advanced (layout version 3.x); the language of the file is the language of the documents")
+    print("  --output-dir     folder of the documents (default: the folder of the findings file)")
+    print("  --customer       name of the customer on the cover (default: the domain)")
+    print("  --author         author on the cover")
+    print("  --only           write only some documents: report (HTML for printing to PDF), appendix (technical appendix), dashboard (interactive)")
+    print()
+    print("Exit codes: 0 done, 1 error, 2 invalid command line.")
