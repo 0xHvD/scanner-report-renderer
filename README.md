@@ -8,7 +8,7 @@ Makes the documents of an assessment from the findings file (JSON) of the AD-Sec
 | Technical appendix | `<name>-Appendix.html` / `-Anhang.html` | Affected objects, risk, remediation and references of every open finding. Print it to PDF as well. |
 | Dashboard | `<name>-Dashboard.html` | Interactive, self-contained, works offline: overview, audit areas, all findings with filters, attack paths, action plan, manual review, exports. |
 
-The renderer knows nothing but the findings file ([`docs/findings-contract.md`](docs/findings-contract.md)); the scanner lives in its own
+The renderer knows nothing but the findings file (how it has to look: [`Schema.md`](Schema.md); short summary: [`docs/findings-contract.md`](docs/findings-contract.md)); the scanner lives in its own
 repository. The documents have the language of the file (`metadata.language`).
 
 ## Usage
