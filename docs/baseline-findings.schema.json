@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://ad-security-scanner.local/schema/baseline-findings-1.1.json",
-  "title": "AD-Security-Scanner baseline findings file, schema 1.1",
-  "description": "The findings JSON written by AD-Security-Scanner.Baseline for one computer. It is a contract of its own: the schema 3.0 of the Active Directory scanners (findings.schema.json) is unchanged. Texts of the explanations follow metadata.language; titles, expected and actual values are in English. Layout 1.1 adds results[].implementation (how a setting is implemented), metadata.policy (the sources of the policy values of the computer) and summary.byImplementation; a reader of layout 1.0 can ignore them. See docs/BASELINE-SCANNER.md.",
+  "$id": "https://ad-security-scanner.local/schema/baseline-findings-1.2.json",
+  "title": "AD-Security-Scanner baseline findings file, schema 1.2",
+  "description": "The findings JSON written by AD-Security-Scanner.Baseline for one computer. It is a contract of its own: the schema 3.0 of the Active Directory scanners (findings.schema.json) is unchanged. Texts of the explanations follow metadata.language; titles, expected and actual values are in English. Layout 1.2 adds metadata.reportTitle (the title of the documents) and baselines[].managementSummary (the text of the management summary, graded by the rating, in the language of the file): the report renderer shows both and builds neither. Layout 1.1 adds results[].implementation (how a setting is implemented), metadata.policy (the sources of the policy values of the computer) and summary.byImplementation; a reader of layout 1.0 can ignore them. See docs/BASELINE-SCANNER.md.",
   "$defs": {
     "byImplementation": {
       "type": "object",
@@ -34,9 +34,10 @@
   "properties": {
     "metadata": {
       "type": "object",
-      "required": ["schemaVersion", "tool", "startedAt", "completedAt", "language", "host", "os", "level", "elevated", "simulation", "anonymized", "collectionWarnings", "policy"],
+      "required": ["schemaVersion", "tool", "reportTitle", "startedAt", "completedAt", "language", "host", "os", "level", "elevated", "simulation", "anonymized", "collectionWarnings", "policy"],
       "properties": {
-        "schemaVersion": { "const": "1.1" },
+        "schemaVersion": { "const": "1.2" },
+        "reportTitle": { "type": "string", "minLength": 1, "description": "the title of the documents (cover, window title, footer, dashboard); the report renderer writes no title of its own" },
         "tool": {
           "type": "object",
           "required": ["name", "version"],
@@ -117,9 +118,18 @@
       "maxItems": 1,
       "items": {
         "type": "object",
-        "required": ["id", "name", "source", "catalogVersion", "level", "excluded", "summary", "areas", "results"],
+        "required": ["id", "name", "source", "catalogVersion", "level", "excluded", "summary", "managementSummary", "areas", "results"],
         "properties": {
           "id": { "type": "string" },
+          "managementSummary": {
+            "type": "object",
+            "description": "The text of the management summary, written by the scanner in the language of metadata.language and graded by the grade: A the computer meets the baseline almost completely, B largely, C only partly, D clearly deviates, F does not follow it, N/A too little could be read. Then the numbers (conformity, deviations, settings not configured), how the settings are implemented, the urgency by grade (B in routine operations, C promptly, D in the short term, F immediately) and what limits the result (a baseline that does not fit, no administrator rights, incomplete policy sources). One paragraph.",
+            "required": ["grade", "text"],
+            "properties": {
+              "grade": { "enum": ["A", "B", "C", "D", "F", "N/A"], "description": "the grade of summary.grade that the text describes" },
+              "text": { "type": "string", "minLength": 1 }
+            }
+          },
           "fitsComputer": { "type": "boolean", "description": "false: the baseline was chosen although it is written for another system or role (see collectionWarnings); its results may be misleading" },
           "name": { "type": "string" },
           "source": { "type": "string" },

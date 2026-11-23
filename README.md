@@ -17,7 +17,8 @@ areas at a glance, a chapter on the implementation (Group Policy, local policy, 
 source of each value, its implementation and the explanation; the dashboard has the views overview, areas, all settings (filters by status, severity, area,
 implementation and Group Policy object, export), implementation, work packages and method. See [`docs/baseline-findings-contract.md`](docs/baseline-findings-contract.md).
 
-The renderer knows nothing but the findings file (how an Active Directory file has to look: [`Schema.md`](Schema.md); short summary:
+The title of the documents (`metadata.reportTitle`) and the text of the management summary (`managementSummary`, graded by the rating) are written by the scanner into the
+file; the renderer builds neither. The renderer knows nothing but the findings file (how an Active Directory file has to look: [`Schema.md`](Schema.md); short summary:
 [`docs/findings-contract.md`](docs/findings-contract.md); the baseline file: [`docs/baseline-findings-contract.md`](docs/baseline-findings-contract.md)); the scanners live in their own
 repositories. The documents have the language of the file (`metadata.language`).
 

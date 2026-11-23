@@ -1,6 +1,9 @@
 # Bericht, Anhang und Dashboard des AD-Security-Scanner
 
-Die Dokumente entstehen aus einer Befund-JSON des Scanners (siehe `findings-contract.md`). Der Renderer liest nur diese Datei.
+Die Dokumente entstehen aus einer Befund-JSON des Scanners (siehe `findings-contract.md`). Der Renderer liest nur diese Datei. **Titel und Text der Management Summary
+schreibt der Scanner in die Datei** (`metadata.reportTitle`, `managementSummary.text`, Layout 3.2; beim Baseline-Scanner `metadata.reportTitle` und
+`baselines[].managementSummary.text`, Layout 1.2): Der Renderer erzeugt weder Wortlaut noch Titel. Der Text ist nach der Bewertung abgestuft (Note A bis F und „nicht
+bewertet“); eine Datei ohne Text zeigt keinen.
 
 ## Der Bericht
 
@@ -10,8 +13,8 @@ Statusquadrate Rot/Gelb/Grün. Übernommen ist nur die Gestaltung, nicht Inhalt 
 
 | Kapitel | Inhalt |
 | --- | --- |
-| Deckblatt | Titel „AD Security Basic/Advanced Check“, Kunde, Infobox (Datum, Domäne, Profil, Version, Autor, Modus, Einstufung), Logo |
-| 01 Management Summary | Gesamtindex als Ring, Kennzahlen, automatisch formulierte Einschätzung, Radar der Prüfgebiete, Top-Findings |
+| Deckblatt | Titel aus der Datei (`reportTitle`, zum Beispiel „AD Security Advanced Check“), Kunde, Infobox (Datum, Domäne, Profil, Version, Autor, Modus, Einstufung), Logo |
+| 01 Management Summary | Gesamtindex als Ring, Kennzahlen, Einschätzung (Text des Scanners), Radar der Prüfgebiete, Top-Findings |
 | 02 Prüfgebiete im Überblick | Status, Index und Note, Zähler und Kapitelverweis je Prüfgebiet |
 | 03 … | ein Kapitel je Prüfgebiet: Score-Box, Prüfumfang, Befunde (Status, Befund, betroffene Objekte – als Tabelle, wenn die Datei eine hat –, Hinweis zur Erhebung, Empfehlung), erfüllte Anforderungen, manuelle Prüfpunkte als Checkliste; PG13 mit allen Angriffspfaden als Kette bis Tier 0 |
 | Maßnahmenplan | Arbeitspakete in drei Phasen mit Verantwortlichem, Aufwand und Index nach dem Paket; Hinweis, warum ein Paket den Index nicht verändern kann (Deckelung durch offene kritische Befunde) |

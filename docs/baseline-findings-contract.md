@@ -8,9 +8,14 @@ instead of `findings`), so `AD-Security-Scanner-Report` takes both kinds of file
 
 * **One baseline per file.** A run of the scanner checks exactly one baseline (the scanner asks in a dialog, the baseline that fits the computer is
   preselected). The file has one entry in `baselines[]`; a file with several is refused with the message to run the scanner again with one baseline.
-* **Layout version:** `metadata.schemaVersion` must be `1.x`. `1.0` and `1.1` are read; another major version is refused. Layout 1.1 adds
-  `results[].implementation`, `metadata.policy`, `byImplementation` and `baselines[].fitsComputer`. A 1.0 file is read as before: the documents then
-  have no chapter, column or filter for the implementation, and the work packages are the areas.
+* **Layout version:** `metadata.schemaVersion` must be `1.x`. `1.0`, `1.1` and `1.2` are read; another major version is refused. Layout 1.1 adds
+  `results[].implementation`, `metadata.policy`, `byImplementation` and `baselines[].fitsComputer`; layout 1.2 adds `metadata.reportTitle` and
+  `baselines[].managementSummary`. A 1.0 file is read as before: the documents then have no chapter, column or filter for the implementation, and the work
+  packages are the areas.
+* **Text and title are the scanner's:** the management summary (`baselines[].managementSummary.text`, graded by the grade: A almost completely, B largely,
+  C only partly, D clearly deviates, F does not follow the baseline) and the title of the documents (`metadata.reportTitle`, for example `Baseline Check`) are
+  written into the file by the scanner. The renderer builds no wording and no title of its own; a file without a summary shows none, a file without a title
+  shows the name of the scanner (`metadata.tool.name`). The name of the scanner is printed on the cover and in the version line as the file says it.
 * **Language:** `metadata.language` (`en` or `de`). The texts of the renderer follow it, and so do `explanation.*` (and `explanation.title`, which the renderer
   prefers for the title when it is there). **Titles, expected and actual values and the notes of the scanner are English** in both languages; the German
   titles and recommendations of the settings follow in a later layout.

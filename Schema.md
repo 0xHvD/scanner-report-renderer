@@ -14,7 +14,8 @@ and complete files are in [`example/`](example/).
 
 | Rule | Meaning |
 | --- | --- |
-| Layout version | `metadata.schemaVersion` must be `3.x`: `"3.0"` or `"3.1"`. Another major version is refused (exit code 1). Layout 3.1 adds the optional fields `assessment`, `collectionNote` and `table` to `findings[]` (below); a 3.0 file without them is read as before. Unknown optional fields of a later 3.x are ignored. |
+| Layout version | `metadata.schemaVersion` must be `3.x`: `"3.0"`, `"3.1"` or `"3.2"`. Another major version is refused (exit code 1). Layout 3.1 adds the optional fields `assessment`, `collectionNote` and `table` to `findings[]` (below); layout 3.2 adds `managementSummary` and `metadata.reportTitle`. A file of an older layout without them is read as before. Unknown optional fields of a later 3.x are ignored. |
+| Text and title come from the file | The renderer builds **no wording** of its own for the management summary and writes **no title** of its own: both are in the file (`managementSummary.text`, `metadata.reportTitle`). A file without a summary shows none; a file without a title shows the profile title. |
 | One language per file | `metadata.language` is `en` or `de`. All texts of the file (titles, summaries, guidance, action plan) are written **in that language**. The renderer translates nothing but its own labels. |
 | Exception: audit areas | The texts of `auditAreas[]` carry **both** languages as `{ "de": "...", "en": "..." }`. |
 | Required vs optional | A missing **required** key stops the renderer with "not a findings file". A missing **optional** key gets a default (text `""`, number `0`, list `[]`, flag `false`). |
@@ -42,15 +43,17 @@ and complete files are in [`example/`](example/).
 | `auditAreas` | array | **yes** | The 13 (Advanced) or 6 (Basic) audit areas with their result. |
 | `actionPlan` | object | **yes** | The work packages in phases. |
 | `findings` | array | **yes** | One entry per executed check. |
+| `managementSummary` | object | no (3.2) | `{ "grade": "A"–"F" or "N/A", "text": "..." }`: the text of the management summary, written by the scanner in the language of the file and graded by the rating. The renderer shows `text` in the report and in the dashboard and builds nothing of its own; without it the summary has no text. |
 
 ## `metadata`
 
 | Key | Type | Required | Used for |
 | --- | --- | --- | --- |
-| `schemaVersion` | string | **yes** | Version check (`"3.0"` or `"3.1"`). From `"3.1"` on, `mitigationSteps` are written for the outcome (see `findings[]`). |
-| `tool` | object | **yes** | `tool.version` (string, optional) is printed in the footer; without it `unknown`. |
+| `schemaVersion` | string | **yes** | Version check (`"3.0"`, `"3.1"` or `"3.2"`). From `"3.1"` on, `mitigationSteps` are written for the outcome (see `findings[]`). |
+| `tool` | object | **yes** | `tool.name` (string, optional) is printed on the cover and in the version line; `tool.version` (string, optional) in the version line, without it `unknown`. |
+| `reportTitle` | string | no (3.2) | **The title of the documents**: window title, cover, footer, closing page, appendix and dashboard (for example `AD Security Advanced Check`). Default for an older file: `profileTitle`. |
 | `profile` | string | no | `"basic"` is Basic, anything else is Advanced. |
-| `profileTitle` | string | no | Name on the cover. Default: "Basic AD Security Check" or "Advanced AD Security Check". |
+| `profileTitle` | string | no | Name of the profile; the title of the documents for a file without `reportTitle`. Default: "Basic AD Security Check" or "Advanced AD Security Check". |
 | `domain` | string | no | Domain on the cover; also the default customer name. |
 | `completedAt` | string (ISO 8601) | no | Date of the assessment. Default: the time of rendering. |
 | `language` | string | no | `en` or `de`. Default `en`. |

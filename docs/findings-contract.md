@@ -7,13 +7,17 @@ The renderer reads **only** the findings file (`*-Findings.json`) of the AD-Secu
 scanner code. The authoritative description is the JSON schema in the scanner repository (`docs/schema/findings.schema.json`); this page
 lists what the renderer uses. The details are in [`Schema.md`](../Schema.md).
 
-* **Layout version:** `metadata.schemaVersion` must be `3.x`; `3.0` and `3.1` are read. Another major version is refused with a message; new
+* **Layout version:** `metadata.schemaVersion` must be `3.x`; `3.0`, `3.1` and `3.2` are read. Another major version is refused with a message; new
   optional fields in 3.x do not break the renderer. Layout 3.1 adds the optional `findings[]` fields `assessment`, `collectionNote` and
-  `table`; a 3.0 file without them is read as before.
+  `table`; layout 3.2 adds `managementSummary` and `metadata.reportTitle`. A file of an older layout without them is read as before.
+* **Text and title are the scanner's:** the management summary (`managementSummary.text`, graded by the grade) and the title of the documents
+  (`metadata.reportTitle`) are written into the file by the scanner. The renderer builds no wording and no title of its own; a file without a summary shows none, a file
+  without a title shows `profileTitle`.
 * **Language:** `metadata.language` (`en` or `de`). All texts are already in that language; the renderer translates nothing except its own
   labels, which exist in both languages. The documents have the language of the file.
 * **Used fields:**
-  `metadata` (`schemaVersion`, `profile`, `profileTitle`, `domain`, `completedAt`, `tool.version`, `simulation`, `passiveMode`, `collectionWarnings`, `language`),
+  `metadata` (`schemaVersion`, `reportTitle`, `profile`, `profileTitle`, `domain`, `completedAt`, `tool.name`, `tool.version`, `simulation`, `passiveMode`, `collectionWarnings`, `language`),
+  `managementSummary` (`text`),
   `posture` (`index`, `grade`, `coverage`),
   `auditAreas[]` (`id`, `order`, `title`, `shortTitle`, `summary`, `profiles`, `status`, `index`, counters, `checkIds`, `manualReview`),
   `actionPlan` (`indexNow`, `phases[].packages[]`),
