@@ -1,0 +1,230 @@
+{
+  "metadata": {
+    "schemaVersion": "3.1",
+    "testData": "TESTDATEN / TEST DATA: synthetic findings for the unit tests of the renderer, not from a real directory.",
+    "tool": { "name": "AD-Security-Scanner", "version": "0.0.0-testdata" },
+    "profile": "advanced",
+    "profileTitle": "TESTDATEN – Advanced AD Security Check",
+    "domain": "testdaten.invalid",
+    "completedAt": "2026-11-20T09:00:00+00:00",
+    "language": "de",
+    "simulation": true,
+    "passiveMode": false,
+    "collectionWarnings": ["Testdaten: zwei Gruppenrichtlinienobjekte waren für das Prüfkonto nicht lesbar."]
+  },
+  "posture": { "index": 35, "grade": "F", "coverage": 70 },
+  "auditAreas": [
+    {
+      "id": "PG08", "order": 8,
+      "title": { "de": "Föderation und Microsoft Entra Connect (Testdaten)", "en": "Federation and Microsoft Entra Connect (test data)" },
+      "shortTitle": { "de": "Föderation", "en": "Federation" },
+      "summary": { "de": "Testgebiet für eine nicht vorhandene Komponente.", "en": "Test area for a component that is not present." },
+      "profiles": ["advanced"], "status": "na", "index": null,
+      "checks": 1, "assessed": 0, "passed": 0, "failed": 0, "warnings": 0, "accepted": 0, "notAssessed": 1,
+      "checkIds": ["CP-AD-078"], "manualReview": []
+    },
+    {
+      "id": "PG09", "order": 9,
+      "title": { "de": "Gruppenrichtlinien (Testdaten)", "en": "Group Policy (test data)" },
+      "shortTitle": { "de": "Gruppenrichtlinien", "en": "Group Policy" },
+      "summary": { "de": "Testgebiet mit teilweise bewerteten und nicht bewertbaren Prüfungen.", "en": "Test area with partly assessed and not assessable checks." },
+      "profiles": ["basic", "advanced"], "status": "warning", "index": 70,
+      "checks": 4, "assessed": 1, "passed": 0, "failed": 0, "warnings": 1, "accepted": 0, "notAssessed": 3,
+      "checkIds": ["PC-GPO-002", "PC-GPB-301", "PC-GPB-302", "PC-GPB-303"],
+      "manualReview": [{ "de": "Testprüfpunkt: Freigabeprozess für Gruppenrichtlinien bestätigen.", "en": "Test item: confirm the approval process for Group Policy." }]
+    },
+    {
+      "id": "PG12", "order": 12,
+      "title": { "de": "Betrieb und Konten (Testdaten)", "en": "Operations and accounts (test data)" },
+      "shortTitle": { "de": "Betrieb", "en": "Operations" },
+      "summary": { "de": "Testgebiet mit einer Tabelle betroffener Objekte.", "en": "Test area with a table of affected objects." },
+      "profiles": ["basic", "advanced"], "status": "fail", "index": 40,
+      "checks": 3, "assessed": 3, "passed": 1, "failed": 2, "warnings": 0, "accepted": 0, "notAssessed": 0,
+      "checkIds": ["CP-AD-119", "ACC001", "PC-KRB-003"], "manualReview": []
+    },
+    {
+      "id": "PG13", "order": 13,
+      "title": { "de": "Angriffspfade (Testdaten)", "en": "Attack paths (test data)" },
+      "shortTitle": { "de": "Angriffspfade", "en": "Attack paths" },
+      "summary": { "de": "Testgebiet mit einem Angriffspfad.", "en": "Test area with one attack path." },
+      "profiles": ["advanced"], "status": "fail", "index": 0,
+      "checks": 1, "assessed": 1, "passed": 0, "failed": 1, "warnings": 0, "accepted": 0, "notAssessed": 0,
+      "checkIds": ["PC-PATH-001"], "manualReview": []
+    }
+  ],
+  "actionPlan": {
+    "indexNow": 35,
+    "phases": [
+      {
+        "number": 1, "title": "Sofort: Testpfad schließen", "when": "diese Woche", "indexAfter": 35,
+        "packages": [{
+          "id": "tier0-acl", "title": "Replikationsrechte des Testkontos entziehen", "goal": "Der Testpfad zu Tier 0 ist geschlossen.",
+          "owner": "Testteam Active Directory", "effort": "quick", "failed": 1, "warnings": 0, "objects": 1,
+          "indexBefore": 35, "indexAfter": 35, "findings": ["PC-PATH-001"]
+        }]
+      },
+      {
+        "number": 2, "title": "Als Nächstes: Testobjekte schützen", "when": "diesen Monat", "indexAfter": 60,
+        "packages": [{
+          "id": "ou-protection", "title": "Organisationseinheiten und Testkonten absichern", "goal": "Keine ungeschützten Test-OUs.",
+          "owner": "Testteam Active Directory", "effort": "medium", "failed": 2, "warnings": 0, "objects": 5,
+          "indexBefore": 35, "indexAfter": 60, "findings": ["CP-AD-119", "ACC001"]
+        }]
+      }
+    ]
+  },
+  "findings": [
+    {
+      "id": "CP-AD-119",
+      "title": "Organisationseinheiten nicht vor versehentlichem Löschen geschützt",
+      "category": "Operations",
+      "auditArea": "PG12", "auditAreas": ["PG12"],
+      "severity": "Low", "outcome": "Fail", "assessment": "complete",
+      "postureWeight": 3.8, "cvssScore": 3.8, "affectedCount": 2,
+      "summary": "2 von 5 Test-Organisationseinheiten sind nicht vor versehentlichem Löschen geschützt.",
+      "riskAndImpact": "",
+      "extendedDescription": "TESTTEXT Risiko: Wird eine ungeschützte Organisationseinheit gelöscht, sind alle Objekte darunter weg.",
+      "technicalBackground": "TESTTEXT Methodik: Eine OU gilt als geschützt, wenn ihre eigenen Berechtigungen Jeder das Löschen verweigern.",
+      "collectionNote": "TESTTEXT Erhebung: Gelesen wurden die eigenen Berechtigungen jeder OU über LDAP.\n\nDie OU **Domain Controllers** ist nicht Teil dieser Prüfung.",
+      "mitigationGuidance": "1. Schutz vor versehentlichem Löschen aktivieren.\n2. Neue OUs mit Schutz anlegen.",
+      "mitigationSteps": "Den Schutz vor versehentlichem Löschen für die aufgeführten Test-OUs aktivieren.\n\n**Bei neuen OUs:** den Schutz beim Anlegen setzen.",
+      "details": ["OU=Testlabor,DC=testdaten,DC=invalid", "OU=Archiv,DC=testdaten,DC=invalid"],
+      "table": {
+        "columns": ["OU", "Distinguished Name", "Schutz"],
+        "rows": [
+          ["Testlabor", "OU=Testlabor,DC=testdaten,DC=invalid", "Nein"],
+          ["Archiv", "OU=Archiv,DC=testdaten,DC=invalid", "Nein"]
+        ]
+      },
+      "referenceUrl": "https://example.invalid/testdaten/ou-schutz",
+      "additionalReferences": [],
+      "mitreAttackTechniques": ["T1485"],
+      "data": null
+    },
+    {
+      "id": "ACC001",
+      "title": "Testkonten mit Kennwort, das nie abläuft",
+      "category": "Account Security",
+      "auditArea": "PG12", "auditAreas": ["PG12"],
+      "severity": "Medium", "outcome": "Fail",
+      "postureWeight": 5.3, "cvssScore": 5.3, "affectedCount": 3,
+      "summary": "3 Testkonten haben ein Kennwort, das nie abläuft.",
+      "riskAndImpact": "TESTTEXT Risiko: Kennwörter, die nie ablaufen, bleiben nach einem Abfluss dauerhaft gültig.",
+      "technicalBackground": "TESTTEXT Hintergrund: Das Flag DONT_EXPIRE_PASSWORD in userAccountControl.",
+      "mitigationGuidance": "",
+      "mitigationSteps": "Das Flag für die aufgeführten Testkonten entfernen.",
+      "details": ["test.user1 (Benutzerkonto)", "test.user2 (Benutzerkonto)", "test.svc (Benutzerkonto)"],
+      "referenceUrl": "",
+      "additionalReferences": [],
+      "mitreAttackTechniques": [],
+      "data": null
+    },
+    {
+      "id": "PC-KRB-003",
+      "title": "Kein Testkonto ohne Kerberos-Vorauthentifizierung",
+      "category": "Kerberos",
+      "auditArea": "PG12", "auditAreas": ["PG12"],
+      "severity": "High", "outcome": "Pass", "assessment": "complete",
+      "postureWeight": 7.5, "cvssScore": 7.5, "affectedCount": 0,
+      "summary": "Alle Testkonten verlangen die Kerberos-Vorauthentifizierung.",
+      "riskAndImpact": "TESTTEXT Risiko bei Abweichung: Ohne Vorauthentifizierung lässt sich der Kennwort-Hash offline angreifen.",
+      "technicalBackground": "TESTTEXT Methodik: userAccountControl aller aktivierten Konten.",
+      "collectionNote": "TESTTEXT Erhebung: Gelesen wurde userAccountControl aller aktivierten Testkonten.",
+      "mitigationGuidance": "1. Vorauthentifizierung für jedes Konto aktivieren.",
+      "mitigationSteps": "Zustand beibehalten und Änderungen überwachen.\n\n**Bei Abweichung:** die Vorauthentifizierung für das Konto wieder aktivieren.\n\nSiehe auch PC-KRB-005.",
+      "details": [],
+      "referenceUrl": "",
+      "additionalReferences": [],
+      "mitreAttackTechniques": ["T1558.004"],
+      "data": null
+    },
+    {
+      "id": "PC-GPO-002",
+      "title": "Testrichtlinien weichen von der Vorgabe ab",
+      "category": "Group Policy",
+      "auditArea": "PG09", "auditAreas": ["PG09"],
+      "severity": "High", "outcome": "Warning", "assessment": "partial",
+      "postureWeight": 7.5, "cvssScore": 7.5, "affectedCount": 1,
+      "summary": "2 von 4 Test-GPOs konnten nicht gelesen werden; in den lesbaren wurde 1 Abweichung gefunden.",
+      "riskAndImpact": "TESTTEXT Risiko: Abweichende Richtlinien schwächen die Härtung.",
+      "collectionNote": "TESTTEXT Erhebung: Zwei GPOs waren für das Prüfkonto nicht lesbar; das Ergebnis gilt nur für die lesbaren.",
+      "mitigationGuidance": "1. Leserechte des Prüfkontos auf alle GPOs prüfen.",
+      "mitigationSteps": "Die Abweichung in der Testrichtlinie korrigieren.",
+      "details": ["GPO „Testrichtlinie“: Einstellung weicht ab"],
+      "referenceUrl": "",
+      "additionalReferences": [],
+      "mitreAttackTechniques": [],
+      "data": null
+    },
+    {
+      "id": "PC-GPB-301",
+      "title": "CIS-Windows-11-Baseline (Testdaten): Authentifizierung weicht ab",
+      "category": "Group Policy",
+      "auditArea": "PG09", "auditAreas": ["PG09"],
+      "severity": "Medium", "outcome": "NotApplicable", "assessment": "notReadable",
+      "postureWeight": 5.4, "cvssScore": 5.4, "affectedCount": 0,
+      "summary": "Im Verzeichnis wurde kein aktivierter Windows-11-Computer gefunden (Testdaten).",
+      "riskAndImpact": "TESTTEXT Risiko Windows 11.",
+      "mitigationSteps": "Die Einstellungen an den CIS Benchmark angleichen.",
+      "details": [], "referenceUrl": "", "additionalReferences": [], "mitreAttackTechniques": [], "data": null
+    },
+    {
+      "id": "PC-GPB-302",
+      "title": "CIS-Windows-11-Baseline (Testdaten): Firewall weicht ab",
+      "category": "Group Policy",
+      "auditArea": "PG09", "auditAreas": ["PG09"],
+      "severity": "Medium", "outcome": "NotApplicable", "assessment": "notReadable",
+      "postureWeight": 5.4, "cvssScore": 5.4, "affectedCount": 0,
+      "summary": "Im Verzeichnis wurde kein aktivierter Windows-11-Computer gefunden (Testdaten).",
+      "riskAndImpact": "TESTTEXT Risiko Windows 11.",
+      "mitigationSteps": "Die Einstellungen an den CIS Benchmark angleichen.",
+      "details": [], "referenceUrl": "", "additionalReferences": [], "mitreAttackTechniques": [], "data": null
+    },
+    {
+      "id": "PC-GPB-303",
+      "title": "CIS-Windows-11-Baseline (Testdaten): Fernzugriff weicht ab",
+      "category": "Group Policy",
+      "auditArea": "PG09", "auditAreas": ["PG09"],
+      "severity": "Low", "outcome": "NotApplicable", "assessment": "notReadable",
+      "postureWeight": 3.4, "cvssScore": 3.4, "affectedCount": 0,
+      "summary": "Im Verzeichnis wurde kein aktivierter Windows-11-Computer gefunden (Testdaten).",
+      "riskAndImpact": "TESTTEXT Risiko Windows 11.",
+      "mitigationSteps": "Die Einstellungen an den CIS Benchmark angleichen.",
+      "details": [], "referenceUrl": "", "additionalReferences": [], "mitreAttackTechniques": [], "data": null
+    },
+    {
+      "id": "CP-AD-078",
+      "title": "AD-FS-Schlüsselcontainer für unerwartete Prinzipale lesbar",
+      "category": "Infrastructure Security",
+      "auditArea": "PG08", "auditAreas": ["PG08"],
+      "severity": "Critical", "outcome": "NotApplicable", "assessment": "notPresent",
+      "postureWeight": 10.0, "cvssScore": 10.0, "affectedCount": 0,
+      "summary": "In der Testdomäne wurde kein AD-FS-Konfigurationscontainer gefunden.",
+      "riskAndImpact": "TESTTEXT Risiko AD FS.",
+      "collectionNote": "TESTTEXT Erhebung: Gesucht wurde der Container CN=ADFS unter CN=Program Data.",
+      "mitigationSteps": "Den Lesezugriff auf die Schlüsselobjekte beschränken.",
+      "details": [], "referenceUrl": "", "additionalReferences": [], "mitreAttackTechniques": [], "data": null
+    },
+    {
+      "id": "PC-PATH-001",
+      "title": "Angriffspfade zu Tier 0 (Testdaten)",
+      "category": "Privileged Access",
+      "auditArea": "PG13", "auditAreas": ["PG13"],
+      "severity": "Critical", "outcome": "Fail", "assessment": "complete",
+      "postureWeight": 10.0, "cvssScore": 9.8, "affectedCount": 1,
+      "summary": "1 Angriffspfad führt von einem Prinzipal außerhalb von Tier 0 zur Kontrolle über die Testdomäne.",
+      "riskAndImpact": "TESTTEXT Risiko: Übernahme der Domäne.",
+      "mitigationSteps": "Die Replikationsrechte des Testkontos entziehen.",
+      "details": ["MSOL_0123456789ab (Benutzer): DCSync → Tier 0"],
+      "referenceUrl": "", "additionalReferences": [], "mitreAttackTechniques": ["T1003.006"],
+      "data": {
+        "attackPaths": [{
+          "entry": "MSOL_0123456789ab", "entryKind": "user", "length": 1, "exposedUsers": 1,
+          "steps": [
+            { "from": "MSOL_0123456789ab", "fromKind": "user", "relation": "DCSync (Replikationsrechte auf der Domäne)", "to": "Tier 0 (Kontrolle über die Domäne)", "toKind": "tier0" }
+          ]
+        }]
+      }
+    }
+  ]
+}
