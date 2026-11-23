@@ -39,6 +39,18 @@ python -m unittest discover -s tests -t .
 ```
 
 The tests include a comparison with the documents in `example/`: the documents the renderer writes have to be identical byte for byte.
+After an intended change of the documents, write the examples again (central European time, as the test does) and review the diff:
+
+```bash
+TZ=Europe/Berlin python -m adsr_report example/basic-en/Basic-en-Findings.json --output-dir example/basic-en \
+    --customer "Example Ltd" --author "H. van Dorsten"
+TZ=Europe/Berlin python -m adsr_report example/advanced-de/Advanced-de-Findings.json --output-dir example/advanced-de \
+    --customer "Beispiel GmbH" --author "H. van Dorsten"
+```
+
+`tests/fixtures/TESTDATA-layout31-de-Findings.json` is a small synthetic file of layout 3.1 (domain `testdaten.invalid`, simulation) with
+the new fields `assessment`, `collectionNote` and `table`. Some tests run the export library of the dashboard in Node.js; they are skipped
+when `node` is not installed.
 
 ```text
 adsr_report/
@@ -46,7 +58,7 @@ adsr_report/
   rendering/    report, appendix and dashboard
   resources/    CSS, scripts, fonts, logo and branding.json (company data of the cover and the closing page)
   cli.py        command line
-tests/          unittest tests with small findings files in fixtures/
+tests/          unittest tests with small findings files in fixtures/ (synthetic test data)
 example/        example documents built from simulated scanner data
 docs/           contract, structure of the report, report and dashboard
 ```
