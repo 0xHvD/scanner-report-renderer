@@ -8,6 +8,8 @@ from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Any, Optional
 
+from .baseline_model import BaselineData
+from .baseline_reader import InvalidBaselineDataError, is_baseline_document, parse_baseline
 from .scan_model import (
     ActionPlan,
     Assessment,
@@ -36,22 +38,46 @@ class InvalidDataError(Exception):
     """The file is not a findings file of the scanner or has an unsupported version."""
 
 
-def read(path: str) -> ScanData:
+def _load(path: str) -> Any:
     try:
         with open(path, "r", encoding="utf-8-sig") as stream:
             # parse_float=Decimal keeps the scale of numbers such as 9.0
-            document = json.load(stream, parse_float=Decimal)
+            return json.load(stream, parse_float=Decimal)
     except (json.JSONDecodeError, UnicodeDecodeError) as ex:
         raise InvalidDataError(f"'{path}' is not valid JSON: {ex}") from ex
+
+
+def read(path: str) -> ScanData:
+    """Reads a findings file of the Active Directory scanner (Basic or Advanced, layout 3.x)."""
+    document = _load(path)
     try:
         return parse(document)
     except KeyError as ex:
         raise InvalidDataError(f"'{path}' is not a findings file of the AD-Security-Scanner: {ex}") from ex
 
 
+def read_document(path: str) -> "ScanData | BaselineData":
+    """Reads a findings file of either scanner: the Active Directory scanner (ScanData) or the local baseline scanner (BaselineData)."""
+    document = _load(path)
+    try:
+        return parse_document(document)
+    except KeyError as ex:
+        raise InvalidDataError(f"'{path}' is not a findings file of the AD-Security-Scanner: {ex}") from ex
+
+
+def parse_document(root: Any) -> "ScanData | BaselineData":
+    """Tells the two kinds of file apart by their content: `baselines` is the baseline scanner, `findings` the Active Directory scanner."""
+    if is_baseline_document(root):
+        try:
+            return parse_baseline(root)
+        except InvalidBaselineDataError as ex:
+            raise InvalidDataError(str(ex)) from ex
+    return parse(root)
+
+
 def parse(root: Any) -> ScanData:
     if not isinstance(root, dict) or "metadata" not in root or "findings" not in root:
-        raise InvalidDataError("The file has no 'metadata' and 'findings': it is not a findings file of the AD-Security-Scanner.")
+        raise InvalidDataError("The file has no 'metadata' and 'findings' (Active Directory scanner) and no 'baselines' (baseline scanner): it is not a findings file of the AD-Security-Scanner.")
     meta = root["metadata"]
     findings = root["findings"]
 
