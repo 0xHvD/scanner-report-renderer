@@ -96,7 +96,12 @@ h1, h2, h3, h4, p { margin: 0; }
 .sq { width: 5.2mm; height: 5.2mm; display: inline-block; border: 1px solid rgba(0,0,0,.25); }
 .sq.fail { background: var(--st-fail); } .sq.warn { background: var(--st-warn); } .sq.pass { background: var(--st-pass); }
 .sq.na { background: var(--st-na); } .sq.acc { background: var(--paper); border: 2px solid var(--st-acc); }
+/* partly assessed: half grey; not applicable: struck through */
+.sq.partial { background: linear-gradient(135deg, var(--st-na) 50%, var(--paper) 50%); }
+.sq.nr { background: linear-gradient(to top right, transparent calc(50% - .6px), var(--muted-2) calc(50% - .6px), var(--muted-2) calc(50% + .6px), transparent calc(50% + .6px)), var(--paper); }
 .sq.sm { width: 3.6mm; height: 3.6mm; vertical-align: -0.6mm; }
+/* severity and CVSS that are not rated (partly assessed, not assessable, not applicable) */
+.unrated { color: var(--muted-2); }
 .row h4 { font: 700 8.9pt/1.35 var(--sans); }
 .row .desc { font-size: 8.1pt; color: var(--muted); margin-top: 1mm; }
 .row .objs { font: 7pt/1.45 var(--mono); color: var(--muted-2); margin-top: 1.2mm; }
@@ -104,6 +109,15 @@ h1, h2, h3, h4, p { margin: 0; }
 .row .rec .lbl { font: 7.4pt/1.4 var(--mono); color: var(--muted); display: block; margin-bottom: .8mm; }
 .row.compact { padding: 2mm 0; }
 .row.compact h4 { font-weight: 400; }
+.row .rec .md { font-size: 8.1pt; }
+.row .note { margin-top: 1.4mm; }
+.row .note .k { display: block; font: 6.6pt/1 var(--mono); color: var(--muted); margin-bottom: .6mm; }
+.row .note .md { color: var(--muted); }
+.md p:last-child { margin-bottom: 0; }
+.objs-table { border-collapse: collapse; font: 7pt/1.4 var(--mono); color: var(--muted-2); margin-top: 1.2mm; }
+.objs-table th { font-weight: 400; color: var(--muted); text-align: left; border-bottom: 1px solid var(--hair); padding: 0 3mm .6mm 0; }
+.objs-table td { padding: .4mm 3mm .4mm 0; vertical-align: top; }
+.group-note { border-left: 2px solid var(--st-na); background: var(--hair); padding: 2mm 3mm; font-size: 8.1pt; margin-top: 3mm; }
 .subhead { font: 7.4pt/1 var(--mono); color: var(--muted); margin: 5mm 0 1mm; padding-bottom: 1.6mm; border-bottom: 1px solid var(--ink); }
 
 /* ---------- management summary ---------- */
@@ -133,6 +147,7 @@ h1, h2, h3, h4, p { margin: 0; }
 .area-table td.pct .bar { display: inline-block; width: 30mm; vertical-align: middle; margin-right: 2mm; }
 .area-table td.num { font: 7.4pt/1 var(--mono); white-space: nowrap; }
 .area-table .basic-tag { font: 6.4pt/1 var(--mono); color: var(--magenta); border: 1px solid var(--magenta); padding: .5mm 1mm; margin-left: 2mm; }
+.counter-legend { font: 6.8pt/1.4 var(--mono); color: var(--muted); margin-top: 2mm; }
 
 /* ---------- attack paths ---------- */
 .path { display: grid; grid-template-columns: 50mm 1fr; gap: 4mm; padding: 3mm 0; border-bottom: 1px solid var(--hair); }
@@ -156,6 +171,7 @@ h1, h2, h3, h4, p { margin: 0; }
 .plan-row .ph { font: 700 13pt/1 var(--sans); }
 .plan-row .goal { display: block; color: var(--muted); margin-top: .8mm; }
 .plan-row .num { font: 7.2pt/1.35 var(--mono); }
+.plan-note { font-size: 8.6pt; max-width: 200mm; margin: 1mm 0 1mm; border-left: 2px solid var(--violet); padding-left: 3mm; }
 .steps { display: grid; grid-template-columns: repeat(5, 1fr); margin: 9mm 0 6mm; position: relative; }
 .steps::before { content: ""; position: absolute; left: 10%; right: 10%; top: 6.5mm; border-top: 1.5px solid var(--ink); }
 .step { text-align: center; position: relative; padding: 0 3mm; }
@@ -168,6 +184,12 @@ h1, h2, h3, h4, p { margin: 0; }
 .scale ul, .notes ul { margin: 0; padding: 0; }
 .notes li { list-style: none; position: relative; padding-left: 5mm; margin-bottom: 2mm; font-size: 8.3pt; }
 .notes li::before { content: "›"; position: absolute; left: 0; color: var(--muted); }
+.box.ids { margin-top: 5mm; }
+.id-table { width: 100%; border-collapse: collapse; font-size: 8.1pt; }
+.id-table th { text-align: left; font: 400 7pt/1 var(--mono); color: var(--muted); padding: 0 3mm 1.6mm 0; border-bottom: 1px solid var(--ink); }
+.id-table td { padding: 1.3mm 3mm 1.3mm 0; border-bottom: 1px solid var(--hair); vertical-align: top; }
+.id-table td.mono { font: 7.2pt/1.4 var(--mono); width: 70mm; }
+.id-note { margin: 2.4mm 0 0; font-size: 8.1pt; line-height: 1.45; color: var(--muted); }
 
 /* ---------- appendix ---------- */
 .row.ax .k { font: 6.6pt/1 var(--mono); color: var(--muted); margin: 1.8mm 0 .6mm; }
