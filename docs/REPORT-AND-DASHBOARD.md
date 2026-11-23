@@ -96,3 +96,27 @@ Die Formate erzeugt `adsr_report/resources/dashboard-export.js` ohne Bibliothek 
 Umsetzung: `adsr_report/rendering/dashboard_renderer.py` bereitet die Ergebnisse übersetzt als JSON auf
 (`<script type="application/json" id="dashboard-data">`); `adsr_report/resources/dashboard.js` und `dashboard.css` zeichnen die Ansichten
 ohne Fremdbibliothek. `--anonymize` wirkt auch auf das Dashboard.
+
+## Bericht, Anhang und Dashboard des Baseline-Scanners
+
+Aus der Befund-JSON des lokalen Baseline-Scanners (`AD-Security-Scanner.Baseline`, ein Rechner, **eine** Baseline) entstehen dieselben drei Dokumente im selben
+Look. Der Renderer erkennt die Dateiart am Inhalt (`baselines` statt `findings`); ein Aufruf kann beide Dateiarten enthalten. Der Vertrag steht in
+`baseline-findings-contract.md`.
+
+| Kapitel des Berichts | Inhalt |
+| --- | --- |
+| Deckblatt | „Baseline Check“, Kunde (Standard: Rechnername), Infobox mit Datum, Rechner, Domäne, System, Rolle, Baseline mit Stufe, Version, Autor, Modus (Simulation oder Live, mit oder ohne Administratorrechte) |
+| 01 Management Summary | Konformität (nach Schwere gewichtet) und Note als Ring, Kennzahlen, Einschätzung, Verteilung nach Umsetzung, am schwächsten erfüllte Bereiche, wichtigste Abweichungen |
+| 02 Bereiche im Überblick | Erfüllungsgrad, Zähler (✓ erfüllt, ✗ Abweichung, ○ nicht konfiguriert, — übrige) und Kapitelverweis je Bereich |
+| 03 Umsetzung | Verteilung der sechs Arten (Gruppenrichtlinie, lokale Richtlinie, MDM, lokale Einstellung, Windows-Standard, nicht ermittelbar), Quellen auf dem Rechner, angewendete Gruppenrichtlinien, Hinweise ohne Wertung; fehlt bei Dateien ohne `implementation` |
+| 04 Maßnahmenplan | die offenen Einstellungen **nach Gruppenrichtlinie gruppiert** (Reihenfolge: GPO, die falsch setzt; lokaler Wert, der eine GPO übersteuert; lokale Richtlinie; MDM; lokale Einstellung; nichts konfiguriert; Quelle unbekannt) mit Verknüpfung, Anzahl und Schwere je Paket |
+| 05 … | ein Kapitel je Bereich: Score-Box, offene Einstellungen mit Soll, Ist, Umsetzung und Empfehlung, übrige und erfüllte Einstellungen |
+| Methodik | Ablauf, Skala, Hinweise (Ehrlichkeitsregeln, „bestätigt“ und „abgeleitet“), Kennungen, Datensammler, Hinweise der Datenerhebung |
+| Anhang | je offener, akzeptierter, nicht bewertbarer oder manueller Einstellung: Soll und Ist, Quelle des Werts, Umsetzung mit Grundlage und Gruppenrichtlinie, Erläuterung (Beschreibung, Warum, Auswirkung), Empfehlung, CIS Controls |
+
+Das **Dashboard** hat die Ansichten Übersicht, Bereiche, Alle Einstellungen (Suche, Filter nach Status, Schwere, Bereich, Umsetzung und Gruppenrichtlinie, Sortierung,
+Export als CSV, JSON, XLSX, Markdown und XML), Umsetzung (Verteilung, Quellen, Matrix je Bereich), Maßnahmenplan und Methodik; ein Klick auf eine Einstellung öffnet
+die Seitenleiste mit Soll, Ist, Empfehlung, Umsetzung, Quelle und Erläuterung.
+
+Die Umsetzung fließt in keine Zahl ein: Konformität, Note und Abdeckung stehen in der Datei und werden nur angezeigt. Titel, Soll- und Istwerte und die Hinweise des
+Scanners sind englisch (auch im deutschen Dokument); die deutschen Titel und Maßnahmentexte folgen in einer späteren Fassung des Scanners.

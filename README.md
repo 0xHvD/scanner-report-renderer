@@ -1,15 +1,25 @@
 # AD-Security-Scanner Report Renderer
 
-Makes the documents of an assessment from the findings file (JSON) of the AD-Security-Scanner Basic or Advanced:
+Makes the documents of an assessment from the findings file (JSON) of the AD-Security-Scanner Basic or Advanced **or of the local baseline scanner**
+(`AD-Security-Scanner.Baseline`, one computer and one baseline); the kind of file is recognised from its content:
 
+| Document | File | Content |
+| --- | --- | --- |
 | Document | File | Content |
 | --- | --- | --- |
 | Report | `<name>-Report.html` | A4 landscape pages in the r-tec look: cover, management summary, audit areas, action plan, method. Print it to PDF from a browser ("Print / PDF", background graphics on). |
 | Technical appendix | `<name>-Appendix.html` / `-Anhang.html` | Affected objects, risk, remediation and references of every open finding. Print it to PDF as well. |
 | Dashboard | `<name>-Dashboard.html` | Interactive, self-contained, works offline: overview, audit areas, all findings with filters, attack paths, action plan, manual review, exports. |
 
-The renderer knows nothing but the findings file (how it has to look: [`Schema.md`](Schema.md); short summary: [`docs/findings-contract.md`](docs/findings-contract.md)); the scanner lives in its own
-repository. The documents have the language of the file (`metadata.language`).
+For a **baseline file** the same three documents are made with their own content: management summary with the conformity and how the settings are implemented,
+areas at a glance, a chapter on the implementation (Group Policy, local policy, MDM, local setting, Windows default; the applied Group Policy objects), the open settings
+**grouped by Group Policy object** as work packages, one chapter per area with expected value, actual value and recommendation, method; the appendix lists the
+source of each value, its implementation and the explanation; the dashboard has the views overview, areas, all settings (filters by status, severity, area,
+implementation and Group Policy object, export), implementation, work packages and method. See [`docs/baseline-findings-contract.md`](docs/baseline-findings-contract.md).
+
+The renderer knows nothing but the findings file (how an Active Directory file has to look: [`Schema.md`](Schema.md); short summary:
+[`docs/findings-contract.md`](docs/findings-contract.md); the baseline file: [`docs/baseline-findings-contract.md`](docs/baseline-findings-contract.md)); the scanners live in their own
+repositories. The documents have the language of the file (`metadata.language`).
 
 ## Usage
 
@@ -26,7 +36,7 @@ Or install it (`pip install .`) and run `AD-Security-Scanner-Report`.
 | --- | --- |
 | `<findings.json> [...]` | One or more findings files; each gets its own documents. |
 | `--output-dir <folder>` | Folder of the documents (default: the folder of the findings file). |
-| `--customer <name>` | Customer on the cover (default: the domain). |
+| `--customer <name>` | Customer on the cover (default: the domain; for a baseline file the computer name). |
 | `--author <name>` | Author on the cover. |
 | `--only report,appendix,dashboard` | Write only some documents. |
 
@@ -48,14 +58,24 @@ TZ=Europe/Berlin python -m adsr_report example/advanced-de/Advanced-de-Findings.
     --customer "Beispiel GmbH" --author "H. van Dorsten"
 ```
 
+The baseline documents are made from `example/baseline-member-de/` (German, member server) and `example/baseline-win11-en/` (English, Windows 11 with MDM), files
+that the baseline scanner wrote in its simulation; they are the fixtures of `tests/test_baseline.py`. Write their documents again with:
+
+```bash
+TZ=Europe/Berlin python -m adsr_report example/baseline-member-de/Baseline-de-Findings.json --output-dir example/baseline-member-de \
+    --customer "Beispiel GmbH" --author "H. van Dorsten"
+TZ=Europe/Berlin python -m adsr_report example/baseline-win11-en/Baseline-en-Findings.json --output-dir example/baseline-win11-en \
+    --customer "Example Ltd" --author "H. van Dorsten"
+```
+
 `tests/fixtures/TESTDATA-layout31-de-Findings.json` is a small synthetic file of layout 3.1 (domain `testdaten.invalid`, simulation) with
 the new fields `assessment`, `collectionNote` and `table`. Some tests run the export library of the dashboard in Node.js; they are skipped
 when `node` is not installed.
 
 ```text
 adsr_report/
-  model/        the model of the findings file and its reader
-  rendering/    report, appendix and dashboard
+  model/        the models of the findings files (Active Directory scanner, baseline scanner) and their readers
+  rendering/    report, appendix and dashboard of both kinds of file (layout.py: the pages they share; baseline_*: the baseline documents)
   resources/    CSS, scripts, fonts, logo and branding.json (company data of the cover and the closing page)
   cli.py        command line
 tests/          unittest tests with small findings files in fixtures/ (synthetic test data)

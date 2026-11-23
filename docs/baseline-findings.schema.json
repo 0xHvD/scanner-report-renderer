@@ -1,0 +1,227 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ad-security-scanner.local/schema/baseline-findings-1.1.json",
+  "title": "AD-Security-Scanner baseline findings file, schema 1.1",
+  "description": "The findings JSON written by AD-Security-Scanner.Baseline for one computer. It is a contract of its own: the schema 3.0 of the Active Directory scanners (findings.schema.json) is unchanged. Texts of the explanations follow metadata.language; titles, expected and actual values are in English. Layout 1.1 adds results[].implementation (how a setting is implemented), metadata.policy (the sources of the policy values of the computer) and summary.byImplementation; a reader of layout 1.0 can ignore them. See docs/BASELINE-SCANNER.md.",
+  "$defs": {
+    "byImplementation": {
+      "type": "object",
+      "description": "number of settings by how they are implemented; informational, never part of the score",
+      "required": ["groupPolicy", "localPolicy", "mdm", "localSetting", "default", "unknown"],
+      "properties": {
+        "groupPolicy": { "type": "integer" },
+        "localPolicy": { "type": "integer" },
+        "mdm": { "type": "integer" },
+        "localSetting": { "type": "integer" },
+        "default": { "type": "integer" },
+        "unknown": { "type": "integer" }
+      }
+    },
+    "layer": {
+      "type": ["object", "null"],
+      "description": "a source of policy values; with --anonymize the name is GPO-<n>, id and link are null",
+      "properties": {
+        "kind": { "enum": ["domain-gpo", "local-gpo", "local-security-policy"] },
+        "name": { "type": "string" },
+        "id": { "type": ["string", "null"], "description": "GUID of the Group Policy object with braces" },
+        "link": { "type": ["string", "null"], "description": "where the Group Policy object is linked (distinguished name or site), when the computer knows it" },
+        "precedence": { "type": "integer", "minimum": 1, "description": "1 is the highest precedence" }
+      }
+    }
+  },
+  "type": "object",
+  "required": ["metadata", "baselines"],
+  "properties": {
+    "metadata": {
+      "type": "object",
+      "required": ["schemaVersion", "tool", "startedAt", "completedAt", "language", "host", "os", "level", "elevated", "simulation", "anonymized", "collectionWarnings", "policy"],
+      "properties": {
+        "schemaVersion": { "const": "1.1" },
+        "tool": {
+          "type": "object",
+          "required": ["name", "version"],
+          "properties": { "name": { "const": "AD-Security-Scanner-Baseline" }, "version": { "type": "string" } }
+        },
+        "startedAt": { "type": "string", "format": "date-time" },
+        "completedAt": { "type": "string", "format": "date-time" },
+        "language": { "enum": ["en", "de"] },
+        "host": {
+          "type": "object",
+          "required": ["name", "domain", "joined", "role", "roleSetByUser"],
+          "properties": {
+            "name": { "type": "string", "description": "host name, or HOST-1 with --anonymize" },
+            "domain": { "type": "string", "description": "DNS name of the domain, empty for a workgroup; DOMAIN-1 with --anonymize" },
+            "joined": { "type": "boolean" },
+            "role": { "enum": ["workstation", "member-server", "domain-controller"] },
+            "roleSetByUser": { "type": "boolean", "description": "true when --role overrode the detected role" }
+          }
+        },
+        "os": {
+          "type": "object",
+          "required": ["release", "family", "caption", "edition", "build", "architecture"],
+          "properties": {
+            "release": { "enum": ["win10", "win11", "server2019", "server2022", "server2025", null] },
+            "family": { "type": "string" },
+            "caption": { "type": "string" },
+            "edition": { "type": "string" },
+            "build": { "type": "string", "description": "build number and update revision, for example 20348.2527" },
+            "architecture": { "type": "string" },
+            "windows11Release": { "type": ["string", "null"], "description": "22H2 to 25H2 on Windows 11, otherwise null" }
+          }
+        },
+        "level": { "enum": [1, 2], "description": "CIS level of the run" },
+        "elevated": { "type": "boolean", "description": "false: the scanner did not run as administrator and could not read everything" },
+        "simulation": { "type": "boolean" },
+        "anonymized": { "type": "boolean" },
+        "exceptionsFile": { "type": ["string", "null"] },
+        "installedRoles": { "type": "array", "items": { "enum": ["iis", "hyper-v", "adfs", "wins", "ca"] } },
+        "collectionWarnings": { "type": "array", "items": { "type": "string" }, "description": "what could not be read, and catalogs that are missing for this computer" },
+        "policy": {
+          "type": "object",
+          "description": "where the values on the computer come from: the sources the scanner could read for the attribution of each setting",
+          "required": ["readable", "domainJoined", "securityPolicy", "complete", "mdm", "appliedGpos", "localGpo", "localSecurityPolicy"],
+          "properties": {
+            "readable": { "type": "boolean", "description": "false: the sources could not be read at all; every implementation is unknown (or default for a missing value)" },
+            "problem": { "type": ["string", "null"] },
+            "domainJoined": { "type": "boolean" },
+            "securityPolicy": { "enum": ["merged", "localOnly", "unavailable"], "description": "merged: domain and local security policy (secedit /mergedpolicy); localOnly: values of a domain policy may be missing" },
+            "complete": { "type": "boolean", "description": "false: a Group Policy object could not be read; settings that no source claims are then reported as unknown instead of as a local setting" },
+            "mdm": {
+              "type": "object",
+              "required": ["enrolled"],
+              "properties": { "enrolled": { "type": "boolean" }, "provider": { "type": ["string", "null"], "description": "ProviderID of the enrollment, for example MS DM Server for Intune" } }
+            },
+            "appliedGpos": {
+              "type": "array",
+              "description": "the Group Policy objects applied to the computer, strongest first",
+              "items": { "type": "object", "properties": { "layer": { "$ref": "#/$defs/layer" }, "settings": { "type": "integer", "description": "number of registry, security and audit settings the object defines" } } }
+            },
+            "localGpo": { "type": "object", "properties": { "present": { "type": "boolean" }, "settings": { "type": "integer" } } },
+            "localSecurityPolicy": { "type": "boolean", "description": "whether the local security policy was read as a source" }
+          }
+        },
+        "collectors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["collector", "read", "notFound", "failed"],
+            "properties": { "collector": { "type": "string" }, "read": { "type": "integer" }, "notFound": { "type": "integer" }, "failed": { "type": "integer" } }
+          }
+        }
+      }
+    },
+    "baselines": {
+      "type": "array",
+      "description": "The baseline that was assessed. A run checks one baseline, so the list has exactly one entry (the list stays for compatibility).",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "source", "catalogVersion", "level", "excluded", "summary", "areas", "results"],
+        "properties": {
+          "id": { "type": "string" },
+          "fitsComputer": { "type": "boolean", "description": "false: the baseline was chosen although it is written for another system or role (see collectionWarnings); its results may be misleading" },
+          "name": { "type": "string" },
+          "source": { "type": "string" },
+          "catalogVersion": { "type": "integer" },
+          "level": { "enum": [1, 2] },
+          "excluded": {
+            "type": "object",
+            "description": "settings of the catalog that do not apply and are therefore not listed in results",
+            "required": ["byLevel", "byRole", "byVersion"],
+            "properties": { "byLevel": { "type": "integer" }, "byRole": { "type": "integer" }, "byVersion": { "type": "integer" } }
+          },
+          "summary": {
+            "type": "object",
+            "required": ["total", "assessed", "compliant", "deviates", "notConfigured", "defaultCompliant", "accepted", "manual", "notAssessable", "notApplicable",
+              "compliancePercent", "weightedCompliancePercent", "coverage", "grade", "deviatesBySeverity", "byImplementation"],
+            "properties": {
+              "total": { "type": "integer" },
+              "assessed": { "type": "integer", "description": "settings with a definite answer: compliant, defaultCompliant, deviates, notConfigured" },
+              "compliant": { "type": "integer" },
+              "deviates": { "type": "integer" },
+              "notConfigured": { "type": "integer" },
+              "defaultCompliant": { "type": "integer" },
+              "accepted": { "type": "integer", "description": "accepted risks; not part of the score" },
+              "manual": { "type": "integer" },
+              "notAssessable": { "type": "integer" },
+              "notApplicable": { "type": "integer" },
+              "compliancePercent": { "type": "integer", "minimum": 0, "maximum": 100, "description": "(compliant + defaultCompliant) of assessed" },
+              "weightedCompliancePercent": { "type": "integer", "minimum": 0, "maximum": 100, "description": "the same, with high 3, medium 2, low 1; the grade is derived from it" },
+              "coverage": { "type": "integer", "minimum": 0, "maximum": 100, "description": "share of the settings that could be read" },
+              "grade": { "enum": ["A", "B", "C", "D", "F", "N/A"], "description": "N/A when fewer than 50 percent could be read" },
+              "deviatesBySeverity": {
+                "type": "object",
+                "required": ["high", "medium", "low"],
+                "properties": { "high": { "type": "integer" }, "medium": { "type": "integer" }, "low": { "type": "integer" } }
+              },
+              "byImplementation": { "$ref": "#/$defs/byImplementation" }
+            }
+          },
+          "areas": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["name", "assessed", "compliant", "deviates", "compliancePercent"],
+              "properties": { "name": { "type": "string" }, "assessed": { "type": "integer" }, "compliant": { "type": "integer" }, "deviates": { "type": "integer" }, "compliancePercent": { "type": "integer" }, "byImplementation": { "$ref": "#/$defs/byImplementation" } }
+            }
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "area", "title", "severity", "status", "expected", "actual", "controls"],
+              "properties": {
+                "id": { "type": "string" },
+                "cisId": { "type": ["string", "null"] },
+                "profile": { "type": ["string", "null"], "description": "CIS profile: L1, L2, BL (BitLocker), NG (Next Generation Windows Security)" },
+                "area": { "type": "string" },
+                "title": { "type": "string" },
+                "severity": { "enum": ["High", "Medium", "Low"] },
+                "status": { "enum": ["Compliant", "Deviates", "NotConfigured", "DefaultCompliant", "NotAssessable", "Accepted", "Manual", "NotApplicable"] },
+                "expected": { "type": "string" },
+                "actual": { "type": "string" },
+                "source": {
+                  "type": ["object", "null"],
+                  "properties": {
+                    "collector": { "enum": ["registry", "secedit", "auditpol"] },
+                    "path": { "type": "string" },
+                    "name": { "type": "string" },
+                    "type": { "type": ["string", "null"] },
+                    "note": { "type": ["string", "null"] }
+                  }
+                },
+                "controls": { "type": "array", "items": { "type": "string" }, "description": "CIS Controls v8.1 safeguards" },
+                "explanation": {
+                  "type": ["object", "null"],
+                  "properties": { "title": { "type": "string" }, "description": { "type": "string" }, "why": { "type": "string" }, "impact": { "type": "string" } }
+                },
+                "implementation": {
+                  "type": ["object", "null"],
+                  "description": "how the setting is implemented: who is responsible for the value in force. Independent of status and score. null for settings that are not assessed (Manual, NotApplicable)",
+                  "required": ["kind", "confidence", "basis", "overridden"],
+                  "properties": {
+                    "kind": {
+                      "enum": ["GroupPolicy", "LocalPolicy", "Mdm", "LocalSetting", "Default", "Unknown"],
+                      "description": "GroupPolicy: a domain GPO sets the value; LocalPolicy: the local Group Policy or the local security policy; Mdm: the computer is managed by MDM and no other policy sets the value; LocalSetting: the value exists, but no policy claims it (or it differs from the policy); Default: nothing is configured; Unknown: the source could not be determined"
+                    },
+                    "confidence": { "enum": ["confirmed", "inferred"], "description": "confirmed: found in the files of the policy; inferred: follows from the absence of any other source" },
+                    "basis": { "type": "string", "description": "what the decision rests on, for example policy-cache, local-gpo, local-security-policy, no-policy-claims, differs-from-policy, mdm-enrollment, windows-default, not-set, policy-sources-incomplete, policy-sources-not-readable, value-not-readable" },
+                    "layer": { "$ref": "#/$defs/layer", "description": "the source that sets the value in force (GroupPolicy, LocalPolicy)" },
+                    "overridden": {
+                      "type": "array",
+                      "description": "sources that define another value for the setting than the one in force",
+                      "items": { "type": "object", "properties": { "layer": { "$ref": "#/$defs/layer" }, "value": { "type": "string" } } }
+                    },
+                    "note": { "type": ["string", "null"] }
+                  }
+                },
+                "note": { "type": ["string", "null"] }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "adsr-report"
-version = "1.0.0"
-description = "Report, technical appendix and dashboard from the findings file of the AD-Security-Scanner"
+version = "1.1.0"
+description = "Report, technical appendix and dashboard from the findings file of the AD-Security-Scanner (Active Directory) and of its baseline scanner (local computer)"
 requires-python = ">=3.10"
 license = { text = "Proprietary" }
 authors = [{ name = "Henri van Dorsten" }]

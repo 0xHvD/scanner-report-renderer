@@ -1,5 +1,8 @@
 # The findings file: the contract between scanner and renderer
 
+This page is about the file of the AD-Security-Scanner Basic or Advanced. The file of the local baseline scanner (one computer, one baseline) has its own
+contract: [`baseline-findings-contract.md`](baseline-findings-contract.md); the renderer tells the two apart.
+
 The renderer reads **only** the findings file (`*-Findings.json`) of the AD-Security-Scanner Basic or Advanced. It does not reference any
 scanner code. The authoritative description is the JSON schema in the scanner repository (`docs/schema/findings.schema.json`); this page
 lists what the renderer uses. The details are in [`Schema.md`](../Schema.md).

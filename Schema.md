@@ -1,5 +1,8 @@
 # Schema of the findings file
 
+*This page is about the file of the Active Directory scanner (Basic, Advanced). The file of the local baseline scanner is described in
+[`docs/baseline-findings-contract.md`](docs/baseline-findings-contract.md).*
+
 The report renderer reads **one** input: the findings file (`*-Findings.json`) of the AD-Security-Scanner Basic or Advanced. This page
 describes how that file has to look so that the renderer can read it. It is derived from the reader
 ([`findings_reader.py`](adsr_report/model/findings_reader.py)) and the model
