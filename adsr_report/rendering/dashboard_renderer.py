@@ -11,8 +11,8 @@ from typing import Any, Optional
 
 from .. import output_protection
 from ..model import (
-    CheckOutcome,
     CheckSeverity,
+    DisplayStatus,
     Finding,
     Loc,
     PostureScoring,
@@ -21,7 +21,7 @@ from ..model import (
     ScanProfile,
 )
 from . import assets as _assets
-from . import markdown_lite
+from . import content, markdown_lite
 from .report_renderer import ReportRenderer
 from .text import date_long, json_relaxed
 
@@ -76,14 +76,6 @@ class DashboardRenderer:
             ])
 
 
-def _status(outcome: CheckOutcome) -> str:
-    return {CheckOutcome.FAIL: "fail", CheckOutcome.WARNING: "warn", CheckOutcome.PASS: "pass", CheckOutcome.ACCEPTED: "acc"}.get(outcome, "na")
-
-
-def _status_rank(status: str) -> int:
-    return {"fail": 0, "warn": 1, "acc": 2, "na": 3}.get(status, 4)
-
-
 def _blank(text: Optional[str]) -> bool:
     return text is None or not text.strip()
 
@@ -97,6 +89,11 @@ class _ModelBuilder:
         self._profile = report.profile
         self._options = options
         self._de = Loc.is_german()
+        unique: dict[str, Finding] = {}
+        for r in report.findings:
+            unique.setdefault(r.definition.id.upper(), r)
+        self._unique = list(unique.values())
+        self._notes = content.collective_notes(self._unique, self._de)
 
     def _l(self, de: str, en: str) -> str:
         return de if self._de else en
@@ -133,46 +130,55 @@ class _ModelBuilder:
             "simulated": report.simulation,
         }
 
+        def count(status: str) -> int:
+            return sum(1 for r in results if r.status == status)
+
         no_grade = posture.grade == "N/A"
         posture_model = {
             "index": None if no_grade else posture.index,
             "grade": "–" if no_grade else posture.grade,
             "checks": len(results),
-            "assessed": sum(1 for r in results if r.outcome not in (CheckOutcome.NOT_APPLICABLE, CheckOutcome.ERROR)),
-            "passed": sum(1 for r in results if r.outcome is CheckOutcome.PASS),
-            "failed": sum(1 for r in results if r.outcome is CheckOutcome.FAIL),
-            "warnings": sum(1 for r in results if r.outcome is CheckOutcome.WARNING),
-            "accepted": sum(1 for r in results if r.outcome is CheckOutcome.ACCEPTED),
-            "notAssessed": sum(1 for r in results if r.outcome in (CheckOutcome.NOT_APPLICABLE, CheckOutcome.ERROR)),
-            "critical": sum(1 for r in results if r.outcome is CheckOutcome.FAIL and r.definition.severity is CheckSeverity.CRITICAL),
+            "assessed": sum(1 for r in results if r.status not in (DisplayStatus.NOT_ASSESSABLE, DisplayStatus.NOT_APPLICABLE)),
+            "passed": count(DisplayStatus.PASS),
+            "failed": count(DisplayStatus.FAIL),
+            "warnings": count(DisplayStatus.WARN),
+            "accepted": count(DisplayStatus.ACCEPTED),
+            "notAssessed": count(DisplayStatus.NOT_ASSESSABLE),
+            # severity counts only take not met checks: partly assessed, not assessable and not applicable ones never count
+            "critical": sum(1 for r in results if r.status == DisplayStatus.FAIL and r.definition.severity is CheckSeverity.CRITICAL),
             "objects": sum(r.displayed_affected_count for r in results),
+            "partial": count(DisplayStatus.PARTIAL),
+            "notPresent": count(DisplayStatus.NOT_APPLICABLE),
         }
 
-        area_models = [{
-            "id": a.area.id,
-            "title": self._tx(a.area.title),
-            "short": self._tx(a.area.short),
-            "summary": self._tx(a.area.summary),
-            "status": a.status,
-            "index": a.index,
-            "grade": PostureScoring.grade(a.index) if a.index is not None else "–",
-            "checks": a.checks,
-            "assessed": a.assessed,
-            "passed": a.passed,
-            "failed": a.failed,
-            "warnings": a.warnings,
-            "accepted": a.accepted,
-            "notAssessed": a.not_assessed,
-            "basic": self._profile is ScanProfile.ADVANCED and a.area.is_in(ScanProfile.BASIC),
-            "checkIds": list(a.check_ids),
-            "manual": [self._tx(m) for m in a.area.manual_review],
-        } for a in areas]
+        area_models = []
+        for a in areas:
+            c = report.area_counts(a)
+            area_models.append({
+                "id": a.area.id,
+                "title": self._tx(a.area.title),
+                "short": self._tx(a.area.short),
+                "summary": self._tx(a.area.summary),
+                "status": a.status,
+                "index": a.index,
+                "grade": PostureScoring.grade(a.index) if a.index is not None else "–",
+                "checks": a.checks,
+                "assessed": a.assessed,
+                "passed": c[DisplayStatus.PASS],
+                "failed": c[DisplayStatus.FAIL],
+                "warnings": c[DisplayStatus.WARN],
+                "accepted": c[DisplayStatus.ACCEPTED],
+                "notAssessed": c[DisplayStatus.NOT_ASSESSABLE],
+                "basic": self._profile is ScanProfile.ADVANCED and a.area.is_in(ScanProfile.BASIC),
+                "checkIds": list(a.check_ids),
+                "manual": [self._tx(m) for m in a.area.manual_review],
+                "partial": c[DisplayStatus.PARTIAL],
+                "notPresent": c[DisplayStatus.NOT_APPLICABLE],
+            })
 
-        unique: dict[str, Finding] = {}
-        for r in results:
-            unique.setdefault(r.definition.id.upper(), r)
-        findings = [self._finding(r, in_profile) for r in unique.values()]
-        findings.sort(key=lambda f: (_status_rank(f["status"]), -f["severityRank"], -f["weight"], f["id"].upper()))
+        findings = [self._finding(r, in_profile) for r in self._unique]
+        findings.sort(key=lambda f: (DisplayStatus.rank(f["status"]), -f["severityRank"], -f["weight"], f["id"].upper()))
+        findings = content.group_together(findings, lambda f: f.get("group"), lambda f: f["id"])
 
         paths: list[dict[str, Any]] = []
         path_result = next((r for r in results if r.definition.id == ATTACK_PATH_CHECK_ID), None)
@@ -230,12 +236,18 @@ class _ModelBuilder:
             "attackPaths": paths,
             "plan": plan_model,
             "notes": notes,
+            "groups": [{"key": n.key, "ids": list(n.ids), "text": n.text} for n in self._notes],
+            "planNote": content.plan_cap_note(plan, self._de),
+            "idFamilies": [list(row) for row in content.id_families(self._de)],
+            "baselineNote": content.baseline_conflict_note((f.definition.id for f in self._unique), self._de),
+            "scale": [[status, self._l(de, en)] for status, de, en in content.SCALE],
         }
 
     def _finding(self, result: Finding, in_profile: set[str]) -> dict[str, Any]:
         definition = result.definition
         area = self._report.area_of(definition)
-        risk = definition.risk_and_impact if not _blank(definition.risk_and_impact) else result.technical_background
+        status = result.status
+        risk = result.risk_text
         mitigation = definition.mitigation_guidance if not _blank(definition.mitigation_guidance) else ""
         is_path_check = definition.id == ATTACK_PATH_CHECK_ID
         details = [] if is_path_check else [Loc.t(d) for d in result.finding_details[:MAX_DETAILS]]
@@ -245,12 +257,17 @@ class _ModelBuilder:
             if not _blank(r) and r.upper() not in seen:
                 seen.add(r.upper())
                 references.append(r)
-        return {
+        # the recommendation (mitigationSteps): for findings and accepted risks; for passed checks only when the scanner writes the
+        # steps for the outcome (layout 3.1, "keep the state ... if it deviates: ..."); never for not assessable or not applicable checks
+        steps_shown = not _blank(result.remediation) and (
+            status in (DisplayStatus.FAIL, DisplayStatus.WARN, DisplayStatus.ACCEPTED, DisplayStatus.PARTIAL)
+            or (status == DisplayStatus.PASS and self._report.outcome_specific_steps))
+        model: dict[str, Any] = {
             "id": definition.id,
             "title": Loc.t(definition.title),
             "area": area.id if area is not None else "",
             "areas": [a for a in definition.audit_area_ids if a.upper() in in_profile],
-            "status": _status(result.outcome),
+            "status": status,
             "severity": definition.severity.name.lower(),
             "severityRank": int(definition.severity),
             "cvss": definition.cvss_score,
@@ -261,11 +278,21 @@ class _ModelBuilder:
             "moreDetails": 0 if is_path_check else max(0, len(result.finding_details) - len(details)),
             "riskHtml": "" if _blank(risk) else markdown_lite.to_html(Loc.t(risk)),
             "mitigationHtml": "" if _blank(mitigation) else markdown_lite.to_html(Loc.t(mitigation)),
-            "remediation": Loc.t(result.remediation),
+            "remediation": markdown_lite.to_plain(Loc.t(result.remediation)),
             "references": references,
             "mitre": list(definition.mitre_attack_techniques),
             "category": definition.category,
+            "remediationHtml": markdown_lite.to_html(Loc.t(result.remediation)) if steps_shown else "",
+            "collectionNoteHtml": "" if _blank(result.collection_note) else markdown_lite.to_html(Loc.t(result.collection_note)),
         }
+        if result.table is not None and not is_path_check:
+            rows = [[Loc.t(c) for c in row] for row in result.table.rows[:MAX_DETAILS]]
+            # the affected objects as a table with the columns of the file; "more": rows only in the findings JSON
+            model["table"] = {"columns": list(result.table.columns), "rows": rows, "more": len(result.table.rows) - len(rows)}
+        note = content.note_of(self._notes, definition.id)
+        if note is not None:
+            model["group"] = note.key
+        return model
 
     def _effort(self, effort: str) -> str:
         if effort == "quick":
@@ -307,11 +334,10 @@ class _ModelBuilder:
             "topFindings": l("Top-Befunde", "Top findings"),
             "topFindingsSub": l("Nicht erfüllte Checks mit der höchsten Schwere", "Unmet checks with the highest severity"),
             "showAll": l("Alle anzeigen", "Show all"),
-            "fail": l("Nicht erfüllt", "Not met"),
-            "warn": l("Teilweise erfüllt", "Partly met"),
-            "pass": l("Erfüllt", "Met"),
-            "acc": l("Risiko akzeptiert", "Risk accepted"),
-            "na": l("Nicht bewertbar", "Not assessed"),
+            **{status: content.status_label(status, self._de) for status in DisplayStatus.ORDER},
+            "notRated": l("nicht gewertet", "not rated"),
+            "notRatedTip": l("Schwere und CVSS gelten nur für eine vollständige Bewertung und werden hier nicht gewertet.",
+                             "Severity and CVSS apply only to a complete assessment and are not rated here."),
             "sevCritical": l("Kritisch", "Critical"),
             "sevHigh": l("Hoch", "High"),
             "sevMedium": l("Mittel", "Medium"),
@@ -331,28 +357,48 @@ class _ModelBuilder:
             "scope": l("Prüfumfang", "Scope"),
             "openFindings": l("Offene Befunde", "Open findings"),
             "requirementsMet": l("Erfüllte Anforderungen", "Requirements met"),
-            "notAssessedChecks": l("Nicht bewertbare Checks", "Checks not assessed"),
+            "notAssessedChecks": l("Nicht bewertbare Checks", "Checks not assessable"),
+            "partialChecks": l("Teilweise bewertete Checks", "Partly assessed checks"),
+            "notPresentChecks": l("Nicht zutreffende Checks", "Checks not applicable"),
             "manualReview": l("Manuelle Prüfpunkte – durch den Prüfer zu bestätigen", "Manual review – to be confirmed by the auditor"),
             "checksAssessed": l("Checks bewertet", "checks assessed"),
+            "checksAssessedOne": l("Check bewertet", "check assessed"),
             "noOpen": l("Keine offenen Befunde in diesem Prüfgebiet.", "No open findings in this audit area."),
             "description": l("Befund", "Finding"),
             "risk": l("Risiko und Auswirkung", "Risk and impact"),
+            "riskIfDeviates": l("Risiko bei Abweichung", "Risk if it deviates"),
+            "collectionNote": l("Hinweis zur Erhebung", "Collection note"),
             "mitigation": l("Maßnahmen", "Remediation"),
+            "mitigationIfDeviates": l("Maßnahmen bei Abweichung", "Measures if it deviates"),
             "recommendation": l("Empfehlung", "Recommendation"),
             "references": l("Referenzen", "References"),
-            "moreInJson": l("weitere in der Befund-JSON", "more in the findings JSON"),
+            "moreInJson": l("weitere Einträge in der Befund-JSON", "more entries in the findings JSON"),
+            "moreInJsonOne": l("weiterer Eintrag in der Befund-JSON", "more entry in the findings JSON"),
+            "objectColumn": l("Objekt", "Object"),
+            "objectsFile": l("betroffene-objekte", "affected-objects"),
+            "rowsOmitted": l("Hinweis: {0} weitere Zeilen sind nicht im Dashboard enthalten; sie stehen in der Befund-JSON.",
+                             "Note: {0} more rows are not included in the dashboard; they are in the findings JSON."),
+            "rowsOmittedOne": l("Hinweis: 1 weitere Zeile ist nicht im Dashboard enthalten; sie steht in der Befund-JSON.",
+                                "Note: 1 more row is not included in the dashboard; it is in the findings JSON."),
+            "nChecks": l("Checks", "checks"),
+            "nChecksOne": l("Check", "check"),
+            "nFindings": l("Befunde", "findings"),
+            "nFindingsOne": l("Befund", "finding"),
+            "nObjects": l("Objekte", "objects"),
+            "nObjectsOne": l("Objekt", "object"),
             "close": l("Schließen", "Close"),
             "copy": l("Kopieren", "Copy"),
             "copied": l("Kopiert", "Copied"),
             "prev": l("Vorheriger Befund", "Previous finding"),
             "next": l("Nächster Befund", "Next finding"),
             "alsoIn": l("Auch relevant für", "Also relevant for"),
-            "pathsLead": l("Kürzeste Wege von gewöhnlichen Konten und Gruppen zu Tier 0 (Domänen-Admins, Domänencontroller und gleichwertige Objekte). Jeder Schritt ist eine Berechtigung oder Mitgliedschaft, die ein Angreifer ausnutzen kann.",
-                           "Shortest routes from ordinary accounts and groups to Tier 0 (domain admins, domain controllers and equivalent objects). Each step is a permission or membership an attacker can abuse."),
+            "pathsLead": l("Kürzeste Wege von Konten und Gruppen außerhalb von Tier 0 zu Tier 0 (Domänen-Admins, Domänencontroller und gleichwertige Objekte). Jeder Schritt ist eine Berechtigung oder Mitgliedschaft, die ein Angreifer ausnutzen kann.",
+                           "Shortest routes from accounts and groups outside Tier 0 to Tier 0 (domain admins, domain controllers and equivalent objects). Each step is a permission or membership an attacker can abuse."),
             "paths": l("Pfade", "Paths"),
             "broadPaths": l("Für jedes Konto erreichbar", "Open to every account"),
             "shortest": l("Kürzester Pfad", "Shortest path"),
             "steps": l("Schritte", "steps"),
+            "stepsOne": l("Schritt", "step"),
             "entry": l("Einstieg", "Entry"),
             "kindBroad": l("jedes Konto der Domäne", "every account of the domain"),
             "kindGroup": l("Gruppe", "group"),
@@ -360,7 +406,8 @@ class _ModelBuilder:
             "kindComputer": "Computer",
             "kindPrincipal": l("Prinzipal", "principal"),
             "allKinds": l("Alle Einstiege", "All entries"),
-            "viaMembership": l("Benutzer über Mitgliedschaft", "user(s) through membership"),
+            "viaMembership": l("Benutzer über Mitgliedschaft", "users through membership"),
+            "viaMembershipOne": l("Benutzer über Mitgliedschaft", "user through membership"),
             "noPaths": l("Die Angriffspfadanalyse hat keinen Pfad zu Tier 0 gefunden.", "The attack path analysis found no path to Tier 0."),
             "pathsAdvancedOnly": l("Die Angriffspfadanalyse ist Teil des Advanced Checks.", "The attack path analysis is part of the advanced check."),
             "planLead": l("Die offenen Befunde sind zu Arbeitspaketen mit gemeinsamer Ursache zusammengefasst und in drei Phasen geordnet. Der Index nach jedem Paket zeigt die Wirkung.",
@@ -393,14 +440,16 @@ class _ModelBuilder:
             "automatedSource": l("Automatisiert", "Automated"),
             "source": l("Quelle", "Source"),
             "allSources": l("Alle Quellen", "All sources"),
-            "entries": l("Einträgen", "entries"),
+            # a label before the counts: "Einträge: 5 von 86" (nominative), not "5 von 86 Einträgen"
+            "entries": l("Einträge", "Entries"),
             "manualActions": l("Maßnahmen aus der manuellen Prüfung", "Actions from the manual review"),
             "manualActionsLead": l("Prüfpunkte, die der Prüfer als nicht oder teilweise erfüllt bewertet hat, mit Schwere und Kommentar.", "Review items the auditor rated as not met or partly met, with severity and comment."),
             "noManualActions": l("Noch kein manueller Prüfpunkt ist als nicht oder teilweise erfüllt bewertet.", "No manual review item is rated as not met or partly met yet."),
             "reviewsBackup": l("Bewertungen", "Ratings"),
             "saveReviews": l("Bewertungen sichern (JSON)", "Save ratings (JSON)"),
             "importReviews": l("Importieren …", "Import …"),
-            "importDone": l("{0} Bewertung(en) übernommen.", "{0} rating(s) imported."),
+            "importDone": l("{0} Bewertungen übernommen.", "{0} ratings imported."),
+            "importDoneOne": l("1 Bewertung übernommen.", "1 rating imported."),
             "importFailed": l("Die Datei enthält keine Bewertungen.", "The file contains no ratings."),
             "storageWarning": l("Dieser Browser speichert keine Daten (z. B. privates Fenster). Bewertungen gehen beim Schließen verloren – vorher sichern oder exportieren.",
                                 "This browser does not store data (for example a private window). Ratings are lost when the page is closed – save or export them first."),
@@ -433,15 +482,14 @@ class _ModelBuilder:
             "step3": l("Analyse|Automatisierte Checks je Prüfgebiet", "Analysis|Automated checks per audit area"),
             "step4": l("Bewertung|CVSS-gewichteter Index je Prüfgebiet und gesamt", "Rating|CVSS weighted index per audit area and overall"),
             "step5": l("Bericht|Bericht, Anhang, Dashboard und Befund-JSON", "Report|Report, appendix, dashboard and findings JSON"),
-            "scalePass": l("Anforderung vollständig umgesetzt.", "Requirement fully implemented."),
-            "scaleWarn": l("Anforderung in Teilen umgesetzt oder mit Einschränkungen.", "Requirement partly implemented or with limitations."),
-            "scaleFail": l("Anforderung nicht umgesetzt; Handlungsbedarf.", "Requirement not implemented; action required."),
-            "scaleAcc": l("Befund bekannt, Risiko bewusst akzeptiert.", "Finding known, risk deliberately accepted."),
-            "scaleNa": l("Daten nicht lesbar oder Komponente nicht vorhanden.", "Data not readable or component not present."),
-            "note1": l("Der Index (0–100) ergibt sich aus den bewerteten Checks, gewichtet nach CVSS; ein kritischer Befund begrenzt den Gesamtindex. Noten: A ≥ 90, B ≥ 80, C ≥ 70, D ≥ 50, sonst F.",
-                       "The index (0–100) is computed from the assessed checks weighted by CVSS; a critical finding caps the overall index. Grades: A ≥ 90, B ≥ 80, C ≥ 70, D ≥ 50, otherwise F."),
-            "note2": l("Nicht bewertbare Checks fließen nicht in den Index ein.", "Checks that could not be assessed do not count towards the index."),
+            "note1": l(*content.INDEX_NOTE),
+            "note2": l("Nicht bewertbare und nicht zutreffende Checks fließen nicht in den Index ein.",
+                       "Checks that are not assessable or not applicable do not count towards the index."),
+            "noteUnrated": l(*content.UNRATED_NOTE),
             "note3": l("Die Ergebnisse spiegeln den Stand zum Zeitpunkt der Erhebung wider und sind vertraulich zu behandeln.", "The results reflect the state at the time of collection and are confidential."),
+            "idTable": l("Kennungen der Prüfungen", "Check identifiers"),
+            "idColumn": l("Kennung", "Identifier"),
+            "idMeaning": l("Bedeutung", "Meaning"),
             "tableView": l("Als Tabelle", "As table"),
             "chartView": l("Als Grafik", "As chart"),
             "index": "Index",

@@ -1,4 +1,5 @@
-/* AD-Security-Scanner dashboard: export of the findings as CSV, JSON, XLSX, Markdown and XML. Pure functions, no DOM access. */
+/* AD-Security-Scanner dashboard: export of the findings and of one table of affected objects as CSV, JSON, XLSX, Markdown and XML.
+   Pure functions, no DOM access. */
 var ADSSExport = (function () {
   'use strict';
 
@@ -41,6 +42,8 @@ var ADSSExport = (function () {
   function sevLabel(L, s) { return L['sev' + s.charAt(0).toUpperCase() + s.slice(1)] || s; }
   function areaTitle(ctx, id) { for (var i = 0; i < ctx.areas.length; i++) { if (ctx.areas[i].id === id) { return ctx.areas[i].title; } } return ''; }
   function isRated(f) { return f.status === 'fail' || f.status === 'warn' || f.status === 'acc'; }
+  /* partly assessed, not assessable and not applicable: severity and CVSS are not rated and not exported */
+  function cvssOf(f) { return f.cvss > 0 && f.status !== 'partial' && f.status !== 'na' && f.status !== 'nr' ? Number(f.cvss) : null; }
 
   function row(ctx, f) {
     var L = ctx.labels;
@@ -51,7 +54,7 @@ var ADSSExport = (function () {
       areaTitle: areaTitle(ctx, f.area),
       status: statusLabel(L, f),
       severity: isRated(f) ? sevLabel(L, f.severity) : '',
-      cvss: f.cvss > 0 ? Number(f.cvss) : '',
+      cvss: cvssOf(f) == null ? '' : cvssOf(f),
       title: f.title,
       summary: f.manual ? '' : f.summary,
       affected: f.affected || '',
@@ -110,7 +113,7 @@ var ADSSExport = (function () {
           areas: f.areas,
           status: f.status,
           severity: isRated(f) ? f.severity : null,
-          cvss: f.cvss > 0 ? Number(f.cvss) : null,
+          cvss: cvssOf(f),
           title: f.title,
           summary: f.manual ? null : f.summary,
           affected: f.affected || 0,
@@ -202,7 +205,7 @@ var ADSSExport = (function () {
     s += '  <findings count="' + findings.length + '">\n';
     findings.forEach(function (f) {
       s += '    <finding id="' + xmlEsc(f.id) + '" source="' + (f.manual ? 'manual' : 'automated') + '" area="' + xmlEsc(f.area) + '" status="' + xmlEsc(f.status) + '"' +
-        (isRated(f) ? ' severity="' + xmlEsc(f.severity) + '"' : '') + (f.cvss > 0 ? ' cvss="' + Number(f.cvss) + '"' : '') + '>\n';
+        (isRated(f) ? ' severity="' + xmlEsc(f.severity) + '"' : '') + (cvssOf(f) != null ? ' cvss="' + cvssOf(f) + '"' : '') + '>\n';
       s += el('title', f.title, '      ');
       if (!f.manual) { s += el('summary', f.summary, '      '); }
       if (!f.manual && isRated(f)) { s += el('remediation', f.remediation, '      '); }
@@ -270,8 +273,9 @@ var ADSSExport = (function () {
 
   function colName(i) { var s = ''; i++; while (i > 0) { var m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; }
 
-  /* one worksheet: header row in bold, frozen, with auto filter; cells as inline strings or numbers */
-  function sheet(cols, rows) {
+  /* one worksheet: header row in bold, frozen, with auto filter; cells as inline strings or numbers; an optional note below the
+     data, after an empty row and outside the auto filter */
+  function sheet(cols, rows, note) {
     var s = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
       '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' +
       '<cols>' + cols.map(function (c, i) { return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + (c.width || 14) + '" customWidth="1"/>'; }).join('') + '</cols><sheetData>';
@@ -285,6 +289,7 @@ var ADSSExport = (function () {
     rows.forEach(function (r, n) {
       s += '<row r="' + (n + 2) + '">' + cols.map(function (c, i) { return cell(colName(i) + (n + 2), r[c.key], 2, c.number); }).join('') + '</row>';
     });
+    if (note) { s += '<row r="' + (rows.length + 3) + '">' + cell('A' + (rows.length + 3), note, 0, false) + '</row>'; }
     s += '</sheetData><autoFilter ref="A1:' + colName(cols.length - 1) + (rows.length + 1) + '"/></worksheet>';
     return s;
   }
@@ -295,6 +300,11 @@ var ADSSExport = (function () {
     var L = ctx.labels;
     var sheets = [{ name: sheetName(L.findings), xml: sheet(columns(L), findings.map(function (f) { return row(ctx, f); })) }];
     (extra || []).forEach(function (x) { sheets.push({ name: sheetName(x.name), xml: sheet(x.columns, x.rows) }); });
+    return workbook(sheets, { title: ctx.meta.profileTitle + ' · ' + ctx.meta.customer, creator: ctx.meta.product, created: ctx.exportedAt });
+  }
+
+  /* the SpreadsheetML package of the sheets [{ name, xml }]; props: { title, creator, created } of docProps/core.xml */
+  function workbook(sheets, props) {
     var files = [
       { name: '[Content_Types].xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
         '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>' +
@@ -306,8 +316,8 @@ var ADSSExport = (function () {
         '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
         '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>' },
       { name: 'docProps/core.xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">' +
-        '<dc:title>' + xmlEsc(ctx.meta.profileTitle + ' · ' + ctx.meta.customer) + '</dc:title><dc:creator>' + xmlEsc(ctx.meta.product) + '</dc:creator>' +
-        '<dcterms:created xsi:type="dcterms:W3CDTF">' + xmlEsc(ctx.exportedAt) + '</dcterms:created></cp:coreProperties>' },
+        '<dc:title>' + xmlEsc(props.title) + '</dc:title><dc:creator>' + xmlEsc(props.creator) + '</dc:creator>' +
+        '<dcterms:created xsi:type="dcterms:W3CDTF">' + xmlEsc(props.created) + '</dcterms:created></cp:coreProperties>' },
       { name: 'xl/workbook.xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' +
         sheets.map(function (x, i) { return '<sheet name="' + xmlEsc(x.name) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>'; }).join('') + '</sheets></workbook>' },
       { name: 'xl/_rels/workbook.xml.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
@@ -329,6 +339,99 @@ var ADSSExport = (function () {
     return zip(files);
   }
 
+  // ------------------------------------------------------------ one table of affected objects
+
+  /*
+   * ctx: { meta (language), labels, exportedAt }
+   * table: { id, title, columns: [label], rows: [[cell]], omitted: rows that are in the findings JSON only }
+   * The export holds exactly the columns and rows shown in the dashboard, the id and title of the finding and, when rows are
+   * missing, a note; nothing about the customer, the domain or the run.
+   */
+  function omittedNote(ctx, t) {
+    if (!(t.omitted > 0)) { return ''; }
+    var L = ctx.labels;
+    return (t.omitted === 1 && L.rowsOmittedOne ? L.rowsOmittedOne : L.rowsOmitted).replace('{0}', String(t.omitted));
+  }
+
+  function tableCsv(ctx, t) {
+    var sep = ctx.meta.language === 'de' ? ';' : ',';
+    var lines = [t.columns.map(csvCell).join(sep)];
+    t.rows.forEach(function (r) { lines.push(r.map(csvCell).join(sep)); });
+    var note = omittedNote(ctx, t);
+    if (note) { lines.push(''); lines.push(csvCell(note)); }
+    return '﻿' + lines.join('\r\n') + '\r\n';
+  }
+
+  function tableJson(ctx, t) {
+    return JSON.stringify({
+      schema: 'ad-security-scanner/affected-objects/1',
+      finding: t.id,
+      title: t.title,
+      columns: t.columns,
+      rows: t.rows,
+      omittedRows: t.omitted || 0,
+      note: omittedNote(ctx, t) || null
+    }, null, 2);
+  }
+
+  function mdTableCell(value) { return String(value == null ? '' : value).replace(/([\\`*_[\]<>|])/g, '\\$1').replace(/\r?\n/g, '<br>'); }
+
+  function tableMd(ctx, t) {
+    var out = ['# ' + mdText(t.id + ' – ' + t.title + ' – ' + ctx.labels.affectedObjects), ''];
+    out.push('| ' + t.columns.map(mdTableCell).join(' | ') + ' |');
+    out.push('|' + t.columns.map(function () { return ' --- |'; }).join(''));
+    t.rows.forEach(function (r) { out.push('| ' + r.map(mdTableCell).join(' | ') + ' |'); });
+    var note = omittedNote(ctx, t);
+    if (note) { out.push(''); out.push('> ' + mdText(note)); }
+    return out.join('\n') + '\n';
+  }
+
+  function tableXml(ctx, t) {
+    var s = '<?xml version="1.0" encoding="UTF-8"?>\n<affectedObjects xmlns="urn:r-tec:ad-security-scanner:affected-objects:1" finding="' + xmlEsc(t.id) +
+      '" rows="' + t.rows.length + '"' + (t.omitted > 0 ? ' omitted="' + t.omitted + '"' : '') + '>\n';
+    s += el('title', t.title, '  ');
+    s += '  <columns>\n' + t.columns.map(function (c) { return '    <column>' + xmlEsc(c) + '</column>\n'; }).join('') + '  </columns>\n';
+    t.rows.forEach(function (r) {
+      s += '  <row>\n' + r.map(function (v, i) { return '    <cell column="' + xmlEsc(t.columns[i]) + '">' + xmlEsc(v) + '</cell>\n'; }).join('') + '  </row>\n';
+    });
+    s += el('note', omittedNote(ctx, t), '  ');
+    return s + '</affectedObjects>\n';
+  }
+
+  function tableXlsx(ctx, t) {
+    var cols = t.columns.map(function (c, i) {
+      var longest = t.rows.reduce(function (n, r) { return Math.max(n, String(r[i]).length); }, String(c).length);
+      return { key: 'c' + i, label: c, width: Math.min(60, Math.max(10, longest + 2)) };
+    });
+    var rows = t.rows.map(function (r) { var o = {}; cols.forEach(function (c, i) { o[c.key] = r[i]; }); return o; });
+    return workbook([{ name: sheetName(ctx.labels.affectedObjects), xml: sheet(cols, rows, omittedNote(ctx, t)) }],
+      { title: t.id + ' · ' + t.title, creator: ctx.meta.product, created: ctx.exportedAt });
+  }
+
+  /* returns { content: string | Uint8Array, mime, ext } */
+  function buildTable(format, ctx, table) {
+    var f = FORMATS[format];
+    if (!f) { throw new Error('unknown format ' + format); }
+    var columns = (table.columns || []).map(function (c) { return String(c == null ? '' : c); });
+    var t = {
+      id: String(table.id || ''),
+      title: String(table.title || ''),
+      columns: columns,
+      // every row has exactly the cells of the columns shown
+      rows: (table.rows || []).map(function (r) { return columns.map(function (c, i) { return r[i] == null ? '' : String(r[i]); }); }),
+      omitted: Math.max(0, Number(table.omitted) || 0)
+    };
+    var content;
+    switch (format) {
+      case 'csv': content = tableCsv(ctx, t); break;
+      case 'json': content = tableJson(ctx, t); break;
+      case 'xlsx': content = tableXlsx(ctx, t); break;
+      case 'md': content = tableMd(ctx, t); break;
+      default: content = tableXml(ctx, t);
+    }
+    return { content: content, mime: f.mime, ext: f.ext };
+  }
+
   // ------------------------------------------------------------ entry point
 
   /* returns { content: string | Uint8Array, mime, ext } */
@@ -346,6 +449,6 @@ var ADSSExport = (function () {
     return { content: content, mime: f.mime, ext: f.ext };
   }
 
-  return { build: build, formats: Object.keys(FORMATS), columns: columns, csvCell: csvCell, crc32: crc32 };
+  return { build: build, buildTable: buildTable, formats: Object.keys(FORMATS), columns: columns, csvCell: csvCell, crc32: crc32 };
 })();
 if (typeof module !== 'undefined') { module.exports = ADSSExport; }
