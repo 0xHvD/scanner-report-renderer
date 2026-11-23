@@ -67,6 +67,19 @@ def shared() -> Assets:
 
 
 @functools.lru_cache(maxsize=1)
+def baseline_css() -> str:
+    """The classes that only the baseline report uses (appended to the style sheet of the report)."""
+    return text("baseline.css")
+
+
+@functools.lru_cache(maxsize=1)
+def baseline_dashboard_files() -> tuple[str, str]:
+    """The style sheet and the script of the baseline dashboard: the look and the export library of the dashboard, then the parts of the baseline."""
+    css = _with_fonts(text("dashboard.css")) + "\n" + text("baseline-dashboard.css")
+    return css, text("dashboard-export.js") + "\n" + text("baseline-dashboard.js")
+
+
+@functools.lru_cache(maxsize=1)
 def dashboard_files() -> tuple[str, str]:
     """The style sheet and the script (export library first) of the dashboard."""
     return _with_fonts(text("dashboard.css")), text("dashboard-export.js") + "\n" + text("dashboard.js")
