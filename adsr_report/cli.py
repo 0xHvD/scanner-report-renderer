@@ -6,8 +6,8 @@ import os
 import sys
 from typing import Optional, Sequence
 
-from .model import InvalidDataError, ReportOptions, read
-from .rendering import DashboardRenderer, ReportPart, ReportRenderer
+from .model import BaselineData, InvalidDataError, ReportOptions, read_document
+from .rendering import BaselineDashboardRenderer, BaselineReportRenderer, DashboardRenderer, ReportPart, ReportRenderer
 
 _PARTS = ("report", "appendix", "dashboard")
 
@@ -60,7 +60,11 @@ def _run(args: list[str]) -> int:
 
     options = ReportOptions(customer, author)
     for source in inputs:
-        data = read(source)
+        data = read_document(source)
+        # the file says which scanner wrote it: the Active Directory scanner or the baseline scanner
+        baseline = isinstance(data, BaselineData)
+        report_renderer = BaselineReportRenderer() if baseline else ReportRenderer()
+        dashboard_renderer = BaselineDashboardRenderer() if baseline else DashboardRenderer()
         directory = output_dir if output_dir is not None else (os.path.dirname(os.path.abspath(source)) or ".")
         os.makedirs(directory, exist_ok=True)
         name = os.path.basename(source)
@@ -68,17 +72,17 @@ def _run(args: list[str]) -> int:
         german = data.language.lower() == "de"
 
         if "report" in parts:
-            ReportRenderer().write_to_file(data, os.path.join(directory, stem + "-Report.html"), options, ReportPart.MAIN)
+            report_renderer.write_to_file(data, os.path.join(directory, stem + "-Report.html"), options, ReportPart.MAIN)
             print(f"Report written to {os.path.join(directory, stem + '-Report.html')}")
 
         if "appendix" in parts:
             path = os.path.join(directory, stem + ("-Anhang.html" if german else "-Appendix.html"))
-            ReportRenderer().write_to_file(data, path, options, ReportPart.APPENDIX)
+            report_renderer.write_to_file(data, path, options, ReportPart.APPENDIX)
             print(f"Technical appendix written to {path}")
 
         if "dashboard" in parts:
             path = os.path.join(directory, stem + "-Dashboard.html")
-            DashboardRenderer().write_to_file(data, path, options)
+            dashboard_renderer.write_to_file(data, path, options)
             print(f"Dashboard written to {path}")
 
     return 0
