@@ -245,6 +245,9 @@ class Baseline:
     summary: BaselineSummary
     areas: Sequence[AreaSummary]
     results: Sequence[BaselineResult]
+    #: The text of the management summary as the scanner wrote it (baselines[].managementSummary.text, layout 1.2); "" in a file that has none.
+    #: The renderer builds no text of its own.
+    management_summary: str = ""
 
 
 @dataclass(frozen=True)
@@ -283,6 +286,10 @@ class BaselineData:
     collectors: Sequence[CollectorStat]
     policy: Optional[PolicyInfo]
     baseline: Baseline
+    #: The title of the documents (metadata.reportTitle, layout 1.2); for an older file the name of the scanner.
+    report_title: str = ""
+    #: metadata.tool.name: the name of the scanner that wrote the file.
+    tool_name: str = ""
 
     @property
     def layout_minor(self) -> int:

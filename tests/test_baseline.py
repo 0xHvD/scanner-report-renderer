@@ -23,6 +23,7 @@ from adsr_report.cli import main  # noqa: E402
 from adsr_report.model import (  # noqa: E402
     BaselineData, BaselineStatus, Display, InvalidDataError, Kind, ReportOptions, ScanData, parse_document, read, read_document)
 from adsr_report.rendering import BaselineDashboardRenderer, BaselineReportRenderer, ReportPart, baseline_content as bc  # noqa: E402
+from adsr_report.rendering.text import esc  # noqa: E402
 
 EXAMPLES = ROOT / "example"
 MEMBER_DE = EXAMPLES / "baseline-member-de" / "Baseline-de-Findings.json"
@@ -75,7 +76,7 @@ class ReaderTests(unittest.TestCase):
         self.assertEqual(343, len(data.baseline.results))
         self.assertEqual(343, data.baseline.summary.total)
         self.assertEqual(22, len(data.baseline.areas))
-        self.assertEqual(1, data.layout_minor)
+        self.assertEqual(2, data.layout_minor)
         self.assertTrue(data.has_implementation)
         self.assertEqual(2, len(data.policy.applied_gpos))
         self.assertEqual("CIS Member Server Hardening", data.policy.applied_gpos[0].layer.name)
@@ -214,31 +215,14 @@ class ContentTests(unittest.TestCase):
         self.assertEqual(sum(1 for r in met if r.implementation.kind == Kind.LOCAL_SETTING), hints["local-only"].count)
         self.assertIn(str(hints["local-only"].count), hints["local-only"].text)
 
-    def test_the_summary_text_says_what_the_file_says(self):
-        text = bc.summary_text(self.data, True)
-        s = self.data.baseline.summary
-        self.assertIn(f"{s.compliance_percent} %", text)
-        self.assertIn(f"Note {s.grade}", text)
-        self.assertIn(f"{s.deviates} weichen ab", text)
-        self.assertIn("Gruppenrichtlinie", text)
-        english = bc.summary_text(read_baseline(WIN11_EN), False)
-        self.assertIn("deviate", english)
-        self.assertNotIn("weichen", english)
-
-    def test_the_summary_warns_when_the_baseline_does_not_fit_or_the_sources_are_incomplete(self):
-        document = load_json(MEMBER_DE)
-        document["baselines"][0]["fitsComputer"] = False
-        document["metadata"]["elevated"] = False
-        document["metadata"]["policy"]["complete"] = False
-        text = bc.summary_text(parse_baseline_json(document), False)
-        self.assertIn("not written for this computer", text)
-        self.assertIn("did not run as administrator", text)
-        self.assertIn("incomplete", text)
-
 
 class DocumentTests(unittest.TestCase):
     def render(self, path: Path, part: ReportPart = ReportPart.MAIN, **options) -> str:
         return BaselineReportRenderer().render(read_baseline(path), ReportOptions(**options), part)
+
+    def model(self, path: Path) -> dict:
+        html = BaselineDashboardRenderer().render(read_baseline(path), ReportOptions())
+        return json.loads(html.split('id="dashboard-data">')[1].split("</script>")[0].replace("<\\/", "</"))
 
     def test_the_report_has_the_chapters_in_the_language_of_the_file(self):
         german = self.render(MEMBER_DE, customer="Beispiel GmbH", author="H. van Dorsten")
@@ -254,6 +238,57 @@ class DocumentTests(unittest.TestCase):
 
     def test_the_customer_is_the_computer_without_an_option(self):
         self.assertIn("SIM-MS01", self.render(MEMBER_DE))
+
+    def test_the_management_summary_is_the_text_of_the_file_and_the_renderer_adds_none(self):
+        for path in (MEMBER_DE, WIN11_EN):
+            data = read_baseline(path)
+            text = data.baseline.management_summary
+            self.assertTrue(text)
+            self.assertEqual(text, BaselineReportRenderer.management_summary_text(data))
+            self.assertIn('<p class="summary-text">' + esc(text) + "</p>", self.render(path))
+            model = self.model(path)
+            self.assertEqual(text, model["summary"])
+        # the text is that of the scanner, graded by the grade of the file; the renderer does not derive it
+        document = load_json(MEMBER_DE)
+        document["baselines"][0]["managementSummary"] = {"grade": "F", "text": "Ein Text des Scanners <b>ohne</b> Logik des Renderers."}
+        data = parse_baseline_json(document)
+        html = BaselineReportRenderer().render(data, ReportOptions())
+        self.assertIn("Ein Text des Scanners &lt;b&gt;ohne&lt;/b&gt; Logik des Renderers.", html)
+        self.assertNotIn("entspricht der Baseline", html.split("Management Summary")[1].split("</section>")[0])
+
+    def test_a_file_without_a_summary_shows_none(self):
+        document = load_json(MEMBER_DE)
+        del document["baselines"][0]["managementSummary"]
+        data = parse_baseline_json(document)
+        self.assertEqual("", data.baseline.management_summary)
+        self.assertNotIn('class="summary-text"', BaselineReportRenderer().render(data, ReportOptions()))
+        payload = json.loads(BaselineDashboardRenderer().render(data, ReportOptions()).split('id="dashboard-data">')[1].split("</script>")[0].replace("<\\/", "</"))
+        self.assertEqual("", payload["summary"])
+
+    def test_the_title_comes_from_the_file_in_all_documents(self):
+        document = load_json(MEMBER_DE)
+        document["metadata"]["reportTitle"] = "Mein Rechnerbericht"
+        document["metadata"]["tool"]["name"] = "Mein-Scanner"
+        data = parse_baseline_json(document)
+        self.assertEqual("Mein Rechnerbericht", data.report_title)
+        report = BaselineReportRenderer().render(data, ReportOptions(customer="Kunde AG"))
+        appendix = BaselineReportRenderer().render(data, ReportOptions(customer="Kunde AG"), ReportPart.APPENDIX)
+        dashboard = BaselineDashboardRenderer().render(data, ReportOptions(customer="Kunde AG"))
+        self.assertIn("<title>Mein Rechnerbericht · Kunde AG</title>", report)
+        self.assertIn('<h1 class="cover-title">Mein Rechnerbericht</h1>', report)
+        self.assertIn("MEIN RECHNERBERICHT · Kunde AG", report)
+        self.assertIn("Mein-Scanner", report)
+        self.assertIn("<title>Mein Rechnerbericht · Technischer Anhang · Kunde AG</title>", appendix)
+        self.assertIn("<title>Mein Rechnerbericht · Dashboard · Kunde AG</title>", dashboard)
+        model = json.loads(dashboard.split('id="dashboard-data">')[1].split("</script>")[0].replace("<\\/", "</"))["meta"]
+        self.assertEqual("Mein Rechnerbericht", model["title"])
+        self.assertEqual("Mein-Scanner", model["product"])
+        self.assertNotIn("AD-Security-Scanner", report.split("<title>")[1].split("</title>")[0])
+
+    def test_a_file_without_a_title_uses_the_name_of_the_scanner(self):
+        document = load_json(MEMBER_DE)
+        del document["metadata"]["reportTitle"]
+        self.assertEqual(document["metadata"]["tool"]["name"], parse_baseline_json(document).report_title)
 
     def test_the_appendix_lists_source_implementation_and_explanation(self):
         appendix = self.render(MEMBER_DE, ReportPart.APPENDIX)
@@ -288,7 +323,6 @@ class DocumentTests(unittest.TestCase):
         report = BaselineReportRenderer().render(data, ReportOptions())
         self.assertIn("Nicht alle Richtlinienquellen waren lesbar", report)
         self.assertIn("Broken GPO", report)
-        self.assertIn("nicht für diesen Rechner geschrieben", report)
         dashboard = BaselineDashboardRenderer().render(data, ReportOptions())
         self.assertIn("Broken GPO", dashboard)
         self.assertIn('"fits":false', dashboard)

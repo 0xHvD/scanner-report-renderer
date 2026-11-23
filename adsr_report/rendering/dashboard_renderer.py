@@ -22,7 +22,6 @@ from ..model import (
 )
 from . import assets as _assets
 from . import content, markdown_lite
-from .report_renderer import ReportRenderer
 from .text import date_long, json_relaxed
 
 #: Most affected objects listed per finding; the findings JSON has all of them.
@@ -57,9 +56,8 @@ class DashboardRenderer:
             model = _ModelBuilder(report, assets, options).build()
             data = json_relaxed(model).replace("</", "<\\/").replace("<!--", "<\\!--")
             de = Loc.is_german()
-            profile = "Basic" if report.profile is ScanProfile.BASIC else "Advanced"
             customer = report.domain if not (options.customer or "").strip() else options.customer
-            title = f"{assets.branding.product} {profile} · Dashboard · {customer}"
+            title = f"{report.report_title} · Dashboard · {customer}"
             css, script = _assets.dashboard_files()
 
             noscript = ("Das Dashboard benötigt JavaScript. Der Bericht (HTML/PDF) enthält dieselben Ergebnisse." if de
@@ -110,7 +108,8 @@ class _ModelBuilder:
         b = self._assets.branding
 
         meta = {
-            "product": b.product,
+            "product": report.tool_name,
+            "title": report.report_title,
             "profile": "Basic" if self._profile is ScanProfile.BASIC else "Advanced",
             "profileTitle": report.profile_title,
             "customer": report.domain if _blank(self._options.customer) else self._options.customer,
@@ -119,7 +118,7 @@ class _ModelBuilder:
             "author": None if _blank(self._options.author) else self._options.author,
             "mode": ("Simulation" if report.simulation
                      else self._l("Passiv (LDAP/SYSVOL)", "Passive (LDAP/SYSVOL)") if report.passive else "Live"),
-            "version": "AD-Security-Scanner " + report.tool_version,
+            "version": f"{report.tool_name} {report.tool_version}".strip(),
             "language": "de" if self._de else "en",
             "company": b.company,
             "address": b.address,
@@ -229,7 +228,7 @@ class _ModelBuilder:
         return {
             "meta": meta,
             "posture": posture_model,
-            "summary": ReportRenderer.management_summary_text(report),
+            "summary": report.management_summary,
             "labels": self._labels(),
             "areas": area_models,
             "findings": findings,

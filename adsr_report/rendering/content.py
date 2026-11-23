@@ -1,6 +1,6 @@
 """Texts and rules that the report, the technical appendix and the dashboard share, so that the three documents say the same:
-the labels of the display statuses and the rating scale, the identifier families of the checks, the collective notes for groups of
-checks that could not be assessed for the same reason, and the recognition of Microsoft Entra Connect accounts."""
+the labels of the display statuses and the rating scale, the identifier families of the checks and the collective notes for groups of
+checks that could not be assessed for the same reason."""
 
 from __future__ import annotations
 
@@ -197,17 +197,3 @@ def _id_range(ids: Sequence[str], german: bool) -> str:
         if numbers == list(range(numbers[0], numbers[0] + len(numbers))):
             return f"{ids[0]} {'bis' if german else 'to'} {ids[-1]}"
     return ", ".join(ids[:-1]) + (" und " if german else " and ") + ids[-1]
-
-
-# ------------------------------------------------------------------ attack paths
-
-def is_entra_connect_account(name: str) -> bool:
-    """True for the synchronisation account of Microsoft Entra Connect: sAMAccountName starting with MSOL_ or Sync_ (case-insensitive).
-    Accepts DOMAIN\\name, name@domain and CN=name,... as well."""
-    n = name.strip()
-    if "\\" in n:
-        n = n.rsplit("\\", 1)[1]
-    if n[:3].upper() == "CN=":
-        n = n[3:].split(",", 1)[0]
-    n = n.split("@", 1)[0]
-    return n.lower().startswith(("msol_", "sync_"))

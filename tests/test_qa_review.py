@@ -23,7 +23,7 @@ from adsr_report.rendering import content  # noqa: E402
 from adsr_report.rendering.dashboard_renderer import _ModelBuilder  # noqa: E402
 from adsr_report.rendering import assets  # noqa: E402
 from adsr_report.model import ReportOptions  # noqa: E402
-from adsr_report.rendering.text import plural  # noqa: E402
+from adsr_report.rendering.text import esc, plural  # noqa: E402
 
 FIXTURES = ROOT / "tests" / "fixtures"
 TESTDATA = FIXTURES / "TESTDATA-layout31-de-Findings.json"
@@ -130,7 +130,11 @@ class StatusTests(unittest.TestCase):
             parse(root)
 
     def test_files_of_layout_3_0_get_the_derived_statuses(self):
-        data = read(str(ROOT / "example" / "advanced-de" / "Advanced-de-Findings.json"))
+        root = json.loads(TESTDATA.read_text(encoding="utf-8"))
+        root["metadata"]["schemaVersion"] = "3.0"
+        for f in root["findings"]:
+            f.pop("assessment", None)
+        data = parse(json.loads(json.dumps(root), parse_float=Decimal))
         not_applicable = [f for f in data.findings if f.outcome is CheckOutcome.NOT_APPLICABLE]
         self.assertTrue(not_applicable)
         self.assertTrue(all(f.status == "na" and f.assessment is None for f in not_applicable))
@@ -146,7 +150,6 @@ class SeverityCountTests(unittest.TestCase):
         self.assertEqual(2, model["posture"]["partial"])
         self.assertEqual(2, model["posture"]["failed"])
         self.assertEqual("partial", next(f for f in model["findings"] if f["id"] == "PC-PATH-001")["status"])
-        self.assertIn("keine davon ist kritisch", summary(data))
 
     def test_open_counts_take_only_not_met_and_partly_met(self):
         model = dashboard_model(testdata())
@@ -235,70 +238,93 @@ class RiskAndCollectionNoteTests(unittest.TestCase):
 
 
 class ManagementSummaryTests(unittest.TestCase):
-    def test_a_path_open_to_every_account_keeps_the_ordinary_user(self):
-        data = with_paths(testdata(), path("Domain Users", "broad"), path("MSOL_abc"))
-        self.assertIn("ein Angreifer mit einem gewöhnlichen Benutzerkonto die Kontrolle über die Domäne erlangen kann", summary(data))
-        self.assertIn("an attacker with an ordinary user account can gain control of the domain",
-                      summary(dataclasses.replace(data, language="en")))
+    """The text of the management summary and the title of the documents are written by the scanner into the file (layout 3.2); the renderer shows them
+    and builds neither. The logic that decides the wording (by grade, attack paths, counts) is tested in the scanner."""
 
-    def test_an_entra_connect_entry_names_the_entra_connect_account(self):
-        data = testdata()   # one path from MSOL_0123456789ab
-        text = summary(data)
-        self.assertIn("über die ein Angreifer, der das Entra-Connect-Konto oder ein privilegiertes Konto kontrolliert, die Domäne übernehmen kann.", text)
-        self.assertNotIn("gewöhnlichen Benutzerkonto", text)
-        self.assertIn("an attacker who controls the Entra Connect account or a privileged account can take over the domain.",
-                      summary(testdata("en")))
-        self.assertIn("Entra-Connect-Konto", summary(with_paths(data, path("DEMO\\sync_srv01_1234"))))
+    def test_the_text_is_the_one_of_the_file_in_all_three_documents(self):
+        for language in ("de", "en"):
+            data = testdata(language)
+            self.assertTrue(data.management_summary)
+            self.assertEqual(data.management_summary, summary(data))
+            report = ReportRenderer().render(data)
+            self.assertIn('<p class="summary-text">' + esc(data.management_summary) + "</p>", report)
+            self.assertEqual(data.management_summary, dashboard_model(data)["summary"])
+            self.assertEqual(data.management_summary, embedded_model(DashboardRenderer().render(data))["summary"])
 
-    def test_another_entry_names_the_entry_account(self):
-        data = with_paths(testdata(), path("svc-backup"))
-        self.assertIn("über die ein Angreifer, der das Einstiegskonto eines Angriffspfads oder ein privilegiertes Konto kontrolliert, die Domäne übernehmen kann.",
-                      summary(data))
-        self.assertIn("an attacker who controls the entry account of an attack path or a privileged account can take over the domain.",
-                      summary(dataclasses.replace(data, language="en")))
+    def test_the_renderer_writes_no_wording_of_its_own(self):
+        text = "Ein Text des Scanners, der in keiner Logik des Renderers vorkommt."
+        data = dataclasses.replace(testdata(), management_summary=text)
+        self.assertIn(text, ReportRenderer().render(data))
+        self.assertEqual(text, summary(data))
+        # whatever the grade and the attack paths say: the text of the file is shown, nothing is added or replaced
+        for grade in ("A", "C", "F", "N/A"):
+            changed = dataclasses.replace(data, posture=dataclasses.replace(data.posture, grade=grade))
+            self.assertEqual(text, summary(changed))
+            self.assertNotIn("unzureichend abgesichert", ReportRenderer().render(changed))
 
-    def test_without_paths_the_wording_is_neutral(self):
-        for data in (with_paths(testdata()), dataclasses.replace(testdata(), findings=[f for f in testdata().findings
-                                                                                    if f.definition.id != ScanData.ATTACK_PATH_CHECK_ID])):
-            text = summary(data)
-            self.assertNotIn("gewöhnlichen Benutzerkonto", text)
-            self.assertNotIn("Angriffspfadanalyse", text)
-            self.assertIn("Es bestehen schwerwiegende Schwachstellen", text)
-        self.assertNotIn("ordinary user", summary(with_paths(testdata("en"))))
+    def test_a_file_without_a_summary_shows_none(self):
+        data = dataclasses.replace(testdata(), management_summary="")
+        self.assertEqual("", summary(data))
+        self.assertNotIn('class="summary-text"', ReportRenderer().render(data))
+        self.assertEqual("", dashboard_model(data)["summary"])
 
-    def test_the_path_sentence_uses_the_right_number(self):
-        cases = [
-            ([path("a")], "Die Angriffspfadanalyse zeigt 1 Pfad zu Tier 0. Dieser ist nicht für jedes Konto der Domäne erreichbar.",
-             "The attack path analysis shows 1 path to Tier 0. It is not open to every account of the domain."),
-            ([path("Domain Users", "broad")], "Die Angriffspfadanalyse zeigt 1 Pfad zu Tier 0. Er ist für jedes Konto der Domäne erreichbar.",
-             "The attack path analysis shows 1 path to Tier 0. It is open to every account of the domain."),
-            ([path("a"), path("b"), path("c")], "Die Angriffspfadanalyse zeigt 3 Pfade zu Tier 0, keiner davon ist für jedes Konto der Domäne erreichbar.",
-             "The attack path analysis shows 3 paths to Tier 0, none of them open to every account of the domain."),
-            ([path("a"), path("Domain Users", "broad"), path("c")], "Die Angriffspfadanalyse zeigt 3 Pfade zu Tier 0, 1 davon ist für jedes Konto der Domäne erreichbar.",
-             "The attack path analysis shows 3 paths to Tier 0, 1 of them open to every account of the domain."),
-            ([path("Everyone", "broad"), path("Domain Users", "broad"), path("c")], "Die Angriffspfadanalyse zeigt 3 Pfade zu Tier 0, 2 davon sind für jedes Konto der Domäne erreichbar.",
-             "The attack path analysis shows 3 paths to Tier 0, 2 of them open to every account of the domain."),
-        ]
-        for paths, german, english in cases:
-            with self.subTest(german=german):
-                data = with_paths(testdata(), *paths)
-                self.assertIn(german, summary(data))
-                self.assertIn(english, summary(dataclasses.replace(data, language="en")))
+    def test_the_reader_takes_the_text_from_the_file_and_is_lenient(self):
+        root = json.loads(TESTDATA.read_text(encoding="utf-8"))
+        self.assertEqual(root["managementSummary"]["text"], parse(json.loads(json.dumps(root))).management_summary)
+        for broken in (None, "text", {"grade": "A"}, {"text": 7}, []):
+            root["managementSummary"] = broken
+            self.assertEqual("", parse(json.loads(json.dumps(root))).management_summary)
+        del root["managementSummary"]
+        self.assertEqual("", parse(json.loads(json.dumps(root))).management_summary)
+        root["managementSummary"] = {"text": "  Mit Leerraum.  \n"}
+        self.assertEqual("Mit Leerraum.", parse(json.loads(json.dumps(root))).management_summary)
 
-    def test_the_other_sentences_agree_in_number(self):
-        text = summary(testdata())
-        self.assertIn("2 von 4 Prüfgebieten enthalten nicht erfüllte Anforderungen, darunter 1 kritische.", text)
-        self.assertIn("1 Check wurde nur teilweise bewertet.", text)
-        self.assertIn("3 Checks konnten nicht bewertet werden (Daten nicht lesbar oder nicht erfasst).", text)
-        self.assertIn("1 Check betrifft eine Komponente, die in der Umgebung nicht vorhanden ist.", text)
-        english = summary(testdata("en"))
-        self.assertIn("2 of 4 audit areas contain unmet requirements, including 1 critical one.", english)
+    def test_the_text_of_the_file_is_html_encoded(self):
+        evil = "<script>alert(1)</script> & \"quote\""
+        data = dataclasses.replace(testdata(), management_summary=evil)
+        report = ReportRenderer().render(data)
+        self.assertNotIn("<script>alert(1)", report)
+        self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt; &amp; &quot;quote&quot;", report)
+        self.assertEqual(evil, embedded_model(DashboardRenderer().render(data))["summary"])
 
-    def test_entra_connect_accounts_are_recognised(self):
-        for name in ("MSOL_0a1b2c3d4e5f", "msol_1", "Sync_SRV01_abc", "DEMO\\MSOL_x", "MSOL_x@demo.local", "CN=MSOL_x,CN=Users,DC=demo"):
-            self.assertTrue(content.is_entra_connect_account(name), name)
-        for name in ("Domain Users", "svc-msol", "AzureADSSOACC", "syncadmin"):
-            self.assertFalse(content.is_entra_connect_account(name), name)
+
+class ReportTitleTests(unittest.TestCase):
+    """The title of the documents comes from the file (metadata.reportTitle, layout 3.2), not from the renderer."""
+
+    def test_the_title_of_the_file_is_the_title_of_every_document(self):
+        data = dataclasses.replace(testdata(), report_title="Mein Prüfbericht", tool_name="Mein-Scanner")
+        report = ReportRenderer().render(data, ReportOptions(customer="Kunde AG"))
+        appendix = ReportRenderer().render(data, ReportOptions(customer="Kunde AG"), ReportPart.APPENDIX)
+        dashboard = DashboardRenderer().render(data, ReportOptions(customer="Kunde AG"))
+        self.assertIn("<title>Mein Prüfbericht · Kunde AG</title>", report)
+        self.assertIn('<h1 class="cover-title">Mein Prüfbericht</h1>', report)
+        self.assertIn("MEIN PRÜFBERICHT · Kunde AG", report)
+        self.assertIn("<title>Mein Prüfbericht · Technischer Anhang · Kunde AG</title>", appendix)
+        self.assertIn("Anhang zum Bericht „Mein Prüfbericht“", appendix)
+        self.assertIn("<title>Mein Prüfbericht · Dashboard · Kunde AG</title>", dashboard)
+        model = embedded_model(dashboard)
+        self.assertEqual("Mein Prüfbericht", model["meta"]["title"])
+        self.assertEqual("Mein-Scanner", model["meta"]["product"])
+        self.assertIn("Mein-Scanner", report)
+
+    def test_the_renderer_names_no_product_of_its_own(self):
+        data = dataclasses.replace(testdata(), report_title="Titel A", tool_name="Scanner B", profile_title="Profil C")
+        for html in (ReportRenderer().render(data), ReportRenderer().render(data, None, ReportPart.APPENDIX)):
+            head = html.split("</style>")[0]
+            self.assertNotIn("AD-Security-Scanner", head.split("<title>")[1].split("</title>")[0])
+            body = html.split("</style>")[1]
+            self.assertNotIn("AD-SECURITY-SCANNER", body)
+            self.assertNotIn("AD Security Advanced Check", body)
+
+    def test_the_reader_takes_title_and_tool_name_from_the_file_and_falls_back_to_the_profile_title(self):
+        root = json.loads(TESTDATA.read_text(encoding="utf-8"))
+        data = parse(json.loads(json.dumps(root)))
+        self.assertEqual(root["metadata"]["reportTitle"], data.report_title)
+        self.assertEqual(root["metadata"]["tool"]["name"], data.tool_name)
+        del root["metadata"]["reportTitle"]
+        self.assertEqual(root["metadata"]["profileTitle"], parse(json.loads(json.dumps(root))).report_title)
+        del root["metadata"]["profileTitle"]
+        self.assertEqual("Advanced AD Security Check", parse(json.loads(json.dumps(root))).report_title)
 
 
 class AffectedObjectsExportTests(unittest.TestCase):

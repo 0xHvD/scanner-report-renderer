@@ -1,6 +1,11 @@
 {
+  "managementSummary": {
+    "grade": "F",
+    "text": "Die Active-Directory-Umgebung ist unzureichend abgesichert. Es bestehen Schwachstellen, über die ein Angreifer, der das Entra-Connect-Konto oder ein privilegiertes Konto kontrolliert, die Domäne übernehmen kann. 2 von 4 Prüfgebieten enthalten nicht erfüllte Anforderungen, darunter 1 kritische. Am schwächsten bewertet: Angriffspfade (0) und Betrieb (40). Die Angriffspfadanalyse zeigt 1 Pfad zu Tier 0. Dieser ist nicht für jedes Konto der Domäne erreichbar. 1 Check wurde nur teilweise bewertet. 3 Checks konnten nicht bewertet werden (Daten nicht lesbar oder nicht erfasst). 1 Check betrifft eine Komponente, die in der Umgebung nicht vorhanden ist."
+  },
   "metadata": {
     "schemaVersion": "3.1",
+    "reportTitle": "TESTDATEN – AD Security Advanced Check",
     "testData": "TESTDATEN / TEST DATA: synthetic findings for the unit tests of the renderer, not from a real directory.",
     "tool": { "name": "AD-Security-Scanner", "version": "0.0.0-testdata" },
     "profile": "advanced",

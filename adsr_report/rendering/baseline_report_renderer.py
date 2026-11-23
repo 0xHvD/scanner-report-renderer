@@ -35,8 +35,8 @@ class BaselineReportRenderer:
 
     @staticmethod
     def management_summary_text(data: BaselineData) -> str:
-        """The text of the management summary, in the current language (see Loc.use)."""
-        return bc.summary_text(data, Loc.is_german())
+        """The text of the management summary: the one the scanner wrote into the file (baselines[].managementSummary.text)."""
+        return data.baseline.management_summary
 
 
 def _blank(text: Optional[str]) -> bool:
@@ -51,6 +51,8 @@ class _Builder(PageBuilder):
         self._part = part
         self._options = options
         self._customer = data.host_name if _blank(options.customer) else options.customer
+        #: the title of the documents: the one the scanner wrote into the file
+        self._report_title = data.report_title
         self._by_area: dict[str, list[BaselineResult]] = {}
         for r in bc.sort_results(self._b.results):
             self._by_area.setdefault(r.area, []).append(r)
@@ -107,8 +109,7 @@ class _Builder(PageBuilder):
     # ------------------------------------------------------------------ document
 
     def build(self) -> str:
-        product = self._assets.branding.product
-        title = f"{product} Baseline{' · ' + self._l('Technischer Anhang', 'Technical appendix') if self._part is ReportPart.APPENDIX else ''} · {self._customer}"
+        title = f"{self._report_title}{' · ' + self._l('Technischer Anhang', 'Technical appendix') if self._part is ReportPart.APPENDIX else ''} · {self._customer}"
         self._w('<!doctype html><html lang="', "de" if self._de else "en", '"><head><meta charset="utf-8">',
                 '<meta name="viewport" content="width=device-width, initial-scale=1">',
                 "<title>", esc(title), "</title><style>", self._assets.css, "\n", _assets.baseline_css(), "</style></head><body>")
@@ -148,9 +149,9 @@ class _Builder(PageBuilder):
             if self._part is ReportPart.APPENDIX:
                 self._w('<h1 class="cover-title">', self._l("Technischer<br>Anhang", "Technical<br>appendix"), "</h1>")
             else:
-                self._w('<h1 class="cover-title">Baseline<br>Check</h1>')
+                self._w('<h1 class="cover-title">', esc(self._report_title), "</h1>")
             self._w('<div class="accent-bar"></div>')
-            self._w('<div class="cover-sub">', esc(f"{branding.product} · Baseline"), "</div>")
+            self._w('<div class="cover-sub">', esc(self._report_title if self._part is ReportPart.APPENDIX else d.tool_name), "</div>")
             self._w('<div class="cover-customer">', esc(self._customer), "</div></div>")
             self._w('<div class="meta-box"><table>')
 
@@ -163,7 +164,7 @@ class _Builder(PageBuilder):
             meta(self._l("System", "System"), f"{d.os_caption} ({d.os_build})".strip() if d.os_caption else d.os_family)
             meta(self._l("Rolle", "Role"), bc.role_name(d.host_role, self._de))
             meta("Baseline", self._b.name + (f" · {self._l('Stufe', 'Level')} {self._b.level}" if self._b.id.startswith(("cis", "CIS")) else ""))
-            meta("Version", "AD-Security-Scanner Baseline " + d.tool_version)
+            meta("Version", f"{d.tool_name} {d.tool_version}".strip())
             if not _blank(self._options.author):
                 meta(self._l("Autor", "Author"), self._options.author)
             mode = self._l("Simulation", "Simulation") if d.simulation else self._l("Live", "Live")
@@ -174,7 +175,7 @@ class _Builder(PageBuilder):
                     esc(self._l("Wissen, wo Ihr Rechner steht", "Know where your computer stands")), "<i>.</i></div>",
                     '<img class="logo" alt="', esc(branding.company), '" src="', self._assets.logo, '"></div></div>')
             self._w('<div class="page-foot"><span>', self._l("Vertraulich", "Confidential"), "</span><span>",
-                    esc(f"{branding.product.upper()} BASELINE · {self._customer}"), "</span></div>")
+                    esc(f"{self._report_title.upper()} · {self._customer}"), "</span></div>")
 
         self._fixed_page("cover", body)
 
@@ -188,7 +189,8 @@ class _Builder(PageBuilder):
         grade = s.grade
         self._w('<div class="summary-top"><div class="donut-wrap">', self._donut(None if grade == "N/A" else s.weighted_compliance_percent, grade),
                 '<div class="cap">', l("Konformität (gewichtet)", "Conformity (weighted)"), "</div></div><div>")
-        self._w('<p class="summary-text">', esc(bc.summary_text(self._data, self._de)), "</p>")
+        if not _blank(self._b.management_summary):
+            self._w('<p class="summary-text">', esc(self._b.management_summary), "</p>")
         self._w('<div class="kpis">')
 
         def kpi(key: str, value: object, cls: str = "") -> None:
@@ -523,7 +525,7 @@ class _Builder(PageBuilder):
         def body() -> None:
             l = self._l
             b = self._assets.branding
-            self._w('<div class="spectrum"></div><div class="page-body"><div><div class="kicker">', esc(f"{b.product} · Baseline"), "</div>")
+            self._w('<div class="spectrum"></div><div class="page-body"><div><div class="kicker">', esc(self._report_title), "</div>")
             self._w('<div class="statement">', esc(l("Kennen.", "Know.")), "<br>", esc(l("Schützen.", "Protect.")), "<br><span>", esc(l("Ihre Rechner.", "Your computers.")), "</span></div></div>")
             self._w('<div class="closing-foot"><div><div class="k">', l("Adresse", "Address"), "</div>", esc(b.company))
             for line in b.address:

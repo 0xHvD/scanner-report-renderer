@@ -296,6 +296,12 @@ class ScanData:
     plan: ActionPlan
     #: metadata.schemaVersion, for example "3.0" or "3.1".
     schema_version: str = "3.0"
+    #: The text of the management summary as the scanner wrote it (managementSummary.text, layout 3.2); "" in a file that has none. The renderer builds no text of its own.
+    management_summary: str = ""
+    #: The title of the documents (metadata.reportTitle, layout 3.2); for an older file the profile title.
+    report_title: str = ""
+    #: metadata.tool.name: the name of the scanner that wrote the file.
+    tool_name: str = ""
 
     #: Id of the check whose findings carry the attack paths.
     ATTACK_PATH_CHECK_ID = "PC-PATH-001"

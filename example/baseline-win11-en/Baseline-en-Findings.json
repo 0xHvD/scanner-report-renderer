@@ -1,12 +1,13 @@
 {
   "metadata": {
-    "schemaVersion": "1.1",
+    "schemaVersion": "1.2",
     "tool": {
       "name": "AD-Security-Scanner-Baseline",
       "version": "1.0.0"
     },
-    "startedAt": "2026-11-23T13:39:37.2361094+00:00",
-    "completedAt": "2026-11-23T13:39:37.318312+00:00",
+    "reportTitle": "Baseline Check",
+    "startedAt": "2026-11-23T14:17:44.7115794+00:00",
+    "completedAt": "2026-11-23T14:17:44.8105963+00:00",
     "language": "en",
     "host": {
       "name": "SIM-WS01",
@@ -115,6 +116,10 @@
       "source": "CIS Benchmark",
       "catalogVersion": 1,
       "fitsComputer": true,
+      "managementSummary": {
+        "grade": "C",
+        "text": "The computer follows the baseline only partly: several areas deviate. 79% of the assessed settings meet it (weighted by severity 79%, grade C). 63 deviate, 19 of them of high severity; 27 are not configured. The settings are implemented by: 291 Group Policy, 39 local policy, 20 MDM, 31 local setting, 34 Windows default, 4 not determinable. The deviations should be fixed promptly according to the work packages of the action plan."
+      },
       "level": 1,
       "excluded": {
         "byLevel": 174,

@@ -65,8 +65,8 @@ class ReportRenderer:
 
     @staticmethod
     def management_summary_text(report: ScanData) -> str:
-        """The text of the management summary, in the current language (see Loc.use)."""
-        return _Builder(report, _assets.shared(), ReportPart.MAIN, ReportOptions()).summary_only()
+        """The text of the management summary: the one the scanner wrote into the file (managementSummary.text)."""
+        return report.management_summary
 
 
 def _area_status_css(status: str) -> str:
@@ -91,6 +91,8 @@ class _Builder(PageBuilder):
         self._profile = report.profile
         self._areas = report.areas
         self._customer = report.domain if _blank(options.customer) else options.customer
+        #: the title of the documents: the one the scanner wrote into the file
+        self._title = report.report_title
         # case-insensitive, the first finding of an id wins
         self._results: dict[str, Finding] = {}
         for f in report.findings:
@@ -161,7 +163,7 @@ class _Builder(PageBuilder):
     # ------------------------------------------------------------------ document
 
     def build(self) -> str:
-        title = f"{self._assets.branding.product} {self._profile_name}" \
+        title = f"{self._title}" \
                 f"{' · ' + self._l('Technischer Anhang', 'Technical appendix') if self._part is ReportPart.APPENDIX else ''} · {self._customer}"
         self._w('<!doctype html><html lang="', "de" if self._de else "en", '"><head><meta charset="utf-8">',
                 '<meta name="viewport" content="width=device-width, initial-scale=1">',
@@ -217,11 +219,11 @@ class _Builder(PageBuilder):
             if self._part is ReportPart.APPENDIX:
                 self._w('<h1 class="cover-title">', self._l("Technischer<br>Anhang", "Technical<br>appendix"), "</h1>")
                 self._w('<div class="accent-bar"></div>')
-                self._w('<div class="cover-sub">', esc(f"{branding.product} · AD Security {self._profile_name} Check"), "</div>")
+                self._w('<div class="cover-sub">', esc(self._title), "</div>")
             else:
-                self._w('<h1 class="cover-title">AD Security<br>', "Basic Check" if self._profile is ScanProfile.BASIC else "Advanced Check", "</h1>")
+                self._w('<h1 class="cover-title">', esc(self._title), "</h1>")
                 self._w('<div class="accent-bar"></div>')
-                self._w('<div class="cover-sub">', esc(f"{branding.product} · {self._profile_name}"), "</div>")
+                self._w('<div class="cover-sub">', esc(self._report.tool_name), "</div>")
             self._w('<div class="cover-customer">', esc(self._customer), "</div></div>")
             self._w('<div class="meta-box"><table>')
 
@@ -233,7 +235,7 @@ class _Builder(PageBuilder):
             meta(self._l("Domäne", "Domain"), report.domain)
             meta(self._l("Profil", "Profile"), f"{self._profile_name} · " +
                  self._p(len(self._areas), "1 Prüfgebiet", "{n} Prüfgebiete", "1 audit area", "{n} audit areas"))
-            meta("Version", "AD-Security-Scanner " + report.tool_version)
+            meta("Version", f"{report.tool_name} {report.tool_version}".strip())
             if not _blank(self._options.author):
                 meta(self._l("Autor", "Author"), self._options.author)
             mode = (self._l("Simulation", "Simulation") if report.simulation
@@ -246,7 +248,7 @@ class _Builder(PageBuilder):
                     esc(self._l("Wissen, wo Ihr Active Directory steht", "Know where your Active Directory stands")), "<i>.</i></div>",
                     '<img class="logo" alt="', esc(branding.company), '" src="', self._assets.logo, '"></div></div>')
             self._w('<div class="page-foot"><span>', self._l("Vertraulich", "Confidential"), "</span><span>",
-                    esc(f"{branding.product.upper()} {self._profile_name.upper()} · {self._customer}"), "</span></div>")
+                    esc(f"{self._title.upper()} · {self._customer}"), "</span></div>")
 
         self._fixed_page("cover", body)
 
@@ -269,7 +271,8 @@ class _Builder(PageBuilder):
         self._w('<div class="summary-top"><div class="donut-wrap">',
                 self._donut(None if posture.grade == "N/A" else posture.index, posture.grade),
                 '<div class="cap">', self._l("Gesamtindex", "Overall index"), "</div></div><div>")
-        self._w('<p class="summary-text">', esc(self._summary_text()), "</p>")
+        if not _blank(self._report.management_summary):
+            self._w('<p class="summary-text">', esc(self._report.management_summary), "</p>")
         self._w('<div class="kpis">')
 
         def kpi(key: str, value: object, cls: str = "") -> None:
@@ -296,116 +299,6 @@ class _Builder(PageBuilder):
             self._w('<tr><td colspan="4">', self._l("Kein Check ist fehlgeschlagen.", "No check failed."), "</td></tr>")
         self._w("</table></div>")
         self._end_chapter()
-
-    def summary_only(self) -> str:
-        return self._summary_text()
-
-    def _summary_text(self) -> str:
-        l, p = self._l, self._p
-        posture = self._report.posture
-        critical = self._critical()
-        path_result = self._results.get(ATTACK_PATH_CHECK_ID.upper())
-        paths = list(path_result.attack_paths) if path_result is not None else []
-        # "reachable for every account": the path starts at a principal every account is a member of (Domain Users, Authenticated Users ...)
-        broad = sum(1 for x in paths if x.entry_kind == "broad")
-
-        text: list[str] = []
-        if posture.grade == "N/A":
-            text.append(l("Es konnten zu wenige Prüfungen bewertet werden, um einen Gesamtindex zu bilden. ",
-                          "Too few checks could be assessed to compute an overall index. "))
-        elif posture.grade in ("A", "B"):
-            text.append(l("Die Active-Directory-Umgebung ist insgesamt gut abgesichert. Die verbleibenden Befunde betreffen einzelne Härtungsmaßnahmen. ",
-                          "The Active Directory environment is well protected overall. The remaining findings concern individual hardening measures. "))
-        elif posture.grade in ("C", "D"):
-            text.append(l("Die Active-Directory-Umgebung ist nur teilweise abgesichert. In mehreren Prüfgebieten bestehen Lücken, die Angreifern die Ausweitung ihrer Rechte erleichtern. ",
-                          "The Active Directory environment is only partly protected. Several audit areas show gaps that make privilege escalation easier for attackers. "))
-        else:
-            text.append(l("Die Active-Directory-Umgebung ist unzureichend abgesichert. ", "The Active Directory environment is insufficiently protected. "))
-            text.append(self._attacker_sentence(paths, broad))
-
-        weakest = sorted((a for a in self._areas if a.index is not None), key=lambda a: a.index)[:2]
-        failing = sum(1 for a in self._areas if a.status == "fail")
-        count = len(self._areas)
-        if failing == 0:
-            text.append(l("Kein Prüfgebiet enthält nicht erfüllte Anforderungen. ", "No audit area contains unmet requirements. "))
-        else:
-            text.append(p(failing, f"1 von {count} Prüfgebieten enthält nicht erfüllte Anforderungen",
-                          f"{{n}} von {count} Prüfgebieten enthalten nicht erfüllte Anforderungen",
-                          f"1 of {count} audit areas contains unmet requirements", f"{{n}} of {count} audit areas contain unmet requirements"))
-            if critical == 0:
-                text.append(l(", keine davon ist kritisch. ", ", none of them critical. "))
-            else:
-                text.append(p(critical, ", darunter 1 kritische. ", ", darunter {n} kritische. ",
-                              ", including 1 critical one. ", ", including {n} critical ones. "))
-        if weakest:
-            text.append(l("Am schwächsten bewertet: ", "Weakest: "))
-            text.append(l(" und ", " and ").join(f"{self._tx(a.area.short)} ({a.index})" for a in weakest))
-            text.append(". ")
-
-        if paths:
-            text.append(self._path_sentence(len(paths), broad))
-
-        findings = self._results.values()
-        partial = sum(1 for r in findings if r.status == DisplayStatus.PARTIAL)
-        not_assessable = [r for r in findings if r.status == DisplayStatus.NOT_ASSESSABLE]
-        not_applicable = sum(1 for r in findings if r.status == DisplayStatus.NOT_APPLICABLE)
-        if partial > 0:
-            text.append(p(partial, "1 Check wurde nur teilweise bewertet. ", "{n} Checks wurden nur teilweise bewertet. ",
-                          "1 check was only partly assessed. ", "{n} checks were only partly assessed. "))
-        if not_assessable:
-            n = len(not_assessable)
-            if any(r.assessment is not None for r in not_assessable):
-                # layout 3.1: "not readable" is told apart from "not present"
-                text.append(p(n, "1 Check konnte nicht bewertet werden (Daten nicht lesbar oder nicht erfasst). ",
-                              "{n} Checks konnten nicht bewertet werden (Daten nicht lesbar oder nicht erfasst). ",
-                              "1 check could not be assessed (data not readable or not collected). ",
-                              "{n} checks could not be assessed (data not readable or not collected). "))
-            else:
-                # layout 3.0: NotApplicable stands for both
-                text.append(p(n, "1 Check konnte nicht bewertet werden (fehlende Rechte oder nicht vorhandene Komponente). ",
-                              "{n} Checks konnten nicht bewertet werden (fehlende Rechte oder nicht vorhandene Komponenten). ",
-                              "1 check could not be assessed (missing rights or a component that is not present). ",
-                              "{n} checks could not be assessed (missing rights or components that are not present). "))
-        if not_applicable > 0:
-            text.append(p(not_applicable, "1 Check betrifft eine Komponente, die in der Umgebung nicht vorhanden ist. ",
-                          "{n} Checks betreffen Komponenten, die in der Umgebung nicht vorhanden sind. ",
-                          "1 check concerns a component that is not present in the environment. ",
-                          "{n} checks concern components that are not present in the environment. "))
-
-        return "".join(text).strip()
-
-    def _attacker_sentence(self, paths, broad: int) -> str:
-        """Who can take over the domain, derived from the attack paths: an ordinary user when a path is open to every account; else
-        whoever controls the Entra Connect account (when a path starts there) or the entry account of a path; no claim without paths."""
-        l = self._l
-        if not paths:
-            return l("Es bestehen schwerwiegende Schwachstellen, die einem Angreifer die Ausweitung seiner Rechte erheblich erleichtern. ",
-                     "There are serious weaknesses that make it considerably easier for an attacker to escalate privileges. ")
-        if broad > 0:
-            return l("Es bestehen Schwachstellen, über die ein Angreifer mit einem gewöhnlichen Benutzerkonto die Kontrolle über die Domäne erlangen kann. ",
-                     "There are weaknesses through which an attacker with an ordinary user account can gain control of the domain. ")
-        if any(content.is_entra_connect_account(x.entry) for x in paths):
-            return l("Es bestehen Schwachstellen, über die ein Angreifer, der das Entra-Connect-Konto oder ein privilegiertes Konto kontrolliert, die Domäne übernehmen kann. ",
-                     "There are weaknesses through which an attacker who controls the Entra Connect account or a privileged account can take over the domain. ")
-        return l("Es bestehen Schwachstellen, über die ein Angreifer, der das Einstiegskonto eines Angriffspfads oder ein privilegiertes Konto kontrolliert, die Domäne übernehmen kann. ",
-                 "There are weaknesses through which an attacker who controls the entry account of an attack path or a privileged account can take over the domain. ")
-
-    def _path_sentence(self, n: int, broad: int) -> str:
-        l = self._l
-        if n == 1:
-            if broad > 0:
-                return l("Die Angriffspfadanalyse zeigt 1 Pfad zu Tier 0. Er ist für jedes Konto der Domäne erreichbar. ",
-                         "The attack path analysis shows 1 path to Tier 0. It is open to every account of the domain. ")
-            return l("Die Angriffspfadanalyse zeigt 1 Pfad zu Tier 0. Dieser ist nicht für jedes Konto der Domäne erreichbar. ",
-                     "The attack path analysis shows 1 path to Tier 0. It is not open to every account of the domain. ")
-        if broad == 0:
-            return l(f"Die Angriffspfadanalyse zeigt {n} Pfade zu Tier 0, keiner davon ist für jedes Konto der Domäne erreichbar. ",
-                     f"The attack path analysis shows {n} paths to Tier 0, none of them open to every account of the domain. ")
-        return self._p(broad,
-                       f"Die Angriffspfadanalyse zeigt {n} Pfade zu Tier 0, 1 davon ist für jedes Konto der Domäne erreichbar. ",
-                       f"Die Angriffspfadanalyse zeigt {n} Pfade zu Tier 0, {{n}} davon sind für jedes Konto der Domäne erreichbar. ",
-                       f"The attack path analysis shows {n} paths to Tier 0, 1 of them open to every account of the domain. ",
-                       f"The attack path analysis shows {n} paths to Tier 0, {{n}} of them open to every account of the domain. ")
 
     def _radar(self) -> str:
         areas = self._areas
@@ -707,8 +600,8 @@ class _Builder(PageBuilder):
                     l(", geordnet nach Prüfgebiet: betroffene Objekte, Risiko, Maßnahmen und Referenzen.",
                       ", ordered by audit area: affected objects, risk, remediation and references.")
         self._w('<p class="lead">', esc(l(
-            f"Anhang zum Bericht „AD Security {name} Check“ vom {date}. {scope} Die vollständigen Daten stehen in der Befund-JSON.",
-            f'Appendix to the report "AD Security {name} Check" of {date}. {scope} The complete data is in the findings JSON.')), "</p>")
+            f"Anhang zum Bericht „{self._title}“ vom {date}. {scope} Die vollständigen Daten stehen in der Befund-JSON.",
+            f'Appendix to the report "{self._title}" of {date}. {scope} The complete data is in the findings JSON.')), "</p>")
         for area, result in open_findings:
             self._appendix_entry(area, result)
         self._end_chapter()
@@ -754,7 +647,7 @@ class _Builder(PageBuilder):
         def body() -> None:
             l = self._l
             b = self._assets.branding
-            self._w('<div class="spectrum"></div><div class="page-body"><div><div class="kicker">', esc(f"{b.product} · {self._profile_name}"), "</div>")
+            self._w('<div class="spectrum"></div><div class="page-body"><div><div class="kicker">', esc(self._title), "</div>")
             self._w('<div class="statement">', esc(l("Kennen.", "Know.")), "<br>", esc(l("Schützen.", "Protect.")), "<br><span>",
                     esc(l("Ihr Active Directory.", "Your directory.")), "</span></div></div>")
             self._w('<div class="closing-foot"><div><div class="k">', l("Adresse", "Address"), "</div>", esc(b.company))

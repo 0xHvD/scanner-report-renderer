@@ -1,6 +1,6 @@
 """Texts and rules that the baseline report, its technical appendix and the baseline dashboard share, so that the three documents say the same:
 the labels of the statuses and of the six kinds of implementation, the recommendation of a setting, the work packages grouped by Group Policy
-object, the hints on how settings are implemented, the summary text and the method. The titles, expected and actual values of the settings are
+object, the hints on how settings are implemented and the method. The management summary is not written here: the scanner writes it into the findings file. The titles, expected and actual values of the settings are
 those of the findings file (English, see docs/baseline-findings-contract.md); everything written here follows the language of the file."""
 
 from __future__ import annotations
@@ -287,45 +287,6 @@ def hints(data: BaselineData, german: bool) -> list[Hint]:
         "Bei {n} Einstellungen ließ sich die Quelle nicht sicher bestimmen (siehe Hinweis der Einstellung).",
         "For {n} settings the source could not be determined with certainty (see the note of the setting).")
     return out
-
-
-def summary_text(data: BaselineData, german: bool) -> str:
-    de = german
-    s = data.baseline.summary
-    text: list[str] = []
-    if s.grade == "N/A":
-        text.append((f"Es konnten zu wenige Einstellungen gelesen werden (Abdeckung {s.coverage} %), um eine Note zu bilden. " if de
-                     else f"Too few settings could be read (coverage {s.coverage}%) to give a grade. "))
-    else:
-        verdict = {"A": ("entspricht der Baseline weitgehend", "largely follows the baseline"), "B": ("entspricht der Baseline weitgehend", "largely follows the baseline"),
-                   "C": ("entspricht der Baseline nur teilweise", "follows the baseline only partly"), "D": ("entspricht der Baseline nur teilweise", "follows the baseline only partly")
-                   }.get(s.grade, ("entspricht der Baseline nicht", "does not follow the baseline"))
-        text.append((f"Der Rechner {verdict[0]}. " if de else f"The computer {verdict[1]}. "))
-        text.append((f"{s.compliance_percent} % der bewerteten Einstellungen erfüllen sie (gewichtet nach Schwere {s.weighted_compliance_percent} %, Note {s.grade}). " if de
-                     else f"{s.compliance_percent}% of the assessed settings meet it (weighted by severity {s.weighted_compliance_percent}%, grade {s.grade}). "))
-    if s.deviates + s.not_configured > 0:
-        text.append((f"{s.deviates} weichen ab, davon {s.deviates_high} mit hoher Schwere; {s.not_configured} sind nicht konfiguriert. " if de
-                     else f"{s.deviates} deviate, {s.deviates_high} of them of high severity; {s.not_configured} are not configured. "))
-    by = s.by_implementation
-    if by is not None and by.total > 0:
-        parts = [f"{by.get(k)} {impl_label(k, de)}" for k in Kind.ALL if by.get(k) > 0]
-        text.append(("Umgesetzt sind die Einstellungen durch: " + ", ".join(parts) + ". ") if de else ("The settings are implemented by: " + ", ".join(parts) + ". "))
-    if s.not_assessable > 0:
-        text.append((f"{s.not_assessable} Einstellungen konnten nicht bewertet werden (Daten nicht lesbar). " if de
-                     else f"{s.not_assessable} settings could not be assessed (data not readable). "))
-    if s.manual > 0:
-        text.append((f"{s.manual} Empfehlungen sind von Hand zu prüfen. " if de else f"{s.manual} recommendations have to be checked by hand. "))
-    if s.accepted > 0:
-        text.append((f"{s.accepted} Abweichungen sind als akzeptiertes Risiko erfasst. " if de else f"{s.accepted} deviations are recorded as accepted risks. "))
-    if not data.baseline.fits_computer:
-        text.append(("Die gewählte Baseline ist nicht für diesen Rechner geschrieben; die Ergebnisse können irreführend sein. " if de
-                     else "The chosen baseline is not written for this computer; the results may be misleading. "))
-    if not data.elevated:
-        text.append(("Das Werkzeug lief ohne Administratorrechte und konnte nicht alles lesen. " if de else "The scanner did not run as administrator and could not read everything. "))
-    if data.policy is not None and not data.policy.complete:
-        text.append(("Die Richtlinienquellen waren unvollständig; bei einigen Einstellungen ist die Umsetzung deshalb nicht ermittelbar. " if de
-                     else "The policy sources were incomplete; for some settings the implementation is therefore not determinable. "))
-    return "".join(text).strip()
 
 
 # ------------------------------------------------------------------ method

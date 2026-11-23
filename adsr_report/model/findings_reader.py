@@ -95,11 +95,14 @@ def parse(root: Any) -> ScanData:
 
     tool = meta["tool"]
     version = tool.get("version") if isinstance(tool, dict) else None
+    tool_name = tool.get("name") if isinstance(tool, dict) else None
+    summary = root.get("managementSummary")
+    profile_title = _str(meta, "profileTitle") or ("Basic AD Security Check" if profile is ScanProfile.BASIC else "Advanced AD Security Check")
 
     return ScanData(
         language=_str(meta, "language") or "en",
         profile=profile,
-        profile_title=_str(meta, "profileTitle") or ("Basic AD Security Check" if profile is ScanProfile.BASIC else "Advanced AD Security Check"),
+        profile_title=profile_title,
         domain=_str(meta, "domain") or "",
         completed_at=_completed_at(meta.get("completedAt")),
         tool_version=version if isinstance(version, str) else "unknown",
@@ -111,6 +114,9 @@ def parse(root: Any) -> ScanData:
         findings=[_finding(f) for f in findings],
         plan=ActionPlan(_int(plan, "indexNow") or 0, [_phase(p) for p in plan["phases"]]),
         schema_version=schema,
+        management_summary=(_str(summary, "text") or "").strip() if isinstance(summary, dict) else "",
+        report_title=_str(meta, "reportTitle") or profile_title,
+        tool_name=tool_name if isinstance(tool_name, str) else "",
     )
 
 

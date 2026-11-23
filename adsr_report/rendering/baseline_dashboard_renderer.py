@@ -43,7 +43,7 @@ class BaselineDashboardRenderer:
             payload = json_relaxed(model).replace("</", "<\\/").replace("<!--", "<\\!--")
             de = Loc.is_german()
             customer = data.host_name if _blank(options.customer) else options.customer
-            title = f"{assets.branding.product} Baseline · Dashboard · {customer}"
+            title = f"{data.report_title} · Dashboard · {customer}"
             css, script = _assets.baseline_dashboard_files()
             noscript = ("Das Dashboard benötigt JavaScript. Der Bericht (HTML/PDF) enthält dieselben Ergebnisse." if de
                         else "The dashboard needs JavaScript. The report (HTML/PDF) contains the same results.")
@@ -78,13 +78,13 @@ class _ModelBuilder:
         branding = self._assets.branding
         customer = d.host_name if _blank(self._options.customer) else self._options.customer
         meta = {
-            "product": branding.product, "profile": "Baseline", "profileTitle": self._l("Baseline-Check · ", "Baseline check · ") + b.name,
+            "product": d.tool_name, "title": d.report_title, "profile": "Baseline", "profileTitle": self._l("Baseline-Check · ", "Baseline check · ") + b.name,
             "customer": customer, "host": d.host_name, "domain": d.host_domain if d.host_joined and d.host_domain else self._l("Arbeitsgruppe", "Workgroup"),
             "os": f"{d.os_caption} ({d.os_build})".strip() if d.os_caption else d.os_family, "role": bc.role_name(d.host_role, self._de),
             "baseline": b.name, "baselineId": b.id, "level": b.level, "date": date_long(d.completed_at, self._de),
             "author": None if _blank(self._options.author) else self._options.author,
             "mode": (self._l("Simulation", "Simulation") if d.simulation else "Live") + (self._l(" · Administrator", " · administrator") if d.elevated else self._l(" · ohne Administratorrechte", " · not elevated")),
-            "version": "AD-Security-Scanner Baseline " + d.tool_version, "language": "de" if self._de else "en",
+            "version": f"{d.tool_name} {d.tool_version}".strip(), "language": "de" if self._de else "en",
             "company": branding.company, "address": branding.address, "phone": branding.phone, "email": branding.email, "web": branding.web,
             "logo": self._assets.logo, "simulated": d.simulation, "fits": b.fits_computer, "elevated": d.elevated, "anonymized": d.anonymized,
         }
@@ -140,7 +140,7 @@ class _ModelBuilder:
         notes.extend(w for w in d.collection_warnings[:50])
 
         return {
-            "meta": meta, "posture": posture, "summary": bc.summary_text(d, self._de), "labels": self._labels(), "areas": areas,
+            "meta": meta, "posture": posture, "summary": b.management_summary, "labels": self._labels(), "areas": areas,
             "results": [self._result(r) for r in results],
             "impl": {"enabled": has_impl, "items": impl_items, "policy": policy, "gpos": gpo_names,
                      "hints": [{"key": h.key, "count": h.count, "text": h.text} for h in bc.hints(d, self._de)]},

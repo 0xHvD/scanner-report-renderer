@@ -1,4 +1,8 @@
 {
+  "managementSummary": {
+    "grade": "F",
+    "text": "Die Active-Directory-Umgebung ist unzureichend abgesichert. Es bestehen Schwachstellen, über die ein Angreifer mit einem gewöhnlichen Benutzerkonto die Kontrolle über die Domäne erlangen kann. 13 von 13 Prüfgebieten enthalten nicht erfüllte Anforderungen, darunter 2 kritische. Am schwächsten bewertet: Dienstkonten (0) und Delegierungen (0). Die Angriffspfadanalyse zeigt 2 Pfade zu Tier 0, 2 davon sind für jedes Konto der Domäne erreichbar."
+  },
  "posture": {
   "index": 12,
   "rawIndex": 12,
@@ -136,6 +140,7 @@
  },
  "metadata": {
   "schemaVersion": "3.0",
+  "reportTitle": "AD Security Advanced Check",
   "tool": {
    "name": "AD-Security-Scanner",
    "version": "1.0.0"

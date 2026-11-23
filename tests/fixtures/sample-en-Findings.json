@@ -1,4 +1,8 @@
 {
+  "managementSummary": {
+    "grade": "F",
+    "text": "The Active Directory environment is insufficiently protected. There are weaknesses through which an attacker with an ordinary user account can gain control of the domain. 13 of 13 audit areas contain unmet requirements, including 2 critical ones. Weakest: Service accounts (0) and Delegation (0). The attack path analysis shows 2 paths to Tier 0, 2 of them open to every account of the domain."
+  },
  "posture": {
   "index": 12,
   "rawIndex": 12,
@@ -136,6 +140,7 @@
  },
  "metadata": {
   "schemaVersion": "3.0",
+  "reportTitle": "AD Security Advanced Check",
   "tool": {
    "name": "AD-Security-Scanner",
    "version": "1.0.0"

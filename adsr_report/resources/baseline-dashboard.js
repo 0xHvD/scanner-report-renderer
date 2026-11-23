@@ -103,7 +103,7 @@
       (count != null ? '<span class="n' + (crit ? ' crit' : '') + '" data-badge="' + route + '">' + count + '</span>' : '') + '</a>';
   }
 
-  var side = '<div class="brand"><div class="kicker">Windows Security Baseline</div><div class="product">' + esc(M.product) + '</div>' +
+  var side = '<div class="brand"><div class="kicker">Windows Security Baseline</div><div class="product">' + esc(M.title) + '</div>' +
     '<span class="profile">BASELINE CHECK</span><div class="customer">' + esc(M.customer) + '</div>' +
     '<div class="date">' + esc(M.baseline) + '<br>' + esc(M.date) + '</div></div><nav aria-label="' + esc(L.menu) + '">' +
     navItem('overview', 'overview', L.navOverview) +
@@ -120,7 +120,7 @@
 
   document.getElementById('app').innerHTML =
     '<div class="spectrum"></div>' +
-    '<div class="topbar"><button type="button" id="menu-btn" aria-controls="side" aria-expanded="false">☰ ' + esc(L.menu) + '</button><span class="t">' + esc(M.product) + ' Baseline</span></div>' +
+    '<div class="topbar"><button type="button" id="menu-btn" aria-controls="side" aria-expanded="false">☰ ' + esc(L.menu) + '</button><span class="t">' + esc(M.title) + '</span></div>' +
     '<div class="shell"><aside class="side" id="side">' + side + '</aside><main class="main" id="main" tabindex="-1"></main></div>' +
     '<div class="scrim" id="scrim"></div>' +
     '<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dr-title" aria-hidden="true"></aside>' +
@@ -198,7 +198,7 @@
       case 'method': viewMethod(); break;
       default: viewOverview();
     }
-    document.title = M.product + ' Baseline · ' + (titles[view] || L.navOverview) + ' · ' + M.customer;
+    document.title = M.title + ' · ' + (titles[view] || L.navOverview) + ' · ' + M.customer;
   }
 
   function head(eyebrow, title, right) {

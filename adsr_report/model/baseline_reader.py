@@ -26,7 +26,6 @@ from .baseline_model import (
 
 #: The major version of the baseline file layout the renderer understands.
 SUPPORTED_BASELINE_MAJOR_VERSION = 1
-TOOL_NAME = "AD-Security-Scanner-Baseline"
 
 
 class InvalidBaselineDataError(Exception):
@@ -34,13 +33,8 @@ class InvalidBaselineDataError(Exception):
 
 
 def is_baseline_document(root: Any) -> bool:
-    """A baseline file has `baselines` (and no `findings`); the tool name confirms it."""
-    if not isinstance(root, dict) or not isinstance(root.get("baselines"), list):
-        return False
-    meta = root.get("metadata")
-    tool = meta.get("tool") if isinstance(meta, dict) else None
-    name = tool.get("name") if isinstance(tool, dict) else None
-    return "findings" not in root and (name is None or name == TOOL_NAME)
+    """A baseline file has `baselines` and no `findings`. The name of the tool is not part of the test: the scanner may carry another name."""
+    return isinstance(root, dict) and isinstance(root.get("baselines"), list) and "findings" not in root
 
 
 def parse_baseline(root: Any) -> BaselineData:
@@ -89,6 +83,8 @@ def parse_baseline(root: Any) -> BaselineData:
                     for c in meta.get("collectors", []) if isinstance(c, dict)],
         policy=_policy(meta.get("policy")),
         baseline=_baseline(baselines[0]),
+        report_title=_str(meta, "reportTitle") or _str(tool, "name") or "",
+        tool_name=_str(tool, "name") or "",
     )
 
 
@@ -114,6 +110,7 @@ def _baseline(b: Any) -> Baseline:
                            _int(a, "compliancePercent") or 0, _by_impl(a.get("byImplementation")))
                for a in b.get("areas", []) if isinstance(a, dict)],
         results=[_result(r) for r in results if isinstance(r, dict)],
+        management_summary=(_str(b.get("managementSummary"), "text") or "").strip(),
     )
 
 

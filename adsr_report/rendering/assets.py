@@ -30,7 +30,6 @@ def base64_of(name: str) -> str:
 
 @dataclass(frozen=True)
 class Branding:
-    product: str
     company: str
     address: list[str]
     phone: str
@@ -58,7 +57,6 @@ def shared() -> Assets:
         text("report.js"),
         "data:image/png;base64," + base64_of("rtec-logo.png"),
         Branding(
-            root["product"] or "AD-Security-Scanner",
             root["company"] or "",
             [a or "" for a in root["address"]],
             root["phone"] or "",

@@ -1,12 +1,13 @@
 {
   "metadata": {
-    "schemaVersion": "1.1",
+    "schemaVersion": "1.2",
     "tool": {
       "name": "AD-Security-Scanner-Baseline",
       "version": "1.0.0"
     },
-    "startedAt": "2026-11-23T13:39:36.5802968+00:00",
-    "completedAt": "2026-11-23T13:39:36.7263212+00:00",
+    "reportTitle": "Baseline Check",
+    "startedAt": "2026-11-23T14:17:44.0044778+00:00",
+    "completedAt": "2026-11-23T14:17:44.3047392+00:00",
     "language": "de",
     "host": {
       "name": "SIM-MS01",
@@ -115,6 +116,10 @@
       "source": "CIS Benchmark",
       "catalogVersion": 1,
       "fitsComputer": true,
+      "managementSummary": {
+        "grade": "C",
+        "text": "Der Rechner entspricht der Baseline nur teilweise: In mehreren Bereichen bestehen Abweichungen. 77 % der bewerteten Einstellungen erfüllen sie (gewichtet nach Schwere 77 %, Note C). 55 weichen ab, davon 18 mit hoher Schwere; 24 sind nicht konfiguriert. Umgesetzt sind die Einstellungen durch: 223 Gruppenrichtlinie, 33 lokale Richtlinie, 43 lokale Einstellung, 35 Windows-Standard, 4 nicht ermittelbar. Die Abweichungen sollten zeitnah nach den Arbeitspaketen des Maßnahmenplans behoben werden."
+      },
       "level": 1,
       "excluded": {
         "byLevel": 90,
