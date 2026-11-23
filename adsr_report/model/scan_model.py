@@ -32,6 +32,66 @@ class ScanProfile(enum.Enum):
     ADVANCED = "Advanced"
 
 
+class Assessment:
+    """How far a check could be assessed (`findings[].assessment`, layout 3.1). Files of layout 3.0 do not carry it; then it is derived
+    from the outcome (see derive)."""
+
+    COMPLETE = "complete"
+    PARTIAL = "partial"
+    NOT_READABLE = "notReadable"
+    NOT_PRESENT = "notPresent"
+    ALL = (COMPLETE, PARTIAL, NOT_READABLE, NOT_PRESENT)
+
+    @staticmethod
+    def derive(outcome: "CheckOutcome") -> str:
+        """The assessment of a finding whose file does not state it: NotApplicable was "not readable", everything else complete."""
+        return Assessment.NOT_READABLE if outcome is CheckOutcome.NOT_APPLICABLE else Assessment.COMPLETE
+
+
+class DisplayStatus:
+    """The status a document shows for a finding: derived from the outcome and the assessment (display_status)."""
+
+    FAIL = "fail"              # Nicht erfüllt / Not met
+    WARN = "warn"              # Teilweise erfüllt / Partly met
+    PARTIAL = "partial"        # Teilweise bewertet / Partly assessed
+    ACCEPTED = "acc"           # Risiko akzeptiert / Risk accepted
+    NOT_ASSESSABLE = "na"      # Nicht bewertbar / Not assessable (data not readable or not collected)
+    NOT_APPLICABLE = "nr"      # Nicht zutreffend / Not applicable (component not present)
+    PASS = "pass"              # Erfüllt / Met
+
+    #: The sort order of all lists: the most urgent first.
+    ORDER = (FAIL, WARN, PARTIAL, ACCEPTED, NOT_ASSESSABLE, NOT_APPLICABLE, PASS)
+    #: Open findings: they count as findings, by severity, and go into the action plan.
+    OPEN = frozenset({FAIL, WARN})
+    #: Statuses whose severity and CVSS score are not rated (greyed out or hidden, never counted).
+    UNRATED = frozenset({PARTIAL, NOT_ASSESSABLE, NOT_APPLICABLE})
+
+    @staticmethod
+    def rank(status: str) -> int:
+        try:
+            return DisplayStatus.ORDER.index(status)
+        except ValueError:
+            return len(DisplayStatus.ORDER)
+
+
+def display_status(outcome: "CheckOutcome", assessment: Optional[str]) -> str:
+    """The display status of a finding. The assessment wins over the outcome: partial is "partly assessed" whatever the outcome,
+    notReadable is "not assessable", notPresent is "not applicable". A complete assessment shows the outcome."""
+    effective = assessment if assessment in Assessment.ALL else Assessment.derive(outcome)
+    if effective == Assessment.PARTIAL:
+        return DisplayStatus.PARTIAL
+    if effective == Assessment.NOT_PRESENT:
+        return DisplayStatus.NOT_APPLICABLE
+    if effective == Assessment.NOT_READABLE:
+        return DisplayStatus.NOT_ASSESSABLE
+    return {
+        CheckOutcome.FAIL: DisplayStatus.FAIL,
+        CheckOutcome.WARNING: DisplayStatus.WARN,
+        CheckOutcome.PASS: DisplayStatus.PASS,
+        CheckOutcome.ACCEPTED: DisplayStatus.ACCEPTED,
+    }.get(outcome, DisplayStatus.NOT_ASSESSABLE)
+
+
 @dataclass(frozen=True)
 class AuditText:
     """A text in both languages (the audit areas carry both in the findings file)."""
@@ -106,6 +166,15 @@ class AttackPath:
 
 
 @dataclass(frozen=True)
+class FindingTable:
+    """The affected objects as a table (`findings[].table`, layout 3.1): column titles in the language of the file and one row per
+    object; every row has exactly as many cells as there are columns."""
+
+    columns: Sequence[str]
+    rows: Sequence[Sequence[str]]
+
+
+@dataclass(frozen=True)
 class Finding:
     definition: FindingDefinition
     outcome: CheckOutcome
@@ -116,6 +185,51 @@ class Finding:
     displayed_affected_count: int
     finding_details: Sequence[str]
     attack_paths: Sequence[AttackPath]
+    #: How the scanner collected the data and the limits of the check (layout 3.1); "" when the file has none.
+    collection_note: str = ""
+    #: The assessment as the file states it (one of Assessment.ALL); None when the file does not state it (layout 3.0).
+    assessment: Optional[str] = None
+    #: The affected objects as a table (layout 3.1); None when the file has only the single-column details.
+    table: Optional[FindingTable] = None
+    #: The extended description of the check; the risk section falls back to it in files with a collection note.
+    extended_description: str = ""
+
+    @property
+    def effective_assessment(self) -> str:
+        return self.assessment if self.assessment in Assessment.ALL else Assessment.derive(self.outcome)
+
+    @property
+    def status(self) -> str:
+        """The display status (DisplayStatus)."""
+        return display_status(self.outcome, self.assessment)
+
+    @property
+    def is_open(self) -> bool:
+        """Not met or partly met: an open finding that counts by severity."""
+        return self.status in DisplayStatus.OPEN
+
+    @property
+    def is_rated(self) -> bool:
+        """False for partly assessed, not assessable and not applicable checks: their severity and CVSS score are not rated."""
+        return self.status not in DisplayStatus.UNRATED
+
+    @property
+    def has_findings(self) -> bool:
+        """The check found something (Fail or Warning) and the result is not overridden by "not readable" or "not present". A partly
+        assessed check with findings has affected objects and remediation like an open finding, but is not counted by severity."""
+        return self.outcome in (CheckOutcome.FAIL, CheckOutcome.WARNING) and self.status in (
+            DisplayStatus.FAIL, DisplayStatus.WARN, DisplayStatus.PARTIAL)
+
+    @property
+    def risk_text(self) -> str:
+        """The text of the risk section. riskAndImpact; when it is blank, files without a collection note (layout 3.0) fall back to
+        the technical background, files with one to the extended description (the technical background is methodology there and
+        lives in the collection note). "" when there is nothing to show."""
+        if self.definition.risk_and_impact.strip():
+            return self.definition.risk_and_impact
+        if not self.collection_note.strip():
+            return self.technical_background if self.technical_background.strip() else ""
+        return self.extended_description if self.extended_description.strip() else ""
 
 
 @dataclass(frozen=True)
@@ -180,6 +294,8 @@ class ScanData:
     areas: Sequence[AuditAreaResult]
     findings: Sequence[Finding]
     plan: ActionPlan
+    #: metadata.schemaVersion, for example "3.0" or "3.1".
+    schema_version: str = "3.0"
 
     #: Id of the check whose findings carry the attack paths.
     ATTACK_PATH_CHECK_ID = "PC-PATH-001"
@@ -199,6 +315,35 @@ class ScanData:
     def index(self) -> Optional[int]:
         """The index as the report shows it: None when too little could be assessed for a grade."""
         return None if self.posture.grade == "N/A" else self.posture.index
+
+    @property
+    def layout_minor(self) -> int:
+        """The minor version of the layout (0 for "3.0", 1 for "3.1"); 0 when it cannot be read."""
+        parts = self.schema_version.split(".")
+        minor = parts[1] if len(parts) > 1 else "0"
+        return int(minor) if minor.isascii() and minor.isdigit() else 0
+
+    @property
+    def outcome_specific_steps(self) -> bool:
+        """From layout 3.1 on, the scanner writes mitigationSteps for the outcome (for a passed check, for example, "keep the state and
+        watch for changes"); before, they were the remediation of the failure whatever the outcome."""
+        return self.layout_minor >= 1
+
+    def area_counts(self, area: AuditAreaResult) -> dict[str, int]:
+        """The checks of an audit area by display status (DisplayStatus keys). Derived from the findings of the area (checkIds), so
+        that the new statuses partial and nr are counted; when an id of the area has no finding, the counters of the file are used."""
+        by_id: dict[str, Finding] = {}
+        for f in self.findings:
+            by_id.setdefault(f.definition.id.upper(), f)
+        counts = {s: 0 for s in DisplayStatus.ORDER}
+        ids = [i.upper() for i in area.check_ids]
+        if not ids or any(i not in by_id for i in ids):
+            counts.update({DisplayStatus.PASS: area.passed, DisplayStatus.WARN: area.warnings, DisplayStatus.FAIL: area.failed,
+                           DisplayStatus.ACCEPTED: area.accepted, DisplayStatus.NOT_ASSESSABLE: area.not_assessed})
+            return counts
+        for i in ids:
+            counts[by_id[i].status] += 1
+        return counts
 
 
 class PostureScoring:

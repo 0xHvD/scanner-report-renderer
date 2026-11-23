@@ -10,6 +10,7 @@ from typing import Any, Optional
 
 from .scan_model import (
     ActionPlan,
+    Assessment,
     AttackPath,
     AttackPathStep,
     AuditArea,
@@ -19,6 +20,7 @@ from .scan_model import (
     CheckSeverity,
     Finding,
     FindingDefinition,
+    FindingTable,
     PlanPackage,
     PlanPhase,
     PostureScore,
@@ -82,6 +84,7 @@ def parse(root: Any) -> ScanData:
         areas=areas,
         findings=[_finding(f) for f in findings],
         plan=ActionPlan(_int(plan, "indexNow") or 0, [_phase(p) for p in plan["phases"]]),
+        schema_version=schema,
     )
 
 
@@ -166,7 +169,40 @@ def _finding(f: dict) -> Finding:
         _str(f, "referenceUrl") or "",
         _int(f, "affectedCount") or 0,
         _strings(f, "details"),
-        paths)
+        paths,
+        collection_note=_str(f, "collectionNote") or "",
+        assessment=_ASSESSMENTS.get((_str(f, "assessment") or "").lower()),
+        table=_table(f.get("table")),
+        extended_description=_str(f, "extendedDescription") or "")
+
+
+#: The values of findings[].assessment (layout 3.1), compared case-insensitively; anything else is read as "not stated".
+_ASSESSMENTS = {a.lower(): a for a in Assessment.ALL}
+
+
+def _table(value: Any) -> Optional[FindingTable]:
+    """findings[].table: { "columns": [...], "rows": [[...], ...] }. None without columns; every row is cut or padded to the columns."""
+    if not isinstance(value, dict) or not isinstance(value.get("columns"), list) or not value["columns"]:
+        return None
+    columns = [_cell(c) for c in value["columns"]]
+    rows: list[list[str]] = []
+    for row in value.get("rows") if isinstance(value.get("rows"), list) else []:
+        if isinstance(row, list):
+            cells = [_cell(c) for c in row[: len(columns)]]
+            rows.append(cells + [""] * (len(columns) - len(cells)))
+    return FindingTable(columns, rows)
+
+
+def _cell(value: Any) -> str:
+    if isinstance(value, str):
+        return value
+    if value is None:
+        return ""
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if _is_number(value):
+        return str(value)
+    return json.dumps(value, ensure_ascii=False, default=str)
 
 
 def _phase(p: dict) -> PlanPhase:

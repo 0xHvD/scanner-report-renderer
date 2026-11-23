@@ -1,6 +1,7 @@
 from .findings_reader import SUPPORTED_MAJOR_VERSION, InvalidDataError, parse, read
 from .scan_model import (
     ActionPlan,
+    Assessment,
     AttackPath,
     AttackPathStep,
     AuditArea,
@@ -8,8 +9,10 @@ from .scan_model import (
     AuditText,
     CheckOutcome,
     CheckSeverity,
+    DisplayStatus,
     Finding,
     FindingDefinition,
+    FindingTable,
     Loc,
     PlanPackage,
     PlanPhase,
@@ -18,11 +21,12 @@ from .scan_model import (
     ReportOptions,
     ScanData,
     ScanProfile,
+    display_status,
 )
 
 __all__ = [
-    "ActionPlan", "AttackPath", "AttackPathStep", "AuditArea", "AuditAreaResult", "AuditText", "CheckOutcome",
-    "CheckSeverity", "Finding", "FindingDefinition", "InvalidDataError", "Loc", "PlanPackage", "PlanPhase",
-    "PostureScore", "PostureScoring", "ReportOptions", "SUPPORTED_MAJOR_VERSION", "ScanData", "ScanProfile",
-    "parse", "read",
+    "ActionPlan", "Assessment", "AttackPath", "AttackPathStep", "AuditArea", "AuditAreaResult", "AuditText", "CheckOutcome",
+    "CheckSeverity", "DisplayStatus", "Finding", "FindingDefinition", "FindingTable", "InvalidDataError", "Loc", "PlanPackage",
+    "PlanPhase", "PostureScore", "PostureScoring", "ReportOptions", "SUPPORTED_MAJOR_VERSION", "ScanData", "ScanProfile",
+    "display_status", "parse", "read",
 ]

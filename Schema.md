@@ -11,7 +11,7 @@ and complete files are in [`example/`](example/).
 
 | Rule | Meaning |
 | --- | --- |
-| Layout version | `metadata.schemaVersion` must be `3.x` (for example `"3.0"`). Another major version is refused (exit code 1). New optional fields in 3.x are ignored. |
+| Layout version | `metadata.schemaVersion` must be `3.x`: `"3.0"` or `"3.1"`. Another major version is refused (exit code 1). Layout 3.1 adds the optional fields `assessment`, `collectionNote` and `table` to `findings[]` (below); a 3.0 file without them is read as before. Unknown optional fields of a later 3.x are ignored. |
 | One language per file | `metadata.language` is `en` or `de`. All texts of the file (titles, summaries, guidance, action plan) are written **in that language**. The renderer translates nothing but its own labels. |
 | Exception: audit areas | The texts of `auditAreas[]` carry **both** languages as `{ "de": "...", "en": "..." }`. |
 | Required vs optional | A missing **required** key stops the renderer with "not a findings file". A missing **optional** key gets a default (text `""`, number `0`, list `[]`, flag `false`). |
@@ -44,7 +44,7 @@ and complete files are in [`example/`](example/).
 
 | Key | Type | Required | Used for |
 | --- | --- | --- | --- |
-| `schemaVersion` | string | **yes** | Version check (`"3.0"`). |
+| `schemaVersion` | string | **yes** | Version check (`"3.0"` or `"3.1"`). From `"3.1"` on, `mitigationSteps` are written for the outcome (see `findings[]`). |
 | `tool` | object | **yes** | `tool.version` (string, optional) is printed in the footer; without it `unknown`. |
 | `profile` | string | no | `"basic"` is Basic, anything else is Advanced. |
 | `profileTitle` | string | no | Name on the cover. Default: "Basic AD Security Check" or "Advanced AD Security Check". |
@@ -171,24 +171,66 @@ One entry per executed check, also for checks that passed. All texts are in the 
 | `title` | string | no | Title of the finding. |
 | `category` | string | no | Category (for the filter of the dashboard). |
 | `severity` | string | no (`Low`) | `Low`, `Medium`, `High` or `Critical`. |
-| `outcome` | string | no (`Error`) | `Pass`, `Warning`, `Fail`, `NotApplicable`, `Error` or `Accepted`. Only `Fail` and `Warning` are open findings and go into the appendix. |
+| `outcome` | string | no (`Error`) | `Pass`, `Warning`, `Fail`, `NotApplicable`, `Error` or `Accepted`. Together with `assessment` it gives the display status (below). |
+| `assessment` | string | no (derived) | Layout 3.1: how far the check could be assessed: `complete`, `partial`, `notReadable` (data not readable or not collected) or `notPresent` (the checked component is not present). Compared case-insensitively; missing or unknown: `notReadable` for the outcome `NotApplicable`, else `complete`. |
 | `auditArea` | string | no | Id of the primary audit area (`PG01`...). |
 | `auditAreas` | string[] | no | All related areas. |
 | `postureWeight` | number | no (0) | Weight in the index. |
-| `cvssScore` | number | no (0) | CVSS v3.1 base score. |
+| `cvssScore` | number | no (0) | CVSS v3.1 base score. Not rated (greyed out, not exported) for the display statuses `partial`, `na` and `nr`. |
 | `affectedCount` | integer | no (0) | Number of affected objects. |
 | `summary` | string | no | What was found in this run. |
-| `riskAndImpact` | string | no | Risk and impact. Markdown. |
-| `mitigationGuidance` | string | no | General remediation. Markdown. |
-| `mitigationSteps` | string | no | Remediation for this environment. |
-| `technicalBackground` | string | no | Technical background. |
-| `details` | string[] | no | One line per affected object; listed in the appendix. |
+| `riskAndImpact` | string | no | Risk and impact ("Risiko und Auswirkung"). Markdown. When blank, see "Risk section" below. |
+| `collectionNote` | string | no | Layout 3.1: how the scanner collected the data and the limits of the check ("Hinweis zur Erhebung" / "Collection note"). Markdown. Shown in every finding view directly after the risk section, only when not blank. |
+| `extendedDescription` | string | no | Extended description of the check; the risk section falls back to it in files with a `collectionNote`. |
+| `mitigationGuidance` | string | no | General remediation ("Maßnahmen"). Markdown. |
+| `mitigationSteps` | string | no | Remediation for this environment ("Empfehlung"). Light Markdown: paragraphs separated by a blank line and `**bold**`, for example `"Zustand beibehalten und Änderungen überwachen.\n\n**Bei Abweichung:** …"`. From layout 3.1 on written for the outcome, so it is shown for passed checks as well. |
+| `technicalBackground` | string | no | Technical background. In files without `collectionNote` (layout 3.0) the risk section falls back to it. |
+| `details` | string[] | no | One line per affected object; listed when there is no `table`. Kept in 3.1 files for compatibility. |
+| `table` | object | no | Layout 3.1: the affected objects as a table, `{ "columns": ["Konto", "Kontotyp"], "rows": [["dort0", "Benutzer"]] }`. Column titles are in the language of the file; cells are strings (numbers are shown as text). When present, the documents show this table instead of `details`; every row is cut or padded to the number of columns. Without `columns` it is ignored. |
 | `referenceUrl` | string | no | Best-practice reference. |
 | `additionalReferences` | string[] | no | More URLs. |
 | `mitreAttackTechniques` | string[] | no | For example `T1558.003`. |
 | `data` | object or `null` | no | Structured extra data. Only `data.attackPaths` of the check `PC-PATH-001` is read (below). |
 
 Unknown values of `severity` are read as `Low`, unknown values of `outcome` as `Error`.
+
+### Display status
+
+The documents show one of seven statuses per finding. The assessment wins over the outcome:
+
+| Status | German | English | When |
+| --- | --- | --- | --- |
+| `fail` | Nicht erfüllt | Not met | `assessment` complete and `outcome` `Fail` |
+| `warn` | Teilweise erfüllt | Partly met | `assessment` complete and `outcome` `Warning` |
+| `partial` | Teilweise bewertet | Partly assessed | `assessment` `partial`, whatever the outcome |
+| `acc` | Risiko akzeptiert | Risk accepted | `assessment` complete and `outcome` `Accepted` |
+| `na` | Nicht bewertbar | Not assessable | `assessment` `notReadable` (also derived for `NotApplicable` in 3.0 files), or the outcome `Error` |
+| `nr` | Nicht zutreffend | Not applicable | `assessment` `notPresent` |
+| `pass` | Erfüllt | Met | `assessment` complete and `outcome` `Pass` |
+
+Every list is sorted in this order (then by severity). Only `fail` and `warn` are open findings: they count as findings, by severity
+("Offene Befunde nach Schwere", critical findings) and in the top findings. For `partial`, `na` and `nr` severity and CVSS are not rated:
+the detail views show them greyed out with "nicht gewertet" / "not rated", lists and exports leave them out. A `partial` check with the
+outcome `Fail` or `Warning` still lists its affected objects and remediation and goes into the technical appendix. The index and the
+grade are not computed by the renderer; they come from `posture`. The counters of the audit areas are taken from the findings of the
+area (`checkIds`), so that `partial` and `nr` are counted; when an id of `checkIds` has no finding, the counters of the area are used.
+
+### Risk section
+
+The risk section ("Risiko und Auswirkung", "Risiko bei Abweichung" for a passed check) shows `riskAndImpact`. When it is blank:
+
+| File | Fallback |
+| --- | --- |
+| no `collectionNote` (layout 3.0) | `technicalBackground` |
+| with `collectionNote` | `extendedDescription`; `technicalBackground` is methodology there and is never shown as risk |
+
+When the fallback is blank too, the risk section is left out.
+
+### Collective notes
+
+When two or more checks `PC-GPB-3xx` (CIS Microsoft Windows 11 Enterprise Benchmark) are not assessable (`na`) with the same `summary`, the
+documents show one note above the group, for example "Hinweis: Die Prüfungen PC-GPB-301 bis PC-GPB-308 (CIS Windows 11) konnten nicht
+bewertet werden: …". The findings stay separate. The families are listed in `adsr_report/rendering/content.py`.
 
 ```json
 {
@@ -215,6 +257,29 @@ Unknown values of `severity` are read as `Low`, unknown values of `outcome` as `
 }
 ```
 
+A finding of layout 3.1 with the new fields:
+
+```json
+{
+  "id": "CP-AD-119",
+  "title": "Organisationseinheiten nicht vor versehentlichem Löschen geschützt",
+  "auditArea": "PG12",
+  "severity": "Low",
+  "outcome": "Fail",
+  "assessment": "complete",
+  "summary": "2 von 5 Organisationseinheiten sind nicht vor versehentlichem Löschen geschützt.",
+  "riskAndImpact": "",
+  "extendedDescription": "Das Löschen einer Organisationseinheit löscht alles darunter ...",
+  "collectionNote": "Gelesen wurden die eigenen Berechtigungen jeder OU über LDAP ...",
+  "mitigationSteps": "Den Schutz vor versehentlichem Löschen aktivieren.\n\n**Bei neuen OUs:** den Schutz beim Anlegen setzen.",
+  "details": ["OU=Labor,DC=example,DC=invalid", "OU=Archiv,DC=example,DC=invalid"],
+  "table": {
+    "columns": ["OU", "Distinguished Name", "Schutz"],
+    "rows": [["Labor", "OU=Labor,DC=example,DC=invalid", "Nein"], ["Archiv", "OU=Archiv,DC=example,DC=invalid", "Nein"]]
+  }
+}
+```
+
 ### Attack paths (`data.attackPaths`)
 
 The finding with `id` **`PC-PATH-001`** may carry attack paths to Tier 0. They are drawn in the report and in the "attack paths" tab of the
@@ -222,7 +287,7 @@ dashboard.
 
 | Key | Type | Required | Content |
 | --- | --- | --- | --- |
-| `entry` | string | no | Where the path starts, for example `Domain Users`. |
+| `entry` | string | no | Where the path starts, for example `Domain Users`. An entry whose sAMAccountName starts with `MSOL_` or `Sync_` (case-insensitive; also as `DOMAIN\name`, `name@domain` or `CN=name,...`) is taken as the Microsoft Entra Connect account. |
 | `entryKind` | string | no | `broad` (every account), `group`, `user`, `computer`; anything else is "principal". |
 | `length` | integer | no | Number of steps. |
 | `exposedUsers` | integer | no | Users that reach the entry through membership (not shown for `broad`). |
@@ -230,6 +295,11 @@ dashboard.
 
 `steps[]`: `from`, `fromKind`, `relation` (text, in the language of the file), `to`, `toKind` (all strings). A `toKind` of `tier0` is drawn as
 "Tier 0" instead of the name.
+
+The management summary derives from the paths who can take over the domain: with at least one path of `entryKind` `broad` "an attacker
+with an ordinary user account"; else, when an entry is the Entra Connect account, "an attacker who controls the Entra Connect account or a
+privileged account"; else "an attacker who controls the entry account of an attack path or a privileged account"; without paths (or
+without the check, as in the Basic profile) it makes no such claim.
 
 ```json
 "data": {
