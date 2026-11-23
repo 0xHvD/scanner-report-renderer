@@ -117,6 +117,18 @@ def to_html(markdown: str | None) -> str:
     return "".join(html)
 
 
+def to_plain(markdown: str | None) -> str:
+    """The text without the inline markup (bold, code spans, links as "label (url)"), for previews and exports that cannot show
+    HTML. Paragraphs stay separated by a blank line; nothing is HTML-encoded."""
+    if markdown is None:
+        return ""
+    text = markdown.replace("\r\n", "\n")
+    text = _LINK.sub(lambda m: f"{m.group(1)} ({m.group(2)})", text)
+    text = _CODE.sub(lambda m: m.group(1), text)
+    text = _BOLD.sub(lambda m: m.group(1), text)
+    return re.sub(r"\n{3,}", "\n\n", text).strip()
+
+
 def _inline(text: str) -> str:
     """Inline markup on the raw text: code spans, links and bare URLs are cut out first and put back after the rest has been
     encoded, so that an encoded entity ("&quot;") can never become part of a URL and nothing inside code is formatted."""

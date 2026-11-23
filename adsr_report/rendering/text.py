@@ -28,6 +28,15 @@ def esc(text: str | None) -> str:
             .replace('"', "&quot;").replace("'", "&#39;"))
 
 
+# ------------------------------------------------------------------ words
+
+def plural(n: int, singular: str, plural: str) -> str:
+    """The form of a word or phrase for the number n: `singular` for exactly one, `plural` otherwise (also for 0).
+    "{n}" in the chosen form is replaced by the number, so a whole phrase can be passed: plural(n, "1 Pfad", "{n} Pfade").
+    Used instead of bracket plurals such as "Pfad(e)" or "path(s)" in all generated sentences."""
+    return (singular if n == 1 else plural).replace("{n}", str(n))
+
+
 # ------------------------------------------------------------------ numbers
 
 def fmt_num(value: float, decimals: int) -> str:
