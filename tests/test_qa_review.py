@@ -292,7 +292,7 @@ class ReportTitleTests(unittest.TestCase):
     """The title of the documents comes from the file (metadata.reportTitle, layout 3.2), not from the renderer."""
 
     def test_the_title_of_the_file_is_the_title_of_every_document(self):
-        data = dataclasses.replace(testdata(), report_title="Mein Prüfbericht", tool_name="Mein-Scanner")
+        data = dataclasses.replace(testdata(), report_title="Mein Prüfbericht", tool_name="Mein-Scanner", tool_product="Mein Produkt", tool_version="v7.8.9")
         report = ReportRenderer().render(data, ReportOptions(customer="Kunde AG"))
         appendix = ReportRenderer().render(data, ReportOptions(customer="Kunde AG"), ReportPart.APPENDIX)
         dashboard = DashboardRenderer().render(data, ReportOptions(customer="Kunde AG"))
@@ -304,8 +304,12 @@ class ReportTitleTests(unittest.TestCase):
         self.assertIn("<title>Mein Prüfbericht · Dashboard · Kunde AG</title>", dashboard)
         model = embedded_model(dashboard)
         self.assertEqual("Mein Prüfbericht", model["meta"]["title"])
-        self.assertEqual("Mein-Scanner", model["meta"]["product"])
-        self.assertIn("Mein-Scanner", report)
+        self.assertEqual("Mein Produkt", model["meta"]["product"])
+        self.assertEqual("Mein-Scanner", model["meta"]["tool"])
+        self.assertEqual("v7.8.9", model["meta"]["toolVersion"])
+        self.assertEqual("Mein-Scanner v7.8.9", model["meta"]["version"])
+        self.assertIn('<div class="cover-sub">Mein Produkt · Mein-Scanner</div>', report)
+        self.assertIn("<td>Version</td><td>Mein-Scanner v7.8.9</td>", report)
 
     def test_the_renderer_names_no_product_of_its_own(self):
         data = dataclasses.replace(testdata(), report_title="Titel A", tool_name="Scanner B", profile_title="Profil C")
@@ -314,6 +318,8 @@ class ReportTitleTests(unittest.TestCase):
             self.assertNotIn("AD-Security-Scanner", head.split("<title>")[1].split("</title>")[0])
             body = html.split("</style>")[1]
             self.assertNotIn("AD-SECURITY-SCANNER", body)
+            for name in ("r-tec Security Scanner", "AD-Security Scanner", "Baseline-Security Scanner"):
+                self.assertNotIn(name, body, name)
             self.assertNotIn("AD Security Advanced Check", body)
 
     def test_the_reader_takes_title_and_tool_name_from_the_file_and_falls_back_to_the_profile_title(self):
@@ -325,6 +331,53 @@ class ReportTitleTests(unittest.TestCase):
         self.assertEqual(root["metadata"]["profileTitle"], parse(json.loads(json.dumps(root))).report_title)
         del root["metadata"]["profileTitle"]
         self.assertEqual("Advanced AD Security Check", parse(json.loads(json.dumps(root))).report_title)
+
+
+class ToolNameAndVersionTests(unittest.TestCase):
+    """metadata.tool of layout 3.3 is {product, name, version}: the renderer shows all three as the file writes them."""
+
+    @staticmethod
+    def with_tool(**tool) -> ScanData:
+        root = json.loads(TESTDATA.read_text(encoding="utf-8"))
+        root["metadata"]["schemaVersion"] = "3.3"
+        root["metadata"]["tool"] = tool
+        return parse(root)
+
+    def test_the_reader_takes_product_name_and_version_from_the_file(self):
+        data = self.with_tool(product="r-tec Security Scanner", name="AD-Security Scanner", version="v0.9.0")
+        self.assertEqual(("r-tec Security Scanner", "AD-Security Scanner", "v0.9.0"), (data.tool_product, data.tool_name, data.tool_version))
+        self.assertEqual("AD-Security Scanner v0.9.0", data.tool_label)
+        self.assertEqual("r-tec Security Scanner · AD-Security Scanner", data.product_line)
+
+    def test_report_and_dashboard_show_product_name_and_version(self):
+        data = self.with_tool(product="r-tec Security Scanner", name="AD-Security Scanner", version="v0.9.0")
+        report = ReportRenderer().render(data, ReportOptions(customer="Kunde AG"))
+        self.assertIn('<div class="cover-sub">r-tec Security Scanner · AD-Security Scanner</div>', report)
+        self.assertIn("<td>Version</td><td>AD-Security Scanner v0.9.0</td>", report)
+        meta = embedded_model(DashboardRenderer().render(data, ReportOptions(customer="Kunde AG")))["meta"]
+        self.assertEqual(("r-tec Security Scanner", "AD-Security Scanner", "v0.9.0", "AD-Security Scanner v0.9.0"),
+                         (meta["product"], meta["tool"], meta["toolVersion"], meta["version"]))
+
+    def test_an_older_file_without_product_shows_the_name_alone_and_the_version_as_written(self):
+        data = self.with_tool(name="AD-Security-Scanner", version="1.0.0")
+        self.assertEqual("", data.tool_product)
+        self.assertEqual("AD-Security-Scanner", data.product_line)
+        report = ReportRenderer().render(data, ReportOptions(customer="Kunde AG"))
+        self.assertIn('<div class="cover-sub">AD-Security-Scanner</div>', report)
+        self.assertIn("<td>Version</td><td>AD-Security-Scanner 1.0.0</td>", report)
+        meta = embedded_model(DashboardRenderer().render(data, ReportOptions(customer="Kunde AG")))["meta"]
+        self.assertEqual("", meta["product"])
+        self.assertEqual("1.0.0", meta["toolVersion"])
+
+    def test_the_exports_of_the_dashboard_name_product_tool_and_version(self):
+        export = (RESOURCES / "dashboard-export.js").read_text(encoding="utf-8")
+        self.assertIn("product: m.product", export)
+        self.assertIn("tool: m.tool", export)
+        self.assertIn("version: m.toolVersion", export)
+        self.assertIn("product=\"' + xmlEsc(m.product)", export)
+        self.assertIn("tool=\"' + xmlEsc(m.tool)", export)
+        for script in ("dashboard.js", "baseline-dashboard.js"):
+            self.assertIn("replace(/\\s+/g, '-')", (RESOURCES / script).read_text(encoding="utf-8"), script)
 
 
 class AffectedObjectsExportTests(unittest.TestCase):

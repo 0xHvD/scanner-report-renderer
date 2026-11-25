@@ -151,7 +151,7 @@ class _Builder(PageBuilder):
             else:
                 self._w('<h1 class="cover-title">', esc(self._report_title), "</h1>")
             self._w('<div class="accent-bar"></div>')
-            self._w('<div class="cover-sub">', esc(self._report_title if self._part is ReportPart.APPENDIX else d.tool_name), "</div>")
+            self._w('<div class="cover-sub">', esc(self._report_title if self._part is ReportPart.APPENDIX else d.product_line), "</div>")
             self._w('<div class="cover-customer">', esc(self._customer), "</div></div>")
             self._w('<div class="meta-box"><table>')
 
@@ -164,7 +164,7 @@ class _Builder(PageBuilder):
             meta(self._l("System", "System"), f"{d.os_caption} ({d.os_build})".strip() if d.os_caption else d.os_family)
             meta(self._l("Rolle", "Role"), bc.role_name(d.host_role, self._de))
             meta("Baseline", self._b.name + (f" · {self._l('Stufe', 'Level')} {self._b.level}" if self._b.id.startswith(("cis", "CIS")) else ""))
-            meta("Version", f"{d.tool_name} {d.tool_version}".strip())
+            meta("Version", d.tool_label)
             if not _blank(self._options.author):
                 meta(self._l("Autor", "Author"), self._options.author)
             mode = self._l("Simulation", "Simulation") if d.simulation else self._l("Live", "Live")

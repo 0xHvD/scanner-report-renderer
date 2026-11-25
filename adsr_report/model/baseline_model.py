@@ -1,4 +1,4 @@
-"""The model of the findings file of the local baseline scanner (AD-Security-Scanner.Baseline, layout 1.x; docs/baseline-findings-contract.md).
+"""The model of the findings file of the local Baseline-Security Scanner (layout 1.x; docs/baseline-findings-contract.md).
 One file describes one computer and exactly one baseline."""
 
 from __future__ import annotations
@@ -288,8 +288,20 @@ class BaselineData:
     baseline: Baseline
     #: The title of the documents (metadata.reportTitle, layout 1.2); for an older file the name of the scanner.
     report_title: str = ""
-    #: metadata.tool.name: the name of the scanner that wrote the file.
+    #: metadata.tool.name: the name of the tool that wrote the file, for example "Baseline-Security Scanner".
     tool_name: str = ""
+    #: metadata.tool.product (layout 1.3): the name of the whole project, for example "r-tec Security Scanner"; "" in an older file.
+    tool_product: str = ""
+
+    @property
+    def tool_label(self) -> str:
+        """The tool and its version as the file names them, for example "AD-Security Scanner v0.9.0" (cover, dashboard)."""
+        return f"{self.tool_name} {self.tool_version}".strip()
+
+    @property
+    def product_line(self) -> str:
+        """The project and the tool, for example "r-tec Security Scanner · AD-Security Scanner"; the tool alone in a file without a product."""
+        return " · ".join(part for part in (self.tool_product, self.tool_name) if part)
 
     @property
     def layout_minor(self) -> int:

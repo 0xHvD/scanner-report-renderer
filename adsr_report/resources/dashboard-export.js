@@ -1,4 +1,4 @@
-/* AD-Security-Scanner dashboard: export of the findings and of one table of affected objects as CSV, JSON, XLSX, Markdown and XML.
+/* AD-Security Scanner dashboard: export of the findings and of one table of affected objects as CSV, JSON, XLSX, Markdown and XML.
    Pure functions, no DOM access. */
 var ADSSExport = (function () {
   'use strict';
@@ -97,8 +97,9 @@ var ADSSExport = (function () {
     var m = ctx.meta;
     return JSON.stringify({
       schema: 'ad-security-scanner/dashboard-export/1',
-      tool: m.product,
-      version: m.version,
+      product: m.product,
+      tool: m.tool,
+      version: m.toolVersion,
       profile: m.profile.toLowerCase(),
       customer: m.customer,
       domain: m.domain,
@@ -182,7 +183,7 @@ var ADSSExport = (function () {
     });
     out.push('');
     out.push('---');
-    out.push('*' + mdText(m.product + ' ' + m.version + ' · ' + L.exportedAt + ' ' + ctx.exportedAt + ' · ' + L.confidential) + '*');
+    out.push('*' + mdText([m.product, m.version].filter(Boolean).join(' · ') + ' · ' + L.exportedAt + ' ' + ctx.exportedAt + ' · ' + L.confidential) + '*');
     return out.join('\n') + '\n';
   }
 
@@ -199,7 +200,7 @@ var ADSSExport = (function () {
   function xml(ctx, findings) {
     var m = ctx.meta;
     var s = '<?xml version="1.0" encoding="UTF-8"?>\n';
-    s += '<adSecurityAssessment xmlns="urn:r-tec:ad-security-scanner:export:1" tool="' + xmlEsc(m.product) + '" version="' + xmlEsc(m.version) + '" profile="' + xmlEsc(m.profile.toLowerCase()) +
+    s += '<adSecurityAssessment xmlns="urn:r-tec:ad-security-scanner:export:1" product="' + xmlEsc(m.product) + '" tool="' + xmlEsc(m.tool) + '" version="' + xmlEsc(m.toolVersion) + '" profile="' + xmlEsc(m.profile.toLowerCase()) +
       '" customer="' + xmlEsc(m.customer) + '" domain="' + xmlEsc(m.domain) + '" assessed="' + xmlEsc(m.date) + '" exportedAt="' + xmlEsc(ctx.exportedAt) + '"' +
       (ctx.posture.index == null ? '' : ' index="' + ctx.posture.index + '"') + ' grade="' + xmlEsc(ctx.posture.grade) + '">\n';
     s += '  <findings count="' + findings.length + '">\n';
@@ -300,7 +301,7 @@ var ADSSExport = (function () {
     var L = ctx.labels;
     var sheets = [{ name: sheetName(L.findings), xml: sheet(columns(L), findings.map(function (f) { return row(ctx, f); })) }];
     (extra || []).forEach(function (x) { sheets.push({ name: sheetName(x.name), xml: sheet(x.columns, x.rows) }); });
-    return workbook(sheets, { title: ctx.meta.profileTitle + ' · ' + ctx.meta.customer, creator: ctx.meta.product, created: ctx.exportedAt });
+    return workbook(sheets, { title: ctx.meta.profileTitle + ' · ' + ctx.meta.customer, creator: ctx.meta.product || ctx.meta.tool, created: ctx.exportedAt });
   }
 
   /* the SpreadsheetML package of the sheets [{ name, xml }]; props: { title, creator, created } of docProps/core.xml */
@@ -405,7 +406,7 @@ var ADSSExport = (function () {
     });
     var rows = t.rows.map(function (r) { var o = {}; cols.forEach(function (c, i) { o[c.key] = r[i]; }); return o; });
     return workbook([{ name: sheetName(ctx.labels.affectedObjects), xml: sheet(cols, rows, omittedNote(ctx, t)) }],
-      { title: t.id + ' · ' + t.title, creator: ctx.meta.product, created: ctx.exportedAt });
+      { title: t.id + ' · ' + t.title, creator: ctx.meta.product || ctx.meta.tool, created: ctx.exportedAt });
   }
 
   /* returns { content: string | Uint8Array, mime, ext } */

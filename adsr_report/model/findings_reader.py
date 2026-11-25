@@ -53,7 +53,7 @@ def read(path: str) -> ScanData:
     try:
         return parse(document)
     except KeyError as ex:
-        raise InvalidDataError(f"'{path}' is not a findings file of the AD-Security-Scanner: {ex}") from ex
+        raise InvalidDataError(f"'{path}' is not a findings file of the r-tec Security Scanner: {ex}") from ex
 
 
 def read_document(path: str) -> "ScanData | BaselineData":
@@ -62,7 +62,7 @@ def read_document(path: str) -> "ScanData | BaselineData":
     try:
         return parse_document(document)
     except KeyError as ex:
-        raise InvalidDataError(f"'{path}' is not a findings file of the AD-Security-Scanner: {ex}") from ex
+        raise InvalidDataError(f"'{path}' is not a findings file of the r-tec Security Scanner: {ex}") from ex
 
 
 def parse_document(root: Any) -> "ScanData | BaselineData":
@@ -77,7 +77,7 @@ def parse_document(root: Any) -> "ScanData | BaselineData":
 
 def parse(root: Any) -> ScanData:
     if not isinstance(root, dict) or "metadata" not in root or "findings" not in root:
-        raise InvalidDataError("The file has no 'metadata' and 'findings' (Active Directory scanner) and no 'baselines' (baseline scanner): it is not a findings file of the AD-Security-Scanner.")
+        raise InvalidDataError("The file has no 'metadata' and 'findings' (Active Directory scanner) and no 'baselines' (baseline scanner): it is not a findings file of the r-tec Security Scanner.")
     meta = root["metadata"]
     findings = root["findings"]
 
@@ -96,6 +96,7 @@ def parse(root: Any) -> ScanData:
     tool = meta["tool"]
     version = tool.get("version") if isinstance(tool, dict) else None
     tool_name = tool.get("name") if isinstance(tool, dict) else None
+    tool_product = tool.get("product") if isinstance(tool, dict) else None
     summary = root.get("managementSummary")
     profile_title = _str(meta, "profileTitle") or ("Basic AD Security Check" if profile is ScanProfile.BASIC else "Advanced AD Security Check")
 
@@ -117,6 +118,7 @@ def parse(root: Any) -> ScanData:
         management_summary=(_str(summary, "text") or "").strip() if isinstance(summary, dict) else "",
         report_title=_str(meta, "reportTitle") or profile_title,
         tool_name=tool_name if isinstance(tool_name, str) else "",
+        tool_product=tool_product.strip() if isinstance(tool_product, str) else "",
     )
 
 

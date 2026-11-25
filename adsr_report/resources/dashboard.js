@@ -1,4 +1,4 @@
-/* AD-Security-Scanner dashboard: draws the views from the embedded results (#dashboard-data). No external resources. */
+/* AD-Security Scanner dashboard: draws the views from the embedded results (#dashboard-data). No external resources. */
 (function () {
   'use strict';
 
@@ -168,7 +168,7 @@
   function fileBase() {
     var d = new Date();
     var stamp = d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2) + '-' + ('0' + d.getHours()).slice(-2) + ('0' + d.getMinutes()).slice(-2);
-    return (M.product + '-' + M.profile + '-' + M.customer).replace(/[^A-Za-z0-9ÄÖÜäöüß._-]+/g, '_') + '-' + stamp;
+    return (String(M.tool || '').replace(/\s+/g, '-') + '-' + M.profile + '-' + M.customer).replace(/[^A-Za-z0-9ÄÖÜäöüß._-]+/g, '_') + '-' + stamp;
   }
   function saveFile(name, content, mime) {
     var url = URL.createObjectURL(new Blob([content], { type: mime }));
@@ -912,7 +912,7 @@
       return;
     }
     if (e.target.closest('[data-review-export]')) {
-      var payload = { schema: 'ad-security-scanner/manual-review/1', tool: M.product, profile: M.profile.toLowerCase(), customer: M.customer, domain: M.domain, exportedAt: new Date().toISOString(), manualReview: reviewList() };
+      var payload = { schema: 'ad-security-scanner/manual-review/1', product: M.product, tool: M.tool, version: M.toolVersion, profile: M.profile.toLowerCase(), customer: M.customer, domain: M.domain, exportedAt: new Date().toISOString(), manualReview: reviewList() };
       saveFile(fileBase() + '-' + L.reviewsFile + '.json', JSON.stringify(payload, null, 2), 'application/json;charset=utf-8');
     }
   });
@@ -983,7 +983,7 @@
       (D.baselineNote ? '<p class="id-note">' + esc(D.baselineNote) + '</p>' : '') + '</div>' +
       '<div class="box span-6"><div class="t">' + esc(L.runInfo) + '</div><table class="info-table">' +
       row(L.customer, M.customer) + row(L.domain, M.domain) + row(L.date, M.date) + row(L.profile, M.profileTitle) + row(L.checks, String(D.posture.checks)) +
-      row(L.author, M.author) + row(L.mode, M.mode) + row(L.version, M.version) + '</table></div>' +
+      row(L.author, M.author) + row(L.mode, M.mode) + row(L.product, M.product) + row(L.version, M.version) + '</table></div>' +
       '<div class="box span-6"><div class="t">' + esc(L.contact) + '</div><img alt="' + esc(M.company) + '" src="' + M.logo + '" style="width:130px;display:block;margin-bottom:12px">' +
       esc(M.company) + '<br>' + M.address.map(esc).join('<br>') + '<br><span class="mono">' + esc(M.phone) + '<br>' + esc(M.email) + '<br>' + esc(M.web) + '</span></div></div>';
     if (D.notes.length) {

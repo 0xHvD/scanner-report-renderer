@@ -1,4 +1,4 @@
-/* AD-Security-Scanner baseline dashboard: draws the views from the embedded results (#dashboard-data). No external resources. */
+/* Baseline-Security Scanner dashboard: draws the views from the embedded results (#dashboard-data). No external resources. */
 (function () {
   'use strict';
 
@@ -54,7 +54,7 @@
   function fileBase() {
     var d = new Date();
     var stamp = d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2) + '-' + ('0' + d.getHours()).slice(-2) + ('0' + d.getMinutes()).slice(-2);
-    return (M.product + '-Baseline-' + M.customer).replace(/[^A-Za-z0-9ÄÖÜäöüß._-]+/g, '_') + '-' + stamp;
+    return (String(M.tool || '').replace(/\s+/g, '-') + '-Baseline-' + M.customer).replace(/[^A-Za-z0-9ÄÖÜäöüß._-]+/g, '_') + '-' + stamp;
   }
   function saveFile(name, content, mime) {
     var url = URL.createObjectURL(new Blob([content], { type: mime }));
@@ -562,7 +562,7 @@
       D.idFamilies.map(function (r) { return '<tr><td class="mono">' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
       '<div class="box span-6"><div class="t">' + esc(L.runInfo) + '</div><table class="info-table">' +
       row(L.customer, M.customer) + row(L.computer, M.host) + row(L.domain, M.domain) + row(L.system, M.os) + row(L.role, M.role) + row(L.baseline, M.baseline + ' · ' + L.level + ' ' + M.level) + row(L.date, M.date) +
-      row(L.author, M.author) + row(L.mode, M.mode) + row(L.version, M.version) + row(L.excluded, (D.excluded.level + D.excluded.role + D.excluded.version) > 0 ?
+      row(L.author, M.author) + row(L.mode, M.mode) + row(L.product, M.product) + row(L.version, M.version) + row(L.excluded, (D.excluded.level + D.excluded.role + D.excluded.version) > 0 ?
         D.excluded.level + ' ' + L.byLevel + ', ' + D.excluded.role + ' ' + L.byRole + ', ' + D.excluded.version + ' ' + L.byVersion : '') + '</table></div>' +
       '<div class="box span-6"><div class="t">' + esc(L.contact) + '</div><img alt="' + esc(M.company) + '" src="' + M.logo + '" style="width:130px;display:block;margin-bottom:12px">' +
       esc(M.company) + '<br>' + M.address.map(esc).join('<br>') + '<br><span class="mono">' + esc(M.phone) + '<br>' + esc(M.email) + '<br>' + esc(M.web) + '</span></div></div>';

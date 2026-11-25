@@ -76,7 +76,7 @@ class ReaderTests(unittest.TestCase):
         self.assertEqual(343, len(data.baseline.results))
         self.assertEqual(343, data.baseline.summary.total)
         self.assertEqual(22, len(data.baseline.areas))
-        self.assertEqual(2, data.layout_minor)
+        self.assertEqual(3, data.layout_minor)
         self.assertTrue(data.has_implementation)
         self.assertEqual(2, len(data.policy.applied_gpos))
         self.assertEqual("CIS Member Server Hardening", data.policy.applied_gpos[0].layer.name)
@@ -268,7 +268,7 @@ class DocumentTests(unittest.TestCase):
     def test_the_title_comes_from_the_file_in_all_documents(self):
         document = load_json(MEMBER_DE)
         document["metadata"]["reportTitle"] = "Mein Rechnerbericht"
-        document["metadata"]["tool"]["name"] = "Mein-Scanner"
+        document["metadata"]["tool"].update(product="Mein Produkt", name="Mein-Scanner", version="v7.8.9")
         data = parse_baseline_json(document)
         self.assertEqual("Mein Rechnerbericht", data.report_title)
         report = BaselineReportRenderer().render(data, ReportOptions(customer="Kunde AG"))
@@ -277,13 +277,29 @@ class DocumentTests(unittest.TestCase):
         self.assertIn("<title>Mein Rechnerbericht · Kunde AG</title>", report)
         self.assertIn('<h1 class="cover-title">Mein Rechnerbericht</h1>', report)
         self.assertIn("MEIN RECHNERBERICHT · Kunde AG", report)
-        self.assertIn("Mein-Scanner", report)
+        self.assertIn('<div class="cover-sub">Mein Produkt · Mein-Scanner</div>', report)
+        self.assertIn("<td>Version</td><td>Mein-Scanner v7.8.9</td>", report)
         self.assertIn("<title>Mein Rechnerbericht · Technischer Anhang · Kunde AG</title>", appendix)
         self.assertIn("<title>Mein Rechnerbericht · Dashboard · Kunde AG</title>", dashboard)
         model = json.loads(dashboard.split('id="dashboard-data">')[1].split("</script>")[0].replace("<\\/", "</"))["meta"]
         self.assertEqual("Mein Rechnerbericht", model["title"])
-        self.assertEqual("Mein-Scanner", model["product"])
+        self.assertEqual(("Mein Produkt", "Mein-Scanner", "v7.8.9", "Mein-Scanner v7.8.9"),
+                         (model["product"], model["tool"], model["toolVersion"], model["version"]))
         self.assertNotIn("AD-Security-Scanner", report.split("<title>")[1].split("</title>")[0])
+        for name in ("r-tec Security Scanner", "Baseline-Security Scanner"):
+            self.assertNotIn(name, report.split("</style>")[1], name)
+
+    def test_an_older_file_without_product_shows_the_name_alone_and_the_version_as_written(self):
+        document = load_json(MEMBER_DE)
+        document["metadata"]["tool"] = {"name": "AD-Security-Scanner-Baseline", "version": "1.0.0"}
+        data = parse_baseline_json(document)
+        self.assertEqual("", data.tool_product)
+        self.assertEqual("AD-Security-Scanner-Baseline", data.product_line)
+        self.assertEqual("AD-Security-Scanner-Baseline 1.0.0", data.tool_label)
+        report = BaselineReportRenderer().render(data, ReportOptions(customer="Kunde AG"))
+        self.assertIn('<div class="cover-sub">AD-Security-Scanner-Baseline</div>', report)
+        payload = json.loads(BaselineDashboardRenderer().render(data, ReportOptions()).split('id="dashboard-data">')[1].split("</script>")[0].replace("<\\/", "</"))
+        self.assertEqual(("", "1.0.0"), (payload["meta"]["product"], payload["meta"]["toolVersion"]))
 
     def test_a_file_without_a_title_uses_the_name_of_the_scanner(self):
         document = load_json(MEMBER_DE)

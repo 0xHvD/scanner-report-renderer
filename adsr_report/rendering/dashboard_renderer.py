@@ -1,4 +1,4 @@
-"""The interactive dashboard of the AD-Security-Scanner (basic and advanced check): one self-contained HTML file in the look of the
+"""The interactive dashboard of the AD-Security Scanner (basic and advanced check): one self-contained HTML file in the look of the
 report. The landing page shows the management summary with its charts; a sidebar leads to the audit areas, all findings, the attack
 paths, the action plan, the manual review items and the method. The results are embedded as JSON (already translated);
 dashboard.js draws the views in the browser, without any external resource."""
@@ -108,7 +108,9 @@ class _ModelBuilder:
         b = self._assets.branding
 
         meta = {
-            "product": report.tool_name,
+            "product": report.tool_product,
+            "tool": report.tool_name,
+            "toolVersion": report.tool_version,
             "title": report.report_title,
             "profile": "Basic" if self._profile is ScanProfile.BASIC else "Advanced",
             "profileTitle": report.profile_title,
@@ -118,7 +120,7 @@ class _ModelBuilder:
             "author": None if _blank(self._options.author) else self._options.author,
             "mode": ("Simulation" if report.simulation
                      else self._l("Passiv (LDAP/SYSVOL)", "Passive (LDAP/SYSVOL)") if report.passive else "Live"),
-            "version": f"{report.tool_name} {report.tool_version}".strip(),
+            "version": report.tool_label,
             "language": "de" if self._de else "en",
             "company": b.company,
             "address": b.address,
@@ -472,6 +474,7 @@ class _ModelBuilder:
             "profile": l("Profil", "Profile"),
             "author": l("Autor", "Author"),
             "mode": l("Modus", "Mode"),
+            "product": l("Produkt", "Product"),
             "version": "Version",
             "notes": l("Hinweise der Datenerhebung", "Collection notes"),
             "contact": l("Kontakt", "Contact"),

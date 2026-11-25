@@ -1,4 +1,4 @@
-"""The report of the AD-Security-Scanner (basic and advanced check): one self-contained HTML file with A4 landscape pages in the r-tec
+"""The report of the AD-Security Scanner (basic and advanced check): one self-contained HTML file with A4 landscape pages in the r-tec
 look, organised by the audit areas of the profile. Cover, management summary, overview of the audit areas, one chapter per audit area
 with its findings and manual review items, action plan, method, technical appendix and closing page. Printing it from a browser gives
 the PDF."""
@@ -223,7 +223,7 @@ class _Builder(PageBuilder):
             else:
                 self._w('<h1 class="cover-title">', esc(self._title), "</h1>")
                 self._w('<div class="accent-bar"></div>')
-                self._w('<div class="cover-sub">', esc(self._report.tool_name), "</div>")
+                self._w('<div class="cover-sub">', esc(self._report.product_line), "</div>")
             self._w('<div class="cover-customer">', esc(self._customer), "</div></div>")
             self._w('<div class="meta-box"><table>')
 
@@ -235,7 +235,7 @@ class _Builder(PageBuilder):
             meta(self._l("Domäne", "Domain"), report.domain)
             meta(self._l("Profil", "Profile"), f"{self._profile_name} · " +
                  self._p(len(self._areas), "1 Prüfgebiet", "{n} Prüfgebiete", "1 audit area", "{n} audit areas"))
-            meta("Version", f"{report.tool_name} {report.tool_version}".strip())
+            meta("Version", report.tool_label)
             if not _blank(self._options.author):
                 meta(self._l("Autor", "Author"), self._options.author)
             mode = (self._l("Simulation", "Simulation") if report.simulation

@@ -78,13 +78,13 @@ class _ModelBuilder:
         branding = self._assets.branding
         customer = d.host_name if _blank(self._options.customer) else self._options.customer
         meta = {
-            "product": d.tool_name, "title": d.report_title, "profile": "Baseline", "profileTitle": self._l("Baseline-Check · ", "Baseline check · ") + b.name,
+            "product": d.tool_product, "tool": d.tool_name, "toolVersion": d.tool_version, "title": d.report_title, "profile": "Baseline", "profileTitle": self._l("Baseline-Check · ", "Baseline check · ") + b.name,
             "customer": customer, "host": d.host_name, "domain": d.host_domain if d.host_joined and d.host_domain else self._l("Arbeitsgruppe", "Workgroup"),
             "os": f"{d.os_caption} ({d.os_build})".strip() if d.os_caption else d.os_family, "role": bc.role_name(d.host_role, self._de),
             "baseline": b.name, "baselineId": b.id, "level": b.level, "date": date_long(d.completed_at, self._de),
             "author": None if _blank(self._options.author) else self._options.author,
             "mode": (self._l("Simulation", "Simulation") if d.simulation else "Live") + (self._l(" · Administrator", " · administrator") if d.elevated else self._l(" · ohne Administratorrechte", " · not elevated")),
-            "version": f"{d.tool_name} {d.tool_version}".strip(), "language": "de" if self._de else "en",
+            "version": d.tool_label, "language": "de" if self._de else "en",
             "company": branding.company, "address": branding.address, "phone": branding.phone, "email": branding.email, "web": branding.web,
             "logo": self._assets.logo, "simulated": d.simulation, "fits": b.fits_computer, "elevated": d.elevated, "anonymized": d.anonymized,
         }
@@ -243,7 +243,7 @@ class _ModelBuilder:
             "notFound": l("nicht gefunden", "not found"), "failed": l("fehlgeschlagen", "failed"), "excluded": l("Nicht aufgeführt", "Not listed"),
             "byLevel": l("wegen des CIS-Levels", "because of the CIS level"), "byRole": l("wegen der Rolle", "because of the role"), "byVersion": l("wegen der Windows-Version", "because of the Windows version"),
             "customer": l("Kunde", "Customer"), "computer": l("Rechner", "Computer"), "domain": l("Domäne", "Domain"), "system": l("System", "System"), "role": l("Rolle", "Role"),
-            "baseline": "Baseline", "level": l("Stufe", "Level"), "date": l("Datum", "Date"), "author": l("Autor", "Author"), "mode": l("Modus", "Mode"), "version": "Version",
+            "baseline": "Baseline", "level": l("Stufe", "Level"), "date": l("Datum", "Date"), "author": l("Autor", "Author"), "mode": l("Modus", "Mode"), "product": l("Produkt", "Product"), "version": "Version",
             "simulationBanner": l("Simulation", "Simulation"), "notFitBanner": l("Baseline passt nicht zum Rechner", "Baseline does not fit the computer"),
             "chartView": l("Diagramm", "Chart"), "tableView": l("Tabelle", "Table"), "inferred": l("abgeleitet", "inferred"),
             # the export library reads these
