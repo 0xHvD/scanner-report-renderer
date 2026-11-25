@@ -3,7 +3,7 @@
 *This page is about the file of the Active Directory scanner (Basic, Advanced). The file of the local baseline scanner is described in
 [`docs/baseline-findings-contract.md`](docs/baseline-findings-contract.md).*
 
-The report renderer reads **one** input: the findings file (`*-Findings.json`) of the AD-Security-Scanner Basic or Advanced. This page
+The report renderer reads **one** input: the findings file (`*-Findings.json`) of the AD-Security Scanner, Basic or Advanced. This page
 describes how that file has to look so that the renderer can read it. It is derived from the reader
 ([`findings_reader.py`](adsr_report/model/findings_reader.py)) and the model
 ([`scan_model.py`](adsr_report/model/scan_model.py)); the complete schema, including fields the renderer ignores, is
@@ -14,7 +14,7 @@ and complete files are in [`example/`](example/).
 
 | Rule | Meaning |
 | --- | --- |
-| Layout version | `metadata.schemaVersion` must be `3.x`: `"3.0"`, `"3.1"` or `"3.2"`. Another major version is refused (exit code 1). Layout 3.1 adds the optional fields `assessment`, `collectionNote` and `table` to `findings[]` (below); layout 3.2 adds `managementSummary` and `metadata.reportTitle`. A file of an older layout without them is read as before. Unknown optional fields of a later 3.x are ignored. |
+| Layout version | `metadata.schemaVersion` must be `3.x`: `"3.0"`, `"3.1"`, `"3.2"` or `"3.3"`. Another major version is refused (exit code 1). Layout 3.1 adds the optional fields `assessment`, `collectionNote` and `table` to `findings[]` (below); layout 3.2 adds `managementSummary` and `metadata.reportTitle`; layout 3.3 changes `metadata.tool` to `product`, `name` and `version` (below). A file of an older layout without them is read as before. Unknown optional fields of a later 3.x are ignored. |
 | Text and title come from the file | The renderer builds **no wording** of its own for the management summary and writes **no title** of its own: both are in the file (`managementSummary.text`, `metadata.reportTitle`). A file without a summary shows none; a file without a title shows the profile title. |
 | One language per file | `metadata.language` is `en` or `de`. All texts of the file (titles, summaries, guidance, action plan) are written **in that language**. The renderer translates nothing but its own labels. |
 | Exception: audit areas | The texts of `auditAreas[]` carry **both** languages as `{ "de": "...", "en": "..." }`. |
@@ -49,8 +49,8 @@ and complete files are in [`example/`](example/).
 
 | Key | Type | Required | Used for |
 | --- | --- | --- | --- |
-| `schemaVersion` | string | **yes** | Version check (`"3.0"`, `"3.1"` or `"3.2"`). From `"3.1"` on, `mitigationSteps` are written for the outcome (see `findings[]`). |
-| `tool` | object | **yes** | `tool.name` (string, optional) is printed on the cover and in the version line; `tool.version` (string, optional) in the version line, without it `unknown`. |
+| `schemaVersion` | string | **yes** | Version check (`"3.0"`, `"3.1"`, `"3.2"` or `"3.3"`). From `"3.1"` on, `mitigationSteps` are written for the outcome (see `findings[]`). |
+| `tool` | object | **yes** | Who made the file, as the scanner writes it. `tool.product` (string, optional, 3.3): the name of the whole project, for example `r-tec Security Scanner`; it is printed on the cover before the tool name (`r-tec Security Scanner · AD-Security Scanner`) and handed to the dashboard. `tool.name` (string, optional): the tool, for example `AD-Security Scanner`; on the cover and in the version line. `tool.version` (string, optional): the version of the project as `vMAJOR.MINOR.PATCH`, for example `v0.9.0`, in the version line (`AD-Security Scanner v0.9.0`); the renderer prints it as written, without it `unknown`. An older file has `name` `AD-Security-Scanner`, no `product` and a version without `v`; it is shown as it is. |
 | `reportTitle` | string | no (3.2) | **The title of the documents**: window title, cover, footer, closing page, appendix and dashboard (for example `AD Security Advanced Check`). Default for an older file: `profileTitle`. |
 | `profile` | string | no | `"basic"` is Basic, anything else is Advanced. |
 | `profileTitle` | string | no | Name of the profile; the title of the documents for a file without `reportTitle`. Default: "Basic AD Security Check" or "Advanced AD Security Check". |
@@ -63,8 +63,8 @@ and complete files are in [`example/`](example/).
 
 ```json
 "metadata": {
-  "schemaVersion": "3.0",
-  "tool": { "name": "AD-Security-Scanner", "version": "1.0.0" },
+  "schemaVersion": "3.3",
+  "tool": { "product": "r-tec Security Scanner", "name": "AD-Security Scanner", "version": "v0.9.0" },
   "profile": "basic",
   "profileTitle": "Basic AD Security Check",
   "domain": "lab.local",
@@ -340,6 +340,6 @@ The smallest file the renderer accepts (it renders an empty report):
 | `... is not valid JSON` | The file cannot be parsed. |
 | `The file has no 'metadata' and 'findings'` | The top level is not an object with these two keys. |
 | `The findings file has the layout version X; this renderer reads version 3.x` | `metadata.schemaVersion` has another major version or is missing. Create the file again with a matching scanner. |
-| `... is not a findings file of the AD-Security-Scanner: ...` | A required key is missing (`tool`, `posture`, `auditAreas`, `actionPlan`, `phases`, `packages`, `title` or `summary` of an area, `steps` of an attack path). |
+| `... is not a findings file of the r-tec Security Scanner: ...` | A required key is missing (`tool`, `posture`, `auditAreas`, `actionPlan`, `phases`, `packages`, `title` or `summary` of an area, `steps` of an attack path). |
 
 All errors end the run with exit code 1.

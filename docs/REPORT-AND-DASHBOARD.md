@@ -1,4 +1,4 @@
-# Bericht, Anhang und Dashboard des AD-Security-Scanner
+# Bericht, Anhang und Dashboard des r-tec Security Scanner
 
 Die Dokumente entstehen aus einer Befund-JSON des Scanners (siehe `findings-contract.md`). Der Renderer liest nur diese Datei. **Titel und Text der Management Summary
 schreibt der Scanner in die Datei** (`metadata.reportTitle`, `managementSummary.text`, Layout 3.2; beim Baseline-Scanner `metadata.reportTitle` und
@@ -13,7 +13,7 @@ Statusquadrate Rot/Gelb/Grün. Übernommen ist nur die Gestaltung, nicht Inhalt 
 
 | Kapitel | Inhalt |
 | --- | --- |
-| Deckblatt | Titel aus der Datei (`reportTitle`, zum Beispiel „AD Security Advanced Check“), Kunde, Infobox (Datum, Domäne, Profil, Version, Autor, Modus, Einstufung), Logo |
+| Deckblatt | Titel aus der Datei (`reportTitle`, zum Beispiel „AD Security Advanced Check“), darunter Produkt und Werkzeug aus der Datei (`metadata.tool.product` und `.name`, zum Beispiel „r-tec Security Scanner · AD-Security Scanner“), Kunde, Infobox (Datum, Domäne, Profil, Version als „AD-Security Scanner v0.9.0“ aus `tool.name` und `tool.version`, Autor, Modus, Einstufung), Logo |
 | 01 Management Summary | Gesamtindex als Ring, Kennzahlen, Einschätzung (Text des Scanners), Radar der Prüfgebiete, Top-Findings |
 | 02 Prüfgebiete im Überblick | Status, Index und Note, Zähler und Kapitelverweis je Prüfgebiet |
 | 03 … | ein Kapitel je Prüfgebiet: Score-Box, Prüfumfang, Befunde (Status, Befund, betroffene Objekte – als Tabelle, wenn die Datei eine hat –, Hinweis zur Erhebung, Empfehlung), erfüllte Anforderungen, manuelle Prüfpunkte als Checkliste; PG13 mit allen Angriffspfaden als Kette bis Tier 0 |
@@ -102,13 +102,13 @@ ohne Fremdbibliothek. `--anonymize` wirkt auch auf das Dashboard.
 
 ## Bericht, Anhang und Dashboard des Baseline-Scanners
 
-Aus der Befund-JSON des lokalen Baseline-Scanners (`AD-Security-Scanner.Baseline`, ein Rechner, **eine** Baseline) entstehen dieselben drei Dokumente im selben
+Aus der Befund-JSON des lokalen Baseline-Security Scanners (`Baseline-Security-Scanner`, ein Rechner, **eine** Baseline) entstehen dieselben drei Dokumente im selben
 Look. Der Renderer erkennt die Dateiart am Inhalt (`baselines` statt `findings`); ein Aufruf kann beide Dateiarten enthalten. Der Vertrag steht in
 `baseline-findings-contract.md`.
 
 | Kapitel des Berichts | Inhalt |
 | --- | --- |
-| Deckblatt | „Baseline Check“, Kunde (Standard: Rechnername), Infobox mit Datum, Rechner, Domäne, System, Rolle, Baseline mit Stufe, Version, Autor, Modus (Simulation oder Live, mit oder ohne Administratorrechte) |
+| Deckblatt | „Baseline Check“, darunter „r-tec Security Scanner · Baseline-Security Scanner“ (`metadata.tool`), Kunde (Standard: Rechnername), Infobox mit Datum, Rechner, Domäne, System, Rolle, Baseline mit Stufe, Version („Baseline-Security Scanner v0.9.0“), Autor, Modus (Simulation oder Live, mit oder ohne Administratorrechte) |
 | 01 Management Summary | Konformität (nach Schwere gewichtet) und Note als Ring, Kennzahlen, Einschätzung, Verteilung nach Umsetzung, am schwächsten erfüllte Bereiche, wichtigste Abweichungen |
 | 02 Bereiche im Überblick | Erfüllungsgrad, Zähler (✓ erfüllt, ✗ Abweichung, ○ nicht konfiguriert, — übrige) und Kapitelverweis je Bereich |
 | 03 Umsetzung | Verteilung der sechs Arten (Gruppenrichtlinie, lokale Richtlinie, MDM, lokale Einstellung, Windows-Standard, nicht ermittelbar), Quellen auf dem Rechner, angewendete Gruppenrichtlinien, Hinweise ohne Wertung; fehlt bei Dateien ohne `implementation` |

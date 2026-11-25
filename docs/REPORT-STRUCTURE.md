@@ -50,7 +50,7 @@ list and columns of the CSV export, so the report can feed a ticket system and a
 
 ## Maturity
 
-The CIS Controls group their safeguards into implementation groups: IG1 is basic cyber hygiene, IG2 adds to it, IG3 completes it. AD-Security-Scanner relates its
+The CIS Controls group their safeguards into implementation groups: IG1 is basic cyber hygiene, IG2 adds to it, IG3 completes it. AD-Security Scanner relates its
 checks to safeguards ([`CIS-CONTROLS.md`](CIS-CONTROLS.md)); a safeguard is **met** when every assessed check related to it passes (a warning, a failure
 or an accepted risk is not met; a check that could not run is not counted). The report shows, per group, how many of the safeguards that the checks can
 assess are met, and per CIS Control the share of met safeguards as a radar. It is evidence for the technical part of safeguards that a directory

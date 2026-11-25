@@ -1,4 +1,4 @@
-AD-Security-Scanner Report Renderer
+r-tec Security Scanner Report Renderer
 Copyright 2026 Henri van Dorsten
 
 Bundled third-party material in the documents of the report renderer (adsr_report/resources):

@@ -1,7 +1,7 @@
-# AD-Security-Scanner Report Renderer
+# r-tec Security Scanner Report Renderer
 
-Makes the documents of an assessment from the findings file (JSON) of the AD-Security-Scanner Basic or Advanced **or of the local baseline scanner**
-(`AD-Security-Scanner.Baseline`, one computer and one baseline); the kind of file is recognised from its content:
+Makes the documents of an assessment from the findings file (JSON) of the AD-Security Scanner, Basic or Advanced, **or of the local Baseline-Security Scanner**
+(`Baseline-Security-Scanner`, one computer and one baseline); the kind of file is recognised from its content:
 
 | Document | File | Content |
 | --- | --- | --- |
@@ -31,7 +31,7 @@ python -m adsr_report reports/AD-Security-Scanner-Basic-20261118-120000-Findings
     --customer "Contoso GmbH" --author "Max Muster" --output-dir out/
 ```
 
-Or install it (`pip install .`) and run `AD-Security-Scanner-Report`.
+Or install it (`pip install .`) and run `r-tec-Security-Scanner-Report`.
 
 | Option | Meaning |
 | --- | --- |

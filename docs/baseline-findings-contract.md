@@ -1,21 +1,21 @@
 # The baseline findings file: the contract between the baseline scanner and the renderer
 
-The renderer makes the report, the technical appendix and the dashboard of a **computer** from the findings file of the local baseline scanner
-(`AD-Security-Scanner.Baseline`, file name `AD-Security-Scanner-Baseline-<computer>-<time>-Findings.json`). It reads the file and nothing else; the scanner lives in
-its own repository. The authoritative schema is `docs/schema/baseline-findings.schema.json` there; a copy of layout 1.1 is
+The renderer makes the report, the technical appendix and the dashboard of a **computer** from the findings file of the local Baseline-Security Scanner
+(`Baseline-Security-Scanner`, file name `Baseline-Security-Scanner-<computer>-<time>-Findings.json`). It reads the file and nothing else; the scanner lives in
+its own repository. The authoritative schema is `docs/schema/baseline-findings.schema.json` there; a copy of layout 1.3 is
 [`baseline-findings.schema.json`](baseline-findings.schema.json) next to this page. The renderer recognises the kind of file from its content (`baselines`
-instead of `findings`), so `AD-Security-Scanner-Report` takes both kinds of file, also in one call.
+instead of `findings`), so `r-tec-Security-Scanner-Report` takes both kinds of file, also in one call.
 
 * **One baseline per file.** A run of the scanner checks exactly one baseline (the scanner asks in a dialog, the baseline that fits the computer is
   preselected). The file has one entry in `baselines[]`; a file with several is refused with the message to run the scanner again with one baseline.
-* **Layout version:** `metadata.schemaVersion` must be `1.x`. `1.0`, `1.1` and `1.2` are read; another major version is refused. Layout 1.1 adds
+* **Layout version:** `metadata.schemaVersion` must be `1.x`. `1.0`, `1.1`, `1.2` and `1.3` are read; another major version is refused. Layout 1.1 adds
   `results[].implementation`, `metadata.policy`, `byImplementation` and `baselines[].fitsComputer`; layout 1.2 adds `metadata.reportTitle` and
-  `baselines[].managementSummary`. A 1.0 file is read as before: the documents then have no chapter, column or filter for the implementation, and the work
+  `baselines[].managementSummary`; layout 1.3 changes `metadata.tool` to `product` (r-tec Security Scanner), `name` (Baseline-Security Scanner) and `version` (`vMAJOR.MINOR.PATCH`), shown as written. A 1.0 file is read as before: the documents then have no chapter, column or filter for the implementation, and the work
   packages are the areas.
 * **Text and title are the scanner's:** the management summary (`baselines[].managementSummary.text`, graded by the grade: A almost completely, B largely,
   C only partly, D clearly deviates, F does not follow the baseline) and the title of the documents (`metadata.reportTitle`, for example `Baseline Check`) are
   written into the file by the scanner. The renderer builds no wording and no title of its own; a file without a summary shows none, a file without a title
-  shows the name of the scanner (`metadata.tool.name`). The name of the scanner is printed on the cover and in the version line as the file says it.
+  shows the name of the scanner (`metadata.tool.name`). The product and the name of the tool are printed on the cover (`r-tec Security Scanner · Baseline-Security Scanner`), the name and the version in the version line (`Baseline-Security Scanner v0.9.0`), as the file says it; a file without `metadata.tool.product` shows the name alone.
 * **Language:** `metadata.language` (`en` or `de`). The texts of the renderer follow it, and so do `explanation.*` (and `explanation.title`, which the renderer
   prefers for the title when it is there). **Titles, expected and actual values and the notes of the scanner are English** in both languages; the German
   titles and recommendations of the settings follow in a later layout.
