@@ -139,10 +139,11 @@
     ]
   },
   "metadata": {
-    "schemaVersion": "3.2",
+    "schemaVersion": "3.3",
     "tool": {
-      "name": "AD-Security-Scanner",
-      "version": "1.0.0"
+      "product": "r-tec Security Scanner",
+      "name": "AD-Security Scanner",
+      "version": "v0.9.0"
     },
     "profile": "advanced",
     "profileTitle": "Advanced AD Security Check",
@@ -11656,7 +11657,7 @@
       ],
       "summary": "13 Angriffspfade führen zu Tier 0, 3 davon von breiten Gruppen, denen jedes Konto angehört.",
       "description": "Verkettet Gruppenmitgliedschaften, ACLs auf kritischen Objekten und OUs, Schreibrechte auf GPOs und SYSVOL, Replikationsrechte, Kerberos-Delegierung und Leser verwalteter Kennwörter zu einem Graphen und meldet jeden Prinzipal außerhalb von Tier 0, der die Kontrolle über die Domäne erreicht.",
-      "extendedDescription": "Angreifer suchen nicht nach einzelnen Fehlkonfigurationen, sondern nach Pfaden: Eine Helpdesk-Gruppe darf das Kennwort eines Dienstkontos zurücksetzen, das Dienstkonto darf eine OU beschreiben, die OU enthält einen Administrator. Jeder Schritt wirkt für sich wie eine gewöhnliche Delegierung, zusammen liefern sie die Domäne aus. Angreifer denken selbstverständlich in solchen Pfaden. Dieser Check baut denselben Typ Graph aus den Daten, die der AD-Security-Scanner ohnehin erhebt: Mitgliedschaften von Benutzern und Gruppen, die ACLs des Domänenobjekts, von AdminSDHolder, der OU Domain Controllers, der privilegierten Gruppen, der Domänencontroller-Objekte, des Policies-Containers, der AD-CS-Objekte und der Organisationseinheiten, die Bearbeitungsrechte auf GPOs, die für Domänencontroller gelten, Schreibzugriff auf SYSVOL, Replikationsrechte (DCSync), uneingeschränkte und eingeschränkte Delegierung sowie die Leser der Kennwörter privilegierter verwalteter Dienstkonten. Eine Breitensuche findet für jeden Prinzipal außerhalb von Tier 0 den kürzesten Pfad zur Kontrolle über die Domäne. Pfade, die bei einer breiten Gruppe wie Domänen-Benutzer beginnen, bedeuten, dass jedes Konto der Domäne – und damit jeder per Phishing übernommene Benutzer – die Domäne übernehmen kann.",
+      "extendedDescription": "Angreifer suchen nicht nach einzelnen Fehlkonfigurationen, sondern nach Pfaden: Eine Helpdesk-Gruppe darf das Kennwort eines Dienstkontos zurücksetzen, das Dienstkonto darf eine OU beschreiben, die OU enthält einen Administrator. Jeder Schritt wirkt für sich wie eine gewöhnliche Delegierung, zusammen liefern sie die Domäne aus. Angreifer denken selbstverständlich in solchen Pfaden. Dieser Check baut denselben Typ Graph aus den Daten, die der AD-Security Scanner ohnehin erhebt: Mitgliedschaften von Benutzern und Gruppen, die ACLs des Domänenobjekts, von AdminSDHolder, der OU Domain Controllers, der privilegierten Gruppen, der Domänencontroller-Objekte, des Policies-Containers, der AD-CS-Objekte und der Organisationseinheiten, die Bearbeitungsrechte auf GPOs, die für Domänencontroller gelten, Schreibzugriff auf SYSVOL, Replikationsrechte (DCSync), uneingeschränkte und eingeschränkte Delegierung sowie die Leser der Kennwörter privilegierter verwalteter Dienstkonten. Eine Breitensuche findet für jeden Prinzipal außerhalb von Tier 0 den kürzesten Pfad zur Kontrolle über die Domäne. Pfade, die bei einer breiten Gruppe wie Domänen-Benutzer beginnen, bedeuten, dass jedes Konto der Domäne – und damit jeder per Phishing übernommene Benutzer – die Domäne übernehmen kann.",
       "detectionGuidance": "Verwendete Daten: memberOf der Benutzer, member der privilegierten Gruppen, nTSecurityDescriptor der Tier-0-Objekte und OUs, die GPO-Berechtigungen und gPLink-Ziele, die NTFS-ACLs von SYSVOL, userAccountControl (TRUSTED_FOR_DELEGATION), msDS-AllowedToDelegateTo und msDS-GroupMSAMembership. Erwartete Prinzipale (SYSTEM, Administratoren, Domänen- und Organisations-Admins, Domänencontroller) sind keine Startpunkte. Pfade, die nur aus Mitgliedschaften in privilegierten Gruppen bestehen, melden die Mitgliedschafts-Checks, nicht dieser Check.\n\nFür einen vollständigen Graphen mit Sitzungen und lokalen Administratorrechten auf Mitgliedsservern Sitzungen und lokale Administratoren gesondert erheben und auswerten.",
       "riskAndImpact": "Jeder Pfad ist ein Weg, auf dem ein Angreifer, der den Einstiegsprinzipal kontrolliert – durch Phishing, ein gestohlenes Kennwort oder einen kompromittierten Arbeitsplatz –, Rechte gleichwertig zu Domänen-Admins erlangt. Ein Pfad von einer breiten Gruppe ist für jeden Benutzer der Domäne erreichbar.",
       "collectionNote": "",

@@ -132,10 +132,11 @@
     ]
   },
   "metadata": {
-    "schemaVersion": "3.2",
+    "schemaVersion": "3.3",
     "tool": {
-      "name": "AD-Security-Scanner",
-      "version": "1.0.0"
+      "product": "r-tec Security Scanner",
+      "name": "AD-Security Scanner",
+      "version": "v0.9.0"
     },
     "profile": "basic",
     "profileTitle": "Basic AD Security Check",
