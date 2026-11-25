@@ -1,4 +1,4 @@
-"""Tests of the documents of the baseline scanner (AD-Security-Scanner.Baseline): reader, texts, work packages, report, appendix and dashboard.
+"""Tests of the documents of the baseline scanner (Baseline-Security Scanner): reader, texts, work packages, report, appendix and dashboard.
 Standard library only: python -m unittest discover -s tests -t . The example files in example/baseline-* are files that the scanner wrote
 in its simulation (data/baseline/*.json of the scanner repository); they are the fixtures of these tests."""
 
