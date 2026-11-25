@@ -95,11 +95,11 @@ def _usage(message: str) -> int:
 
 
 def _print_usage() -> None:
-    print("AD-Security-Scanner report renderer")
+    print("r-tec Security Scanner report renderer")
     print()
-    print("Usage: AD-Security-Scanner-Report <findings.json> [<findings.json> ...] [--output-dir <folder>] [--customer <name>] [--author <name>] [--only report,appendix,dashboard]")
+    print("Usage: r-tec-Security-Scanner-Report <findings.json> [<findings.json> ...] [--output-dir <folder>] [--customer <name>] [--author <name>] [--only report,appendix,dashboard]")
     print()
-    print("  <findings.json>  findings file of the AD-Security-Scanner Basic or Advanced (layout version 3.x); the language of the file is the language of the documents")
+    print("  <findings.json>  findings file of the AD-Security Scanner, Basic or Advanced (layout version 3.x), or of the Baseline-Security Scanner (layout version 1.x); the language of the file is the language of the documents")
     print("  --output-dir     folder of the documents (default: the folder of the findings file)")
     print("  --customer       name of the customer on the cover (default: the domain)")
     print("  --author         author on the cover")
