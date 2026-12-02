@@ -177,8 +177,19 @@ class SeverityCountTests(unittest.TestCase):
     def test_unrated_severity_is_greyed_in_the_appendix(self):
         data = testdata()
         appendix = ReportRenderer().render(data, None, ReportPart.APPENDIX)
-        self.assertRegex(appendix, r'Teilweise bewertet · <span class="unrated"[^>]*>Hoch · CVSS 7\.5 · nicht gewertet</span>')
-        self.assertIn("Nicht erfüllt · Niedrig · CVSS 3.8", appendix)
+        # status and severity are two separate values
+        self.assertRegex(appendix, r'<span class="fv"><span class="fk">Status</span>Teilweise bewertet</span><span class="fv"><span class="fk">Schwere</span>'
+                                   r'<span class="unrated"[^>]*>Hoch · CVSS 7\.5 · nicht gewertet</span></span>')
+        self.assertIn('<span class="fv"><span class="fk">Status</span>Nicht erfüllt</span><span class="fv"><span class="fk">Schwere</span>Niedrig · CVSS 3.8</span>',
+                      appendix)
+        self.assertNotIn("Nicht erfüllt · Niedrig", appendix)
+
+    def test_status_and_severity_are_separate_values_in_the_report(self):
+        report = ReportRenderer().render(testdata(), None, ReportPart.MAIN)
+        self.assertNotRegex(report, r'class="lbl">[^<]*· (Kritisch|Hoch|Mittel|Niedrig)')
+        self.assertIn('<th>Status</th><th>Schwere</th>', report)
+        self.assertRegex(report, r'<span class="fk">Status</span>Erfüllt</span><span class="fv"><span class="fk">Schwere</span>')
+        self.assertRegex(report, r'<span class="fk">Status</span>Teilweise bewertet</span><span class="fv"><span class="fk">Schwere</span><span class="unrated"[^>]*>nicht gewertet</span>')
 
 
 class RiskAndCollectionNoteTests(unittest.TestCase):

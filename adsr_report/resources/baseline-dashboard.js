@@ -295,11 +295,11 @@
       return '<th class="' + (cls || '') + '" aria-sort="' + (on ? (sort.dir > 0 ? 'ascending' : 'descending') : 'none') + '"><button type="button" class="link-btn" style="color:inherit" data-sort="' + key + '">' +
         esc(label) + (on ? (sort.dir > 0 ? ' ↑' : ' ↓') : '') + '</button></th>';
     }
-    return '<table class="data-table"><thead><tr>' + th('status', '', '') + th('id', 'ID', '') + th('title', L.title, '') + th('area', L.area, 'hide-sm') + th('severity', L.severity, '') +
+    return '<table class="data-table"><thead><tr>' + th('status', L.status, '') + th('id', 'ID', '') + th('title', L.title, '') + th('area', L.area, 'hide-sm') + th('severity', L.severity, '') +
       (HAS_IMPL ? th('impl', L.implementation, 'hide-sm') : '') + '</tr></thead><tbody>' + list.map(function (r) {
-        return '<tr class="click" data-finding="' + esc(r.id) + '"><td>' + sq(r.status) + '</td><td class="id">' + esc(r.id) + '</td><td><div class="t">' + esc(r.title) + '</div>' +
+        return '<tr class="click" data-finding="' + esc(r.id) + '"><td>' + statusChip(r) + '</td><td class="id">' + esc(r.id) + '</td><td><div class="t">' + esc(r.title) + '</div>' +
           '<div class="sub-line">' + esc(L.expected) + ': <b>' + esc(r.expected) + '</b> · ' + esc(L.actual) + ': <b>' + esc(r.actual || '–') + '</b></div></td>' +
-          '<td class="hide-sm">' + esc(r.areaName) + '</td><td>' + (isOpen(r) ? sevChip(r.severity) : statusChip(r)) + '</td>' +
+          '<td class="hide-sm">' + esc(r.areaName) + '</td><td>' + sevChip(r.severity) + '</td>' +
           (HAS_IMPL ? '<td class="hide-sm">' + (r.impl ? badge(r.impl.kind) + (r.impl.layer ? '<div class="s">' + esc(r.impl.layer.name) + '</div>' : '') : '') + '</td>' : '') + '</tr>';
       }).join('') + '</tbody></table>';
   }
@@ -311,7 +311,7 @@
     }
     return '<button type="button" class="frow" data-finding="' + esc(r.id) + '"><span class="id">' + esc(r.id) + '</span><span>' + sq(r.status) + '</span>' +
       '<span><h4>' + esc(r.title) + '</h4><div class="sub-line">' + esc(L.expected) + ': <b>' + esc(r.expected) + '</b> · ' + esc(L.actual) + ': <b>' + esc(r.actual || '–') + '</b></div>' + implLine(r.impl) + '</span>' +
-      '<span class="rec"><span class="lbl">' + statusChip(r) + (isOpen(r) ? sevChip(r.severity) : '') + '</span>' + esc(r.recommendation || '—') + '</span></button>';
+      '<span class="rec"><span class="lbl">' + statusChip(r) + sevChip(r.severity) + '</span>' + esc(r.recommendation || '—') + '</span></button>';
   }
 
   // ------------------------------------------------------------ views: overview
@@ -603,7 +603,7 @@
       '<button type="button" data-nav="' + esc(next || '') + '" aria-label="' + esc(L.next) + '" title="' + esc(L.next) + '"' + (next ? '' : ' disabled') + '>↓</button>' +
       '<button type="button" id="dr-close" aria-label="' + esc(L.close) + '" title="' + esc(L.close) + ' (Esc)">✕</button></div>' +
       '<div class="eyebrow">' + esc(f.id) + (f.profile ? ' · ' + esc(f.profile) : '') + ' · ' + esc(f.areaName) + (i >= 0 ? ' · ' + (i + 1) + ' / ' + list.length : '') + '</div>' +
-      '<h2 id="dr-title">' + esc(f.title) + '</h2><div class="facts">' + statusChip(f) + (isOpen(f) ? sevChip(f.severity) : '') + (impl ? badge(impl.kind) : '') + '</div></div><div class="drawer-body">' +
+      '<h2 id="dr-title">' + esc(f.title) + '</h2><div class="facts">' + statusChip(f) + sevChip(f.severity) + (impl ? badge(impl.kind) : '') + '</div></div><div class="drawer-body">' +
       '<div class="k">' + esc(L.expected) + ' / ' + esc(L.actual) + '</div><dl class="vals"><dt>' + esc(L.expected) + '</dt><dd>' + esc(f.expected) + '</dd><dt>' + esc(L.actual) + '</dt><dd>' + esc(f.actual || '–') + '</dd></dl>';
     if (f.recommendation) { html += '<div class="k">' + esc(L.recommendation) + '</div><div class="rec md"><p>' + esc(f.recommendation) + '</p></div>'; }
     if (impl) {

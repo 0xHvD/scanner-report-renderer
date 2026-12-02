@@ -117,6 +117,24 @@ class _Builder(PageBuilder):
         return ('<span class="unrated" title="' + esc(tip) + '">' + esc(self._severity(result.definition.severity) + cvss) + " · " +
                 esc(self._l("nicht gewertet", "not rated")) + "</span>")
 
+    def _severity_value(self, result: Finding, cvss: bool) -> str:
+        """The severity of the check as a value of its own (with the CVSS score in the appendix). A partly assessed, not assessable or not
+        applicable check has no rated severity: the appendix shows it greyed out, the other places "not rated"."""
+        if result.is_rated:
+            score = f" · CVSS {fmt_decimal_1(result.definition.cvss_score)}" if cvss and result.definition.cvss_score > 0 else ""
+            return esc(self._severity(result.definition.severity) + score)
+        if cvss:
+            return self._unrated(result)
+        tip = self._l("Schwere und CVSS gelten nur für eine vollständige Bewertung und werden hier nicht gewertet.",
+                      "Severity and CVSS apply only to a complete assessment and are not rated here.")
+        return '<span class="unrated" title="' + esc(tip) + '">' + esc(self._l("nicht gewertet", "not rated")) + "</span>"
+
+    def _status_and_severity(self, result: Finding, cvss: bool = False) -> str:
+        """Status and severity of a check as two separate values (label and value each)."""
+        _, label = self._status(result.status)
+        return ('<span class="fv"><span class="fk">Status</span>' + esc(label) + '</span><span class="fv"><span class="fk">' +
+                esc(self._l("Schwere", "Severity")) + "</span>" + self._severity_value(result, cvss) + "</span>")
+
     def _counts(self, area: AuditAreaResult) -> dict[str, int]:
         return self._report.area_counts(area)
 
@@ -289,16 +307,18 @@ class _Builder(PageBuilder):
 
         self._w('<div class="summary-bottom"><div>', self._radar(), '<div class="legend">■ ',
                 self._l("Index je Prüfgebiet (0–100)", "Index per audit area (0–100)"), "</div></div>")
-        self._w('<table class="top-table"><caption>Top-Findings</caption>')
+        self._w('<table class="top-table"><caption>Top-Findings</caption><thead><tr><th></th><th>', self._l("Prüfgebiet", "Audit area"),
+                "</th><th>Check</th><th>Status</th><th>", self._l("Schwere", "Severity"), "</th></tr></thead>")
         n = 0
         for result in self._ordered(r for r in results if r.status == DisplayStatus.FAIL)[:6]:
             area = self._report.area_of(result.definition)
+            css, label = self._status(result.status)
             n += 1
             self._w('<tr><td class="n">', n, '</td><td class="area">', esc("" if area is None else self._tx(area.short)),
-                    "</td><td>", esc(Loc.t(result.definition.title)), '</td><td class="st"><span class="sq sm fail"></span> ',
-                    esc(self._severity(result.definition.severity)), "</td></tr>")
+                    "</td><td>", esc(Loc.t(result.definition.title)), '</td><td class="st"><span class="sq sm ', css, '"></span> ', esc(label),
+                    '</td><td class="sv">', self._severity_value(result, cvss=False), "</td></tr>")
         if n == 0:
-            self._w('<tr><td colspan="4">', self._l("Kein Check ist fehlgeschlagen.", "No check failed."), "</td></tr>")
+            self._w('<tr><td colspan="5">', self._l("Kein Check ist fehlgeschlagen.", "No check failed."), "</td></tr>")
         self._w("</table></div>")
         self._end_chapter()
 
@@ -411,7 +431,7 @@ class _Builder(PageBuilder):
 
     def _row(self, result: Finding, compact: bool) -> None:
         status = result.status
-        css, label = self._status(status)
+        css, _ = self._status(status)
         self._w('<div class="row', " compact" if compact else "", '"><div class="id">', esc(result.definition.id), '</div><div><span class="sq ',
                 css, " sm" if compact else "", '"></span></div><div><h4>', esc(Loc.t(result.definition.title)), "</h4>")
         if not compact:
@@ -425,10 +445,7 @@ class _Builder(PageBuilder):
                 self._w('<div class="note"><span class="k">', esc(self._l("Hinweis zur Erhebung", "Collection note")), '</span><div class="md">',
                         _short(markdown_lite.to_html(Loc.t(result.collection_note)), 300), "</div></div>")
 
-        self._w('</div><div class="rec"><span class="lbl">', esc(label))
-        if result.is_open:
-            self._w(" · ", esc(self._severity(result.definition.severity)))
-        self._w("</span>")
+        self._w('</div><div class="rec"><span class="lbl">', self._status_and_severity(result), "</span>")
         if not compact and status in (DisplayStatus.FAIL, DisplayStatus.WARN, DisplayStatus.ACCEPTED, DisplayStatus.PARTIAL) \
                 and not _blank(result.remediation):
             self._w('<div class="md">', markdown_lite.to_html(Loc.t(result.remediation)), "</div>")
@@ -580,8 +597,7 @@ class _Builder(PageBuilder):
 
     def _appendix_entry(self, area: AuditArea, result: Finding) -> None:
         definition = result.definition
-        css, label = self._status(result.status)
-        cvss = f" · CVSS {fmt_decimal_1(definition.cvss_score)}" if definition.cvss_score > 0 else ""
+        css, _ = self._status(result.status)
         self._w('<div class="row ax"><div class="id">', esc(definition.id), "<br>", esc(area.id), '</div><div><span class="sq ', css,
                 '"></span></div><div><h4>', esc(Loc.t(definition.title)), "</h4>", '<p class="desc">', esc(Loc.t(result.summary)), "</p>")
         if len(result.finding_details) > 0 or (result.table is not None and len(result.table.rows) > 0):
@@ -597,10 +613,7 @@ class _Builder(PageBuilder):
             self._w('<div class="k">', self._l("Hinweis zur Erhebung", "Collection note"), '</div><div class="md">',
                     _short(markdown_lite.to_html(Loc.t(result.collection_note)), 300), "</div>")
 
-        if result.is_rated:
-            self._w('</div><div class="rec"><span class="lbl">', esc(f"{label} · {self._severity(definition.severity)}{cvss}"), "</span>")
-        else:
-            self._w('</div><div class="rec"><span class="lbl">', esc(label), " · ", self._unrated(result), "</span>")
+        self._w('</div><div class="rec"><span class="lbl">', self._status_and_severity(result, cvss=True), "</span>")
         mitigation = definition.mitigation_guidance if not _blank(definition.mitigation_guidance) else result.remediation
         if not _blank(mitigation):
             self._w('<div class="md">', _short(markdown_lite.to_html(Loc.t(mitigation)), 420), "</div>")

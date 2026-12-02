@@ -218,13 +218,15 @@ class _Builder(PageBuilder):
         self._w("</tbody></table></div>")
 
         self._w("<div>")
-        self._w('<table class="top-table"><caption>', esc(l("Wichtigste Abweichungen", "Main deviations")), "</caption>")
+        self._w('<table class="top-table"><caption>', esc(l("Wichtigste Abweichungen", "Main deviations")), "</caption><thead><tr><th></th><th>",
+                l("Bereich", "Area"), "</th><th>", l("Einstellung", "Setting"), "</th><th>Status</th><th>", l("Schwere", "Severity"), "</th></tr></thead>")
         top = [r for r in bc.sort_results(self._b.results) if r.display == Display.FAIL][:7]
         for n, r in enumerate(top, start=1):
-            self._w('<tr><td class="n">', n, '</td><td class="area">', esc(r.area), "</td><td>", esc(self._title(r)), '</td><td class="st"><span class="sq sm fail"></span> ',
-                    esc(bc.severity_label(r.severity, self._de)), "</td></tr>")
+            css, label = self._status(r)
+            self._w('<tr><td class="n">', n, '</td><td class="area">', esc(r.area), "</td><td>", esc(self._title(r)), '</td><td class="st"><span class="sq sm ', css, '"></span> ',
+                    esc(label), '</td><td class="sv">', esc(bc.severity_label(r.severity, self._de)), "</td></tr>")
         if not top:
-            self._w('<tr><td colspan="4">', l("Keine Abweichung.", "No deviation."), "</td></tr>")
+            self._w('<tr><td colspan="5">', l("Keine Abweichung.", "No deviation."), "</td></tr>")
         self._w("</table></div></div>")
         self._end_chapter()
 
@@ -380,6 +382,11 @@ class _Builder(PageBuilder):
                 self._row(r, compact=True)
         self._end_chapter()
 
+    def _status_and_severity(self, label: str, r: BaselineResult) -> str:
+        """Status and severity of a setting as two separate values (label and value each)."""
+        return ('<span class="fv"><span class="fk">Status</span>' + esc(label) + '</span><span class="fv"><span class="fk">' +
+                esc(self._l("Schwere", "Severity")) + "</span>" + esc(bc.severity_label(r.severity, self._de)) + "</span>")
+
     def _row(self, r: BaselineResult, compact: bool) -> None:
         css, label = self._status(r)
         self._w('<div class="row', " compact" if compact else "", '"><div class="id">', esc(r.id), '</div><div><span class="sq ', css, " sm" if compact else "",
@@ -392,10 +399,7 @@ class _Builder(PageBuilder):
             self._w(self._impl_line(r.implementation))
             if not _blank(r.note):
                 self._w('<div class="note"><span class="k">', esc(self._l("Hinweis", "Note")), '</span><div class="md">', esc(r.note), "</div></div>")
-        self._w('</div><div class="rec"><span class="lbl">', esc(label))
-        if r.is_open:
-            self._w(" · ", esc(bc.severity_label(r.severity, self._de)))
-        self._w("</span>")
+        self._w('</div><div class="rec"><span class="lbl">', self._status_and_severity(label, r), "</span>")
         text = bc.recommendation(r, self._de)
         if not compact and text:
             self._w('<div class="md">', esc(text), "</div>")
@@ -501,10 +505,7 @@ class _Builder(PageBuilder):
                     self._w('<div class="k">', esc(key), '</div><p class="t">', esc(text), "</p>")
         if not _blank(r.note):
             self._w('<div class="k">', l("Hinweis", "Note"), '</div><p class="t">', esc(r.note), "</p>")
-        self._w('</div><div class="rec"><span class="lbl">', esc(label))
-        if r.is_open:
-            self._w(" · ", esc(bc.severity_label(r.severity, self._de)))
-        self._w("</span>")
+        self._w('</div><div class="rec"><span class="lbl">', self._status_and_severity(label, r), "</span>")
         text = bc.recommendation(r, self._de)
         if text:
             self._w('<div class="md">', esc(text), "</div>")

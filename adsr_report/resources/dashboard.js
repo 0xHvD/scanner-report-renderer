@@ -33,6 +33,13 @@
   function sq(status, small) { return '<span class="sq ' + status + (small ? ' sm' : '') + '" aria-hidden="true"></span>'; }
   function statusChip(status, manual) { return '<span class="status-chip">' + sq(status, true) + esc(manual && status === 'na' ? L.reviewNa : L[status]) + '</span>'; }
   function sevChip(sev) { return '<span class="sev ' + sev + '"><i aria-hidden="true"></i>' + esc(sevLabel(sev)) + '</span>'; }
+  /* the severity as a value of its own, next to the status: not rated for a partly assessed, not assessable or not applicable check;
+     a manual review item has a severity only when the auditor rated it not or partly met */
+  function sevCell(f) {
+    if (f.manual) { return isOpen(f) && f.severity ? sevChip(f.severity) : '<span class="muted">–</span>'; }
+    if (UNRATED[f.status]) { return '<span class="unrated"' + tip(L.notRated, L.notRatedTip) + '><span class="nr-txt">' + esc(L.notRated) + '</span></span>'; }
+    return sevChip(f.severity);
+  }
   function isOpen(f) { return OPEN[f.status] === 1; }
   function num(n) { return Number(n).toLocaleString(M.language === 'de' ? 'de-DE' : 'en-GB'); }
   /* the singular label (key + 'One') for exactly one, else the plural label: never "Bewertung(en)" */
@@ -542,13 +549,13 @@
         esc(label) + (on ? (sort.dir > 0 ? ' ↑' : ' ↓') : '') + '</button></th>';
     }
     var noted = {};
-    return '<table class="data-table"><thead><tr>' + th('status', '', '') + th('id', 'ID', '') + th('title', L.title, '') + th('area', L.area, 'hide-sm') + th('severity', L.severity, '') + th('objects', L.objects, 'num hide-sm') +
+    return '<table class="data-table"><thead><tr>' + th('status', L.status, '') + th('id', 'ID', '') + th('title', L.title, '') + th('area', L.area, 'hide-sm') + th('severity', L.severity, '') + th('objects', L.objects, 'num hide-sm') +
       '</tr></thead><tbody>' + list.map(function (f) {
         var note = withNotes ? groupNoteBefore(f, list, noted) : null;
         return (note ? '<tr class="group-note"><td></td><td colspan="5">' + esc(note) + '</td></tr>' : '') +
-          '<tr class="click" data-finding="' + esc(f.id) + '"><td>' + sq(f.status) + '</td><td class="id">' + esc(f.id) + '</td><td><div class="t">' + esc(f.title) +
+          '<tr class="click" data-finding="' + esc(f.id) + '"><td>' + statusChip(f.status, f.manual) + '</td><td class="id">' + esc(f.id) + '</td><td><div class="t">' + esc(f.title) +
           (f.manual ? '<span class="basic-tag">' + esc(L.manualTag) + '</span>' : '') + '</div><div class="s">' + (f.manual ? (f.comment ? esc(L.comment) + ': ' + esc(f.comment) : '') : esc(f.summary)) + '</div></td>' +
-          '<td class="hide-sm"><span class="id">' + esc(f.area) + '</span><br>' + esc(areaShort(f.area)) + '</td><td>' + (isOpen(f) ? sevChip(f.severity) : statusChip(f.status, f.manual)) + '</td><td class="num hide-sm">' + (f.affected ? num(f.affected) : '–') + '</td></tr>';
+          '<td class="hide-sm"><span class="id">' + esc(f.area) + '</span><br>' + esc(areaShort(f.area)) + '</td><td>' + sevCell(f) + '</td><td class="num hide-sm">' + (f.affected ? num(f.affected) : '–') + '</td></tr>';
       }).join('') + '</tbody></table>';
   }
 
@@ -612,8 +619,8 @@
     if (a.manual.length) {
       html += '<div class="box"><div class="t">' + esc(L.manualReview) + '</div><ul class="rv-list">' + a.manual.map(function (m, i) {
         var id = a.id + '-M' + (i + 1), r = reviewOf(id);
-        return '<li>' + (r.status === 'open' ? '<span class="sq sm open" aria-hidden="true"></span>' : sq(reviewCss(r.status), true)) + '<span><b>' + esc(reviewLabel(r.status)) +
-          (r.status === 'fail' || r.status === 'warn' ? ' · ' + esc(sevLabel(r.severity)) : '') + '</b> — ' + esc(m) + (r.comment ? '<span class="rv-c">' + esc(L.comment) + ': ' + esc(r.comment) + '</span>' : '') + '</span></li>';
+        return '<li>' + (r.status === 'open' ? '<span class="sq sm open" aria-hidden="true"></span>' : sq(reviewCss(r.status), true)) + '<span><b>' + esc(reviewLabel(r.status)) + '</b>' +
+          (r.status === 'fail' || r.status === 'warn' ? ' ' + sevChip(r.severity) : '') + ' — ' + esc(m) + (r.comment ? '<span class="rv-c">' + esc(L.comment) + ': ' + esc(r.comment) + '</span>' : '') + '</span></li>';
       }).join('') + '</ul><p style="margin-top:10px"><a class="link-btn" href="#/manual?area=' + encodeURIComponent(a.id) + '">' + esc(L.rateNow) + ' →</a></p></div>';
     }
     var prev = D.areas[pos - 1], next = D.areas[pos + 1];
@@ -633,7 +640,7 @@
     return '<button type="button" class="frow" data-finding="' + esc(f.id) + '"><span class="id">' + esc(f.id) + '</span><span>' + sq(f.status) + '</span>' +
       '<span><h4>' + esc(f.title) + '</h4><p class="desc">' + esc(f.summary) + '</p>' +
       (details ? '<p class="desc mono" style="font-size:12px">' + details + (more > 0 ? '<br>… +' + more : '') + '</p>' : '') + '</span>' +
-      '<span class="rec"><span class="lbl">' + statusChip(f.status) + (isOpen(f) ? sevChip(f.severity) : '') + (f.affected ? '<span>' + esc(cnt(f.affected, 'nObjects')) + '</span>' : '') + '</span>' +
+      '<span class="rec"><span class="lbl">' + statusChip(f.status) + sevCell(f) + (f.affected ? '<span>' + esc(cnt(f.affected, 'nObjects')) + '</span>' : '') + '</span>' +
       esc((f.remediationHtml && f.remediation) || '—') + '</span></button>';
   }
 

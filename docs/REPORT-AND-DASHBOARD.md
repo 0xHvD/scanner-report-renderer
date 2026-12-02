@@ -45,7 +45,11 @@ die Kapitel als lange Seiten lesbar. Firmendaten und Logo stehen in `adsr_report
 
 Listen sind in dieser Reihenfolge sortiert. Nur „Nicht erfüllt“ und „Teilweise erfüllt“ zählen als offene Befunde und nach Schwere. Bei
 „Teilweise bewertet“, „Nicht bewertbar“ und „Nicht zutreffend“ werden Schwere und CVSS nicht gewertet: Detailansichten (Detailpanel,
-Anhang) zeigen sie ausgegraut mit „nicht gewertet“, Listen und Exporte lassen sie weg. Wie der Status aus `outcome` und `assessment`
+Anhang) zeigen sie ausgegraut mit „nicht gewertet“, Listen zeigen nur „nicht gewertet“, Exporte lassen sie weg.
+
+Status und Schwere sind überall **zwei getrennte Werte**: im Bericht und im Anhang stehen sie über der Empfehlung als „Status …“ und „Schwere …“
+(im Anhang mit CVSS), die Top-Findings-Tabelle und die Befundtabellen des Dashboards haben je eine Spalte „Status“ und „Schwere“. Die Schwere ist die
+des Checks und steht auch bei erfüllten und akzeptierten Checks; bei Dateien des Baseline-Scanners steht die Schwere jeder Einstellung. Wie der Status aus `outcome` und `assessment`
 entsteht, steht in [`Schema.md`](../Schema.md). Sind zwei oder mehr Prüfungen PC-GPB-3xx (CIS Windows 11) aus demselben Grund nicht
 bewertbar, steht über der Gruppe ein Sammelhinweis („Hinweis: Die Prüfungen PC-GPB-301 bis PC-GPB-308 (CIS Windows 11) konnten nicht
 bewertet werden: …“); die Befunde bleiben einzeln aufgeführt.
