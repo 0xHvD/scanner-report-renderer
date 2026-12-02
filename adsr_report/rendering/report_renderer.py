@@ -135,7 +135,8 @@ class _Builder(PageBuilder):
 
     @property
     def _profile_name(self) -> str:
-        return "Basic" if self._profile is ScanProfile.BASIC else "Advanced"
+        """The name of the profile as the scanner writes it (reportContent.profile)."""
+        return self._content.profile
 
     def _severity(self, severity: CheckSeverity) -> str:
         return {
@@ -236,15 +237,13 @@ class _Builder(PageBuilder):
             report = self._report
             meta(self._l("Datum", "Date"), self._date(report.completed_at))
             meta(self._l("Domäne", "Domain"), report.domain)
-            meta(self._l("Profil", "Profile"), f"{self._profile_name} · " +
-                 self._p(len(self._areas), "1 Prüfgebiet", "{n} Prüfgebiete", "1 audit area", "{n} audit areas"))
+            meta(self._l("Profil", "Profile"), " · ".join(part for part in (
+                self._profile_name, self._p(len(self._areas), "1 Prüfgebiet", "{n} Prüfgebiete", "1 audit area", "{n} audit areas")) if part))
             meta("Version", report.tool_label)
             if not _blank(self._options.author):
                 meta(self._l("Autor", "Author"), self._options.author)
-            mode = (self._l("Simulation", "Simulation") if report.simulation
-                    else self._l("Passiv (LDAP/SYSVOL)", "Passive (LDAP/SYSVOL)") if report.passive
-                    else self._l("Live", "Live"))
-            meta(self._l("Modus", "Mode"), mode)
+            if self._content.mode:
+                meta(self._l("Modus", "Mode"), self._content.mode)
             meta(self._l("Einstufung", "Classification"), self._l("Vertraulich", "Confidential"))
             self._w("</table></div></div>")
             claim = self._content.claim.rstrip(".")
@@ -346,15 +345,9 @@ class _Builder(PageBuilder):
 
     def _area_overview(self) -> None:
         l = self._l
-        count = len(self._areas)
-        total = len(self._report.findings)
-        name = self._profile_name
         self._begin_chapter(self._chapter_number(), l("Prüfgebiete im Überblick", "Audit areas at a glance"), None, None, stacked=True)
-        areas = self._p(count, "1 Prüfgebiet", "{n} Prüfgebiete", "1 audit area", "{n} audit areas")
-        checks = self._p(total, "1 automatisierten Check", "{n} automatisierten Checks", "1 automated check", "{n} automated checks")
-        self._w('<p class="lead">', esc(l(
-            f"Der {name}-Check bewertet {areas} mit {checks}. Der Index je Prüfgebiet reicht von 0 bis 100 und gewichtet jeden Check nach seiner Schwere (CVSS).",
-            f"The {name} check rates {areas} with {checks}. The index per audit area ranges from 0 to 100 and weights each check by its severity (CVSS).")), "</p>")
+        if self._content.areas_lead:
+            self._w('<p class="lead">', esc(self._content.areas_lead), "</p>")
         counters = "✓ / ~ / ✗ / ◐ / —" if self._has_partial else "✓ / ~ / ✗ / —"
         self._w('<table class="area-table"><thead><tr><th></th><th></th><th>', l("Prüfgebiet", "Audit area"), "</th><th>Index</th><th>", counters, "</th><th>",
                 l("Kapitel", "Chapter"), "</th></tr></thead><tbody>")
@@ -472,10 +465,11 @@ class _Builder(PageBuilder):
         if not paths:
             return
         l = self._l
-        self._w('<div class="subhead">', esc(l(f"Angriffspfade zu Tier 0 ({len(paths)})", f"Attack paths to Tier 0 ({len(paths)})")), "</div>")
+        texts = self._content.attack_paths
+        self._w('<div class="subhead">', esc(f"{texts.title or l('Angriffspfade', 'Attack paths')} ({len(paths)})"), "</div>")
         for path in paths:
             kind = {
-                "broad": l("jedes Konto der Domäne", "every account of the domain"),
+                "broad": texts.broad_entry or l("jedes Konto", "every account"),
                 "group": l("Gruppe", "group"),
                 "user": l("Benutzer", "user"),
                 "computer": "Computer",
@@ -489,7 +483,7 @@ class _Builder(PageBuilder):
             for step in path.steps:
                 tier0 = step.to_kind == "tier0"
                 self._w('<span class="rel">', esc(Loc.fragment(step.relation)), '</span><span class="node', " t0" if tier0 else "", '">',
-                        esc("Tier 0" if tier0 else step.to), "</span>")
+                        esc((texts.target or step.to) if tier0 else step.to), "</span>")
             self._w("</div></div>")
 
     # ------------------------------------------------------------------ action plan
@@ -498,9 +492,8 @@ class _Builder(PageBuilder):
         l = self._l
         plan = self._report.plan
         self._begin_chapter(self._chapter_number(), l("Maßnahmenplan", "Action plan"), None, None, stacked=True)
-        self._w('<p class="lead">', esc(l(
-            f"Die offenen Befunde sind zu Arbeitspaketen mit gemeinsamer Ursache zusammengefasst und in drei Phasen geordnet: zuerst Wege zur Übernahme der Domäne, dann die Angriffsfläche, zuletzt Härtung und Betrieb. Der Index nach jedem Paket zeigt die Wirkung (heute {plan.index_now}).",
-            f"The open findings are grouped into work packages with a common cause and ordered in three phases: first the paths to domain takeover, then the attack surface, finally hardening and operations. The index after each package shows the effect (today {plan.index_now}).")), "</p>")
+        if self._content.plan_lead:
+            self._w('<p class="lead">', esc(self._content.plan_lead), "</p>")
         if any(p.packages for p in plan.phases) and self._content.plan_note:
             self._w('<p class="plan-note">', esc(self._content.plan_note), "</p>")
         self._w('<div class="plan-row head"><span>', l("Phase", "Phase"), "</span><span>", l("Arbeitspaket", "Work package"), "</span><span>",
@@ -562,7 +555,6 @@ class _Builder(PageBuilder):
                     continue
                 open_findings.append((a.area, result))
 
-        name = self._profile_name
         date = self._date(self._report.completed_at)
         n = sum(1 for _, r in open_findings if r.is_open)
         partial = len(open_findings) - n

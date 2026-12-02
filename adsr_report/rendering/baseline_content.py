@@ -11,7 +11,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Optional, Sequence
 
-from ..model import (BaselineData, BaselineResult, BaselineStatus, Display, IdentifierRow, Kind, MethodStep, ReportContent, ScaleEntry, Severity,
+from ..model import (BaselineData, BaselineResult, BaselineStatus, Display, Hint, IdentifierRow, Kind, MethodStep, ReportContent, ScaleEntry, Severity,
                      layout_at_least)
 from .text import plural
 
@@ -52,10 +52,10 @@ def status_label(status: str, german: bool) -> str:
     return de if german else en
 
 
-def result_label(result: BaselineResult, german: bool) -> str:
-    """The status label of one result; a setting that meets the baseline only through the Windows default says so."""
-    if result.status == BaselineStatus.DEFAULT_COMPLIANT:
-        return "Erfüllt (Windows-Standard)" if german else "Met (Windows default)"
+def result_label(content: ReportContent, result: BaselineResult, german: bool) -> str:
+    """The status label of one result; a setting that meets the baseline only through the default says so (the label of the scanner)."""
+    if result.status == BaselineStatus.DEFAULT_COMPLIANT and content.default_compliant_label:
+        return content.default_compliant_label
     return status_label(result.display, german)
 
 
@@ -65,7 +65,8 @@ def severity_label(severity: Severity, german: bool) -> str:
 
 # ------------------------------------------------------------------ implementation
 
-#: (German label, English label, German explanation, English explanation, CSS class of the badge) of each kind of implementation.
+#: (German label, English label, German explanation, English explanation, CSS class of the badge) of each kind of implementation. The labels and
+#: explanations are those of the scanner before layout 1.4 (legacy_report_content); from 1.4 on they come from reportContent.implementationKinds.
 IMPLEMENTATION: dict[str, tuple[str, str, str, str, str]] = {
     Kind.GROUP_POLICY: ("Gruppenrichtlinie", "Group Policy",
                         "Eine Gruppenrichtlinie der Domäne setzt den Wert; das Ergebnis nennt die GPO.",
@@ -88,14 +89,13 @@ IMPLEMENTATION: dict[str, tuple[str, str, str, str, str]] = {
 }
 
 
-def impl_label(kind: str, german: bool) -> str:
-    entry = IMPLEMENTATION.get(kind, IMPLEMENTATION[Kind.UNKNOWN])
-    return entry[0] if german else entry[1]
+def impl_label(content: ReportContent, kind: str) -> str:
+    """The name of a kind of implementation as the scanner writes it; the kind itself when the file has none."""
+    return (content.implementation_kinds.get(kind) or (kind, ""))[0] or kind
 
 
-def impl_text(kind: str, german: bool) -> str:
-    entry = IMPLEMENTATION.get(kind, IMPLEMENTATION[Kind.UNKNOWN])
-    return entry[2] if german else entry[3]
+def impl_text(content: ReportContent, kind: str) -> str:
+    return (content.implementation_kinds.get(kind) or ("", ""))[1]
 
 
 def impl_css(kind: str) -> str:
@@ -106,7 +106,7 @@ def confidence_label(confidence: str, german: bool) -> str:
     return {"confirmed": ("bestätigt", "confirmed"), "inferred": ("abgeleitet", "inferred")}.get(confidence, ("abgeleitet", "inferred"))[0 if german else 1]
 
 
-#: What the decision of the scanner rests on (implementation.basis): (German, English).
+#: What the decision of the scanner rests on (implementation.basis): (German, English); before layout 1.4 (from 1.4 on reportContent.basis).
 BASIS: dict[str, tuple[str, str]] = {
     "policy-cache": ("In der Richtliniendatei der GPO gefunden.", "Found in the policy file of the GPO."),
     "local-gpo": ("In der lokalen Gruppenrichtlinie gefunden.", "Found in the local Group Policy."),
@@ -124,9 +124,8 @@ BASIS: dict[str, tuple[str, str]] = {
 }
 
 
-def basis_text(basis: str, german: bool) -> str:
-    entry = BASIS.get(basis)
-    return (entry[0] if german else entry[1]) if entry else basis
+def basis_text(content: ReportContent, basis: str) -> str:
+    return content.basis.get(basis) or basis
 
 
 # ------------------------------------------------------------------ recommendation
@@ -202,14 +201,15 @@ class Package:
 _GROUP_ORDER = ("gpo", "override", Kind.LOCAL_POLICY, Kind.MDM, Kind.LOCAL_SETTING, Kind.DEFAULT, Kind.UNKNOWN, "area")
 
 
-def work_packages(data: BaselineData, german: bool) -> list[Package]:
-    """The open settings (deviation or not configured), grouped by where they have to be changed. Without the implementation (layout 1.0) by area."""
-    de = german
+def work_packages(data: BaselineData, content: ReportContent) -> list[Package]:
+    """The open settings (deviation or not configured), grouped by where they have to be changed. Without the implementation (layout 1.0) by area.
+    The titles and goals of the groups are the scanner's (reportContent.packages); a group of a GPO is named by the GPO."""
     groups: dict[str, Package] = {}
 
-    def package(key: str, kind: str, title: str, goal: str, link: str = "") -> Package:
+    def package(key: str, kind: str, title: str, link: str = "") -> Package:
         if key not in groups:
-            groups[key] = Package(key, kind, title, goal, link)
+            own_title, goal = content.packages.get(kind, ("", ""))
+            groups[key] = Package(key, kind, title or own_title or kind, goal, link)
         return groups[key]
 
     for result in data.baseline.results:
@@ -217,30 +217,16 @@ def work_packages(data: BaselineData, german: bool) -> list[Package]:
             continue
         impl = result.implementation
         if impl is None:
-            package("area:" + result.area, "area", result.area, "Die Abweichungen dieses Bereichs beheben." if de else "Fix the deviations of this area.").results.append(result)
+            package("area:" + result.area, "area", result.area).results.append(result)
         elif impl.kind == Kind.GROUP_POLICY and impl.layer is not None:
             layer = impl.layer
-            package("gpo:" + (layer.id or layer.name), "gpo", layer.name,
-                    "Die Werte in dieser Gruppenrichtlinie anpassen." if de else "Adjust the values in this Group Policy object.", layer.link or "").results.append(result)
+            package("gpo:" + (layer.id or layer.name), "gpo", layer.name, layer.link or "").results.append(result)
         elif impl.kind == Kind.LOCAL_SETTING and impl.overridden:
             first = impl.overridden[0].layer
-            package("override:" + (first.id or first.name), "override", first.name,
-                    "Ein lokaler Wert übersteuert diese Gruppenrichtlinie: lokalen Wert entfernen oder die Richtlinie erzwingen." if de
-                    else "A local value overrides this Group Policy object: remove the local value or enforce the policy.", first.link or "").results.append(result)
+            package("override:" + (first.id or first.name), "override", first.name, first.link or "").results.append(result)
         else:
-            titles = {
-                Kind.LOCAL_POLICY: ("Lokale Richtlinie", "Local policy", "In die Domänen-GPO übernehmen oder lokal anpassen.", "Move to a domain GPO or adjust locally."),
-                Kind.MDM: ("MDM (Intune)", "MDM (Intune)", "Im MDM-Konfigurationsprofil anpassen.", "Adjust in the MDM configuration profile."),
-                Kind.LOCAL_SETTING: ("Lokale Einstellungen ohne Richtlinie", "Local settings without a policy",
-                                     "Per Gruppenrichtlinie vorgeben, damit der Wert zentral gilt.", "Set by Group Policy so that the value applies centrally."),
-                Kind.DEFAULT: ("Nichts konfiguriert (Windows-Standard)", "Nothing configured (Windows default)",
-                               "Eine Richtlinie anlegen, die den Wert setzt.", "Create a policy that sets the value."),
-                Kind.UNKNOWN: ("Quelle nicht ermittelbar", "Source not determinable", "Zuerst die Quelle klären (siehe Hinweis der Einstellung).",
-                               "Find out the source first (see the note of the setting)."),
-            }
-            kind = impl.kind if impl.kind in titles else Kind.UNKNOWN
-            t = titles[kind]
-            package(kind, kind, t[0] if de else t[1], t[2] if de else t[3]).results.append(result)
+            kind = impl.kind if impl.kind in Kind.ALL and impl.kind != Kind.GROUP_POLICY else Kind.UNKNOWN
+            package(kind, kind, "").results.append(result)
 
     ordered = sorted(groups.values(), key=lambda p: (_GROUP_ORDER.index(p.kind), -p.weight, -len(p.results), p.title.lower()))
     for p in ordered:
@@ -257,17 +243,28 @@ def sort_results(results: Sequence[BaselineResult]) -> list[BaselineResult]:
     return sorted(results, key=lambda r: (Display.rank(r.display), -int(r.severity), _natural(r.id)))
 
 
+#: The titles and goals of the groups of work packages before layout 1.4 (from 1.4 on reportContent.packages): group -> (German title,
+#: English title, German goal, English goal). The group of a GPO and of an overridden GPO is named by the GPO.
+LEGACY_PACKAGES: dict[str, tuple[str, str, str, str]] = {
+    "gpo": ("", "", "Die Werte in dieser Gruppenrichtlinie anpassen.", "Adjust the values in this Group Policy object."),
+    "override": ("", "", "Ein lokaler Wert übersteuert diese Gruppenrichtlinie: lokalen Wert entfernen oder die Richtlinie erzwingen.",
+                 "A local value overrides this Group Policy object: remove the local value or enforce the policy."),
+    Kind.LOCAL_POLICY: ("Lokale Richtlinie", "Local policy", "In die Domänen-GPO übernehmen oder lokal anpassen.", "Move to a domain GPO or adjust locally."),
+    Kind.MDM: ("MDM (Intune)", "MDM (Intune)", "Im MDM-Konfigurationsprofil anpassen.", "Adjust in the MDM configuration profile."),
+    Kind.LOCAL_SETTING: ("Lokale Einstellungen ohne Richtlinie", "Local settings without a policy",
+                         "Per Gruppenrichtlinie vorgeben, damit der Wert zentral gilt.", "Set by Group Policy so that the value applies centrally."),
+    Kind.DEFAULT: ("Nichts konfiguriert (Windows-Standard)", "Nothing configured (Windows default)",
+                   "Eine Richtlinie anlegen, die den Wert setzt.", "Create a policy that sets the value."),
+    Kind.UNKNOWN: ("Quelle nicht ermittelbar", "Source not determinable", "Zuerst die Quelle klären (siehe Hinweis der Einstellung).",
+                   "Find out the source first (see the note of the setting)."),
+    "area": ("", "", "Die Abweichungen dieses Bereichs beheben.", "Fix the deviations of this area."),
+}
+
+
 # ------------------------------------------------------------------ hints and summary
 
-@dataclass(frozen=True)
-class Hint:
-    key: str
-    count: int
-    text: str
-
-
-def hints(data: BaselineData, german: bool) -> list[Hint]:
-    """Notes on how the settings are implemented. They are not rated and do not change the score: they say where the state is fragile or not managed."""
+def legacy_hints(data: BaselineData, german: bool) -> list[Hint]:
+    """The hints of the scanner before layout 1.4 (from 1.4 on reportContent.hints): notes on how the settings are implemented. They are not rated and do not change the score: they say where the state is fragile or not managed."""
     de = german
     results = data.baseline.results
     met = [r for r in results if r.display == Display.PASS and r.implementation is not None]
@@ -319,7 +316,8 @@ def legacy_report_content(data: BaselineData, german: bool) -> ReportContent:
     def l(de_text: str, en_text: str) -> str:
         return de_text if de else en_text
 
-    total = data.baseline.summary.total
+    b = data.baseline
+    total = b.summary.total
     steps = (
         MethodStep(l("Vorbereitung", "Preparation"), l("Rechner und Baseline festgelegt, Start mit Administratorrechten", "Computer and baseline chosen, run as administrator")),
         MethodStep(l("Datenerhebung", "Collection"), l("Nur lesend: Registry, Sicherheits- und Überwachungsrichtlinie, Richtliniendateien", "Read only: registry, security and audit policy, policy files")),
@@ -338,7 +336,53 @@ def legacy_report_content(data: BaselineData, german: bool) -> ReportContent:
         notes=tuple(method_notes(data, de)),
         identifiers=tuple(IdentifierRow(ids, text) for ids, text in id_families(de)),
         controls_label="CIS Controls v8.1",
+        profile="Baseline",
+        badge="Baseline Check",
+        mode=(l("Simulation", "Simulation") if data.simulation else "Live") + (l(" · Administrator", " · administrator") if data.elevated
+                                                                                 else l(" · ohne Administratorrechte", " · not elevated")),
+        file_prefix="-".join(part for part in (re.sub(r"\s+", "-", data.tool_name), "Baseline") if part),
+        areas_lead=(f"Die Baseline „{b.name}“ prüft {total} Einstellungen in {plural(len(b.areas), '1 Bereich', '{n} Bereichen')}. "
+                    "Der Erfüllungsgrad je Bereich ist der Anteil erfüllter, bewertbarer Einstellungen." if de else
+                    f"The baseline “{b.name}” checks {total} settings in {plural(len(b.areas), '1 area', '{n} areas')}. "
+                    "The conformity per area is the share of met, assessable settings."),
+        plan_lead=(l("Die offenen Einstellungen (Abweichung oder nicht konfiguriert) sind danach gruppiert, wo sie geändert werden müssen: zuerst die "
+                     "Gruppenrichtlinien, die einen Wert falsch setzen, dann lokale Werte, die eine Richtlinie übersteuern, dann lokale Richtlinie, MDM, "
+                     "lokale Einstellungen und fehlende Richtlinien.",
+                     "The open settings (deviation or not configured) are grouped by where they have to be changed: first the Group Policy objects that "
+                     "set a value wrongly, then local values that override a policy, then local policy, MDM, local settings and missing policies.")
+                   if data.has_implementation else
+                   l("Die offenen Einstellungen (Abweichung oder nicht konfiguriert) sind nach Bereichen gruppiert.",
+                     "The open settings (deviation or not configured) are grouped by area.")),
+        baseline_label=b.name + (f" · {l('Stufe', 'Level')} {b.level}" if b.id.startswith(("cis", "CIS")) else ""),
+        plan_title=l("Maßnahmenplan nach Gruppenrichtlinie", "Action plan by Group Policy object"),
+        plan_teaser=l("Arbeitspakete nach Gruppenrichtlinie", "Work packages by Group Policy object"),
+        implementation_lead=l("Zu jeder Einstellung zeigt das Werkzeug, woher der Wert kommt: aus einer Gruppenrichtlinie der Domäne, der lokalen Richtlinie, "
+                              "MDM, einer lokalen Einstellung oder dem Windows-Standard. Das ist unabhängig von der Bewertung und fließt nicht in die Note ein.",
+                              "For every setting the scanner shows where the value comes from: a Group Policy object of the domain, the local policy, MDM, a "
+                              "local setting or the Windows default. This is independent of the rating and does not enter the grade."),
+        incomplete_sources_note=l("Nicht alle Richtlinienquellen waren lesbar. Bei Einstellungen, die keine lesbare Quelle beansprucht, ist die Umsetzung "
+                                  "„nicht ermittelbar“ statt „lokale Einstellung“.",
+                                  "Not all policy sources could be read. For settings that no readable source claims the implementation is “not "
+                                  "determinable” instead of “local setting”."),
+        default_compliant_label=l("Erfüllt (Windows-Standard)", "Met (Windows default)"),
+        implementation_kinds={k: (v[0], v[2]) if de else (v[1], v[3]) for k, v in IMPLEMENTATION.items()},
+        basis={k: v[0] if de else v[1] for k, v in BASIS.items()},
+        roles={k: v[0] if de else v[1] for k, v in ROLE_NAMES.items()},
+        security_policy={k: v[0] if de else v[1] for k, v in SECURITY_POLICY.items()},
+        excluded_reasons={"byLevel": l("wegen des CIS-Levels", "because of the CIS level"), "byRole": l("wegen der Rolle", "because of the role"),
+                          "byVersion": l("wegen der Windows-Version", "because of the Windows version")},
+        packages={k: (v[0], v[2]) if de else (v[1], v[3]) for k, v in LEGACY_PACKAGES.items()},
+        hints=tuple(legacy_hints(data, de)),
     )
+
+
+def profile_title(data: BaselineData, german: bool) -> str:
+    """The title of the run in the dashboard: metadata.profileTitle of the scanner (layout 1.4); before 1.4 the one the renderer built."""
+    if data.profile_title:
+        return data.profile_title
+    if layout_at_least(data.schema_version, 1, 4):
+        return data.report_title
+    return ("Baseline-Check · " if german else "Baseline check · ") + data.baseline.name
 
 
 # ------------------------------------------------------------------ method (layout before 1.4)
@@ -347,9 +391,8 @@ ROLE_NAMES = {"workstation": ("Arbeitsplatzrechner", "workstation"), "member-ser
               "domain-controller": ("Domänencontroller", "domain controller")}
 
 
-def role_name(role: str, german: bool) -> str:
-    entry = ROLE_NAMES.get(role, (role, role))
-    return entry[0] if german else entry[1]
+def role_name(content: ReportContent, role: str) -> str:
+    return content.roles.get(role) or role
 
 
 def method_notes(data: BaselineData, german: bool) -> list[str]:
@@ -389,7 +432,11 @@ def id_families(german: bool) -> list[tuple[str, str]]:
             ("GPB-…", "Einstellung der Microsoft Security Baseline" if german else "Setting of the Microsoft Security Baseline")]
 
 
-def security_policy_text(mode: str, german: bool) -> str:
-    return {"merged": ("Domäne und lokal zusammengeführt (Werte in Kraft)", "domain and local merged (values in force)"),
-            "localOnly": ("nur lokal lesbar; Werte einer Domänenrichtlinie können fehlen", "readable locally only; values of a domain policy may be missing"),
-            }.get(mode, ("nicht lesbar", "not readable"))[0 if german else 1]
+#: metadata.policy.securityPolicy before layout 1.4 (from 1.4 on reportContent.securityPolicy): (German, English).
+SECURITY_POLICY = {"merged": ("Domäne und lokal zusammengeführt (Werte in Kraft)", "domain and local merged (values in force)"),
+                   "localOnly": ("nur lokal lesbar; Werte einer Domänenrichtlinie können fehlen", "readable locally only; values of a domain policy may be missing"),
+                   "unavailable": ("nicht lesbar", "not readable")}
+
+
+def security_policy_text(content: ReportContent, mode: str) -> str:
+    return content.security_policy.get(mode) or content.security_policy.get("unavailable") or mode

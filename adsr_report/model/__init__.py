@@ -18,7 +18,7 @@ from .baseline_model import (
     SettingSource,
     Severity,
 )
-from .report_content import GroupNote, IdentifierRow, MethodStep, ReportContent, ScaleEntry, layout_at_least
+from .report_content import AttackPathTexts, GroupNote, Hint, IdentifierRow, MethodStep, ReportContent, ScaleEntry, layout_at_least
 from .baseline_reader import SUPPORTED_BASELINE_MAJOR_VERSION, parse_baseline
 from .findings_reader import SUPPORTED_MAJOR_VERSION, InvalidDataError, parse, parse_document, read, read_document
 from .scan_model import (
@@ -54,5 +54,5 @@ __all__ = [
     "CheckSeverity", "DisplayStatus", "Finding", "FindingDefinition", "FindingTable", "InvalidDataError", "Loc", "PlanPackage",
     "PlanPhase", "PostureScore", "PostureScoring", "ReportOptions", "SUPPORTED_MAJOR_VERSION", "ScanData", "ScanProfile",
     "display_status", "parse", "read",
-    "GroupNote", "IdentifierRow", "MethodStep", "ReportContent", "ScaleEntry", "layout_at_least",
+    "AttackPathTexts", "GroupNote", "Hint", "IdentifierRow", "MethodStep", "ReportContent", "ScaleEntry", "layout_at_least",
 ]

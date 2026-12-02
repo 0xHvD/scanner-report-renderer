@@ -115,14 +115,16 @@ class _ModelBuilder:
             "toolVersion": report.tool_version,
             "title": report.report_title,
             "subject": self._content.subject,
+            # the key of the profile (exports, storage of the manual review); the names shown come from the scanner
             "profile": "Basic" if self._profile is ScanProfile.BASIC else "Advanced",
+            "badge": self._content.badge,
+            "filePrefix": self._content.file_prefix,
             "profileTitle": report.profile_title,
             "customer": report.domain if _blank(self._options.customer) else self._options.customer,
             "domain": report.domain,
             "date": date_long(report.completed_at, self._de),
             "author": None if _blank(self._options.author) else self._options.author,
-            "mode": ("Simulation" if report.simulation
-                     else self._l("Passiv (LDAP/SYSVOL)", "Passive (LDAP/SYSVOL)") if report.passive else "Live"),
+            "mode": self._content.mode,
             "version": report.tool_label,
             "language": "de" if self._de else "en",
             "company": b.company,
@@ -193,7 +195,8 @@ class _ModelBuilder:
                     "kind": p.entry_kind,
                     "exposed": p.exposed_users,
                     "length": p.length,
-                    "steps": [{"relation": Loc.fragment(s.relation), "to": "Tier 0" if s.to_kind == "tier0" else s.to, "tier0": s.to_kind == "tier0"}
+                    "steps": [{"relation": Loc.fragment(s.relation), "to": (self._content.attack_paths.target or s.to) if s.to_kind == "tier0" else s.to,
+                               "tier0": s.to_kind == "tier0"}
                               for s in p.steps],
                 })
 
@@ -223,8 +226,7 @@ class _ModelBuilder:
 
         notes: list[str] = []
         if report.simulation:
-            notes.append(self._l("Die Ergebnisse stammen aus der Simulation (Demodaten), nicht aus einer echten Domäne.",
-                                 "The results come from the simulation (demo data), not from a real domain."))
+            notes.append(self._l("Die Ergebnisse stammen aus der Simulation (Demodaten).", "The results come from the simulation (demo data)."))
         if report.passive:
             notes.append(self._l("Passiver Modus: Prüfungen, die eine Verbindung zu einzelnen Servern benötigen, wurden übersprungen.",
                                  "Passive mode: checks that need a connection to individual servers were skipped."))
@@ -401,15 +403,14 @@ class _ModelBuilder:
             "prev": l("Vorheriger Befund", "Previous finding"),
             "next": l("Nächster Befund", "Next finding"),
             "alsoIn": l("Auch relevant für", "Also relevant for"),
-            "pathsLead": l("Kürzeste Wege von Konten und Gruppen außerhalb von Tier 0 zu Tier 0 (Domänen-Admins, Domänencontroller und gleichwertige Objekte). Jeder Schritt ist eine Berechtigung oder Mitgliedschaft, die ein Angreifer ausnutzen kann.",
-                           "Shortest routes from accounts and groups outside Tier 0 to Tier 0 (domain admins, domain controllers and equivalent objects). Each step is a permission or membership an attacker can abuse."),
+            "pathsLead": self._content.attack_paths.lead,
             "paths": l("Pfade", "Paths"),
             "broadPaths": l("Für jedes Konto erreichbar", "Open to every account"),
             "shortest": l("Kürzester Pfad", "Shortest path"),
             "steps": l("Schritte", "steps"),
             "stepsOne": l("Schritt", "step"),
             "entry": l("Einstieg", "Entry"),
-            "kindBroad": l("jedes Konto der Domäne", "every account of the domain"),
+            "kindBroad": self._content.attack_paths.broad_entry or l("jedes Konto", "every account"),
             "kindGroup": l("Gruppe", "group"),
             "kindUser": l("Benutzer", "user"),
             "kindComputer": "Computer",
@@ -417,10 +418,9 @@ class _ModelBuilder:
             "allKinds": l("Alle Einstiege", "All entries"),
             "viaMembership": l("Benutzer über Mitgliedschaft", "users through membership"),
             "viaMembershipOne": l("Benutzer über Mitgliedschaft", "user through membership"),
-            "noPaths": l("Die Angriffspfadanalyse hat keinen Pfad zu Tier 0 gefunden.", "The attack path analysis found no path to Tier 0."),
-            "pathsAdvancedOnly": l("Die Angriffspfadanalyse ist Teil des Advanced Checks.", "The attack path analysis is part of the advanced check."),
-            "planLead": l("Die offenen Befunde sind zu Arbeitspaketen mit gemeinsamer Ursache zusammengefasst und in drei Phasen geordnet. Der Index nach jedem Paket zeigt die Wirkung.",
-                          "The open findings are grouped into work packages with a common cause and ordered in three phases. The index after each package shows the effect."),
+            "noPaths": self._content.attack_paths.none,
+            "pathsAdvancedOnly": self._content.attack_paths.not_run,
+            "planLead": self._content.plan_lead,
             "indexToday": l("Index heute", "Index today"),
             "indexAfterPlan": l("Index nach Umsetzung", "Index after the plan"),
             "packages": l("Arbeitspakete", "Work packages"),
@@ -432,8 +432,9 @@ class _ModelBuilder:
             "indexAfter": l("Index danach", "Index after"),
             "now": l("Heute", "Today"),
             "noPlan": l("Keine offenen Befunde – kein Maßnahmenplan nötig.", "No open findings – no action plan needed."),
-            "manualLead": l("Konzepte, Prozesse und der installierte Patch-Stand sind im Verzeichnis nicht sichtbar. Der Prüfer bewertet diese Punkte im Gespräch oder anhand von Unterlagen: Bewertung, Schwere und Kommentar. Nicht und teilweise erfüllte Punkte erscheinen unter „Alle Befunde“ und im Maßnahmenplan. Die Bewertungen werden in diesem Browser gespeichert; über „Bewertungen sichern“ und „Importieren“ lassen sie sich sichern und auf einem anderen Rechner fortsetzen.",
-                            "Concepts, processes and the installed patch level are not visible in the directory. The auditor rates these items in interviews or from documents: rating, severity and comment. Items not met or partly met appear under \"All findings\" and in the action plan. The ratings are stored in this browser; use \"Save ratings\" and \"Import\" to back them up and continue on another computer."),
+            # the first sentence is the scanner's (what the tool cannot see), the rest explains the ratings of the dashboard
+            "manualLead": " ".join(part for part in (self._content.manual_review_lead, l("Der Prüfer bewertet diese Punkte im Gespräch oder anhand von Unterlagen: Bewertung, Schwere und Kommentar. Nicht und teilweise erfüllte Punkte erscheinen unter „Alle Befunde“ und im Maßnahmenplan. Die Bewertungen werden in diesem Browser gespeichert; über „Bewertungen sichern“ und „Importieren“ lassen sie sich sichern und auf einem anderen Rechner fortsetzen.",
+                                                                                         "The auditor rates these items in interviews or from documents: rating, severity and comment. Items not met or partly met appear under \"All findings\" and in the action plan. The ratings are stored in this browser; use \"Save ratings\" and \"Import\" to back them up and continue on another computer.")) if part),
             "reviewOpen": l("Offen", "Open"),
             "reviewNa": l("Nicht zutreffend", "Not applicable"),
             "reviewed": l("bewertet", "rated"),

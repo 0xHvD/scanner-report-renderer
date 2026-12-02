@@ -89,6 +89,7 @@ def parse_baseline(root: Any) -> BaselineData:
         report_title=_str(meta, "reportTitle") or _str(tool, "name") or "",
         tool_name=_str(tool, "name") or "",
         tool_product=(_str(tool, "product") or "").strip(),
+        profile_title=_str(meta, "profileTitle") or "",
         report_content=parse_report_content(root, _SCALE_STATUSES),
     )
 

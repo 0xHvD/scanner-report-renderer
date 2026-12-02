@@ -7,6 +7,7 @@
       "version": "v0.9.0"
     },
     "reportTitle": "Baseline Check",
+    "profileTitle": "Baseline check · CIS Microsoft Windows 11 Enterprise Benchmark v4.0.0",
     "startedAt": "2026-11-23T14:17:44.7115794+00:00",
     "completedAt": "2026-11-23T14:17:44.8105963+00:00",
     "language": "en",
@@ -184,7 +185,136 @@
       ],
       "identifierNotes": []
     },
-    "controlsLabel": "CIS Controls v8.1"
+    "controlsLabel": "CIS Controls v8.1",
+    "profile": "Baseline",
+    "badge": "Baseline Check",
+    "mode": "Simulation · administrator",
+    "filePrefix": "Baseline-Security-Scanner",
+    "areasLead": "The baseline “CIS Microsoft Windows 11 Enterprise Benchmark v4.0.0” checks 419 settings in 23 areas. The conformity per area is the share of met, assessable settings.",
+    "planLead": "The open settings (deviation or not configured) are grouped by where they have to be changed: first the Group Policy objects that set a value wrongly, then local values that override a policy, then local policy, MDM, local settings and missing policies.",
+    "baselineLabel": "CIS Microsoft Windows 11 Enterprise Benchmark v4.0.0 · Level 1",
+    "planTitle": "Action plan by Group Policy object",
+    "planTeaser": "Work packages by Group Policy object",
+    "implementationLead": "For every setting the scanner shows where the value comes from: a Group Policy object of the domain, the local policy, MDM, a local setting or the Windows default. This is independent of the rating and does not enter the grade.",
+    "incompleteSourcesNote": "Not all policy sources could be read. For settings that no readable source claims the implementation is “not determinable” instead of “local setting”.",
+    "defaultCompliantLabel": "Met (Windows default)",
+    "implementationKinds": {
+      "GroupPolicy": {
+        "label": "Group Policy",
+        "text": "A Group Policy object of the domain sets the value; the result names the GPO."
+      },
+      "LocalPolicy": {
+        "label": "Local policy",
+        "text": "The local Group Policy (gpedit.msc) or the local security policy (secpol.msc) sets the value."
+      },
+      "Mdm": {
+        "label": "MDM",
+        "text": "The computer is managed by MDM (for example Intune) and no Group Policy sets the value. Inferred, not proven."
+      },
+      "LocalSetting": {
+        "label": "Local setting",
+        "text": "The value was set directly (script, settings app, netsh, installer): no policy claims it, or it differs from what the policy says."
+      },
+      "Default": {
+        "label": "Windows default",
+        "text": "Nothing is configured; the Windows default applies."
+      },
+      "Unknown": {
+        "label": "Not determinable",
+        "text": "The source of the value could not be determined with certainty; the scanner does not guess."
+      }
+    },
+    "basis": {
+      "policy-cache": "Found in the policy file of the GPO.",
+      "local-gpo": "Found in the local Group Policy.",
+      "local-security-policy": "Is in the local security policy.",
+      "no-policy-claims": "No policy claims the value.",
+      "differs-from-policy": "The value differs from what the policy says.",
+      "mdm-enrollment": "The computer is managed by MDM and no GPO claims the value.",
+      "windows-default": "The value equals the Windows default.",
+      "not-set": "The value is not set.",
+      "policy-not-in-force": "A policy defines the value, but it is not in force yet.",
+      "policy-sources-incomplete": "Not all policy files could be read.",
+      "policy-sources-not-readable": "The policy sources could not be read.",
+      "value-not-readable": "The value could not be read.",
+      "no-profile-loaded": "No user profile is loaded."
+    },
+    "roles": {
+      "workstation": "workstation",
+      "member-server": "member server",
+      "domain-controller": "domain controller"
+    },
+    "securityPolicy": {
+      "merged": "domain and local merged (values in force)",
+      "localOnly": "readable locally only; values of a domain policy may be missing",
+      "unavailable": "not readable"
+    },
+    "excludedReasons": {
+      "byLevel": "because of the CIS level",
+      "byRole": "because of the role",
+      "byVersion": "because of the Windows version"
+    },
+    "packages": {
+      "gpo": {
+        "title": "",
+        "goal": "Adjust the values in this Group Policy object."
+      },
+      "override": {
+        "title": "",
+        "goal": "A local value overrides this Group Policy object: remove the local value or enforce the policy."
+      },
+      "LocalPolicy": {
+        "title": "Local policy",
+        "goal": "Move to a domain GPO or adjust locally."
+      },
+      "Mdm": {
+        "title": "MDM (Intune)",
+        "goal": "Adjust in the MDM configuration profile."
+      },
+      "LocalSetting": {
+        "title": "Local settings without a policy",
+        "goal": "Set by Group Policy so that the value applies centrally."
+      },
+      "Default": {
+        "title": "Nothing configured (Windows default)",
+        "goal": "Create a policy that sets the value."
+      },
+      "Unknown": {
+        "title": "Source not determinable",
+        "goal": "Find out the source first (see the note of the setting)."
+      },
+      "area": {
+        "title": "",
+        "goal": "Fix the deviations of this area."
+      }
+    },
+    "hints": [
+      {
+        "key": "default-only",
+        "count": 3,
+        "text": "3 settings meet the baseline only through the Windows default. That holds until a Windows update or another version changes the default; a policy makes it binding."
+      },
+      {
+        "key": "local-only",
+        "count": 29,
+        "text": "29 settings meet the baseline only through a local setting that no policy specifies. They are not enforced centrally and can change."
+      },
+      {
+        "key": "mdm-inferred",
+        "count": 20,
+        "text": "20 settings probably come from MDM. The scanner does not read the MDM store; the attribution is inferred."
+      },
+      {
+        "key": "overridden",
+        "count": 19,
+        "text": "19 settings differ from what a policy says: a local value overrides it or the policy has not been applied."
+      },
+      {
+        "key": "unknown",
+        "count": 4,
+        "text": "For 4 settings the source could not be determined with certainty (see the note of the setting)."
+      }
+    ]
   },
   "baselines": [
     {

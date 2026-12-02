@@ -9,7 +9,7 @@ from decimal import Decimal
 from typing import Any, Optional
 
 from .baseline_model import BaselineData
-from .report_content import parse_report_content
+from .report_content import layout_at_least, parse_report_content
 from .baseline_reader import InvalidBaselineDataError, is_baseline_document, parse_baseline
 from .scan_model import (
     ActionPlan,
@@ -106,7 +106,9 @@ def parse(root: Any) -> ScanData:
     tool_name = tool.get("name") if isinstance(tool, dict) else None
     tool_product = tool.get("product") if isinstance(tool, dict) else None
     summary = root.get("managementSummary")
-    profile_title = _str(meta, "profileTitle") or ("Basic AD Security Check" if profile is ScanProfile.BASIC else "Advanced AD Security Check")
+    # from layout 3.4 on every name comes from the file; an older file without profileTitle gets the names of the AD-Security Scanner
+    legacy_title = "" if layout_at_least(schema, 3, 4) else ("Basic AD Security Check" if profile is ScanProfile.BASIC else "Advanced AD Security Check")
+    profile_title = _str(meta, "profileTitle") or legacy_title
 
     return ScanData(
         language=_str(meta, "language") or "en",

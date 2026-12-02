@@ -225,5 +225,100 @@ class BaselineReportContentTests(unittest.TestCase):
         self.assertIn("CIS Controls v8.1: ", BaselineReportRenderer().render(data, part=ReportPart.APPENDIX))
 
 
+IDENTITY_AD = {
+    "profile": "Example Profile", "badge": "Example Badge", "mode": "Example Mode", "filePrefix": "Example-Scanner-X",
+    "areasLead": "Example areas lead.", "planLead": "Example plan lead.", "manualReviewLead": "Example manual lead.",
+    "attackPaths": {"title": "Example paths", "lead": "Example paths lead.", "target": "Example Target", "broadEntry": "every example account",
+                    "none": "No example path.", "notRun": "Example analysis not run."},
+}
+
+IDENTITY_BASELINE = {
+    "profile": "Example Baseline Profile", "badge": "Example Baseline Badge", "mode": "Example Baseline Mode", "filePrefix": "Example-Baseline-Scanner",
+    "areasLead": "Example baseline areas lead.", "planLead": "Example baseline plan lead.", "baselineLabel": "Example Benchmark · Tier X",
+    "planTitle": "Example plan title", "planTeaser": "Example plan teaser", "implementationLead": "Example implementation lead.",
+    "incompleteSourcesNote": "Example incomplete sources.", "defaultCompliantLabel": "Met (example default)",
+    "implementationKinds": {k: {"label": f"Example {k}", "text": f"Example {k} text."} for k in ("GroupPolicy", "LocalPolicy", "Mdm", "LocalSetting", "Default", "Unknown")},
+    "basis": {}, "roles": {"workstation": "Example workstation", "member-server": "Example member", "domain-controller": "Example DC"},
+    "securityPolicy": {"merged": "Example merged", "localOnly": "Example local", "unavailable": "Example unavailable"},
+    "excludedReasons": {"byLevel": "example level", "byRole": "example role", "byVersion": "example version"},
+    "packages": {k: {"title": f"Example group {k}" if k not in ("gpo", "override", "area") else "", "goal": f"Example goal {k}."}
+                 for k in ("gpo", "override", "LocalPolicy", "Mdm", "LocalSetting", "Default", "Unknown", "area")},
+    "hints": [{"key": "default-only", "count": 3, "text": "Example hint on 3 settings."}],
+}
+
+
+class IdentityTests(unittest.TestCase):
+    """Names, titles, file names and leads of the scanner come from reportContent; the renderer has none of its own for a file of layout 3.4/1.4."""
+
+    def test_the_ad_documents_take_profile_mode_badge_file_prefix_and_leads_from_the_file(self):
+        document = ad_document(block={**AD_CONTENT, **IDENTITY_AD})
+        data = ad(document)
+        report = ReportRenderer().render(data)
+        for text in ("<td>Example Profile · ", "<td>Example Mode</td>", '<p class="lead">Example areas lead.</p>', '<p class="lead">Example plan lead.</p>'):
+            self.assertIn(text, report)
+        for old in ("Advanced · ", "The Advanced check rates", "first the paths to domain takeover"):
+            self.assertNotIn(old, report)
+        model = dashboard_data(DashboardRenderer().render(data))
+        self.assertEqual("Example Badge", model["meta"]["badge"])
+        self.assertEqual("Example-Scanner-X", model["meta"]["filePrefix"])
+        self.assertEqual("Example Mode", model["meta"]["mode"])
+        self.assertEqual("Example paths lead.", model["labels"]["pathsLead"])
+        self.assertEqual("Example analysis not run.", model["labels"]["pathsAdvancedOnly"])
+        self.assertEqual("every example account", model["labels"]["kindBroad"])
+        self.assertTrue(model["labels"]["manualLead"].startswith("Example manual lead. "))
+        self.assertEqual("Example plan lead.", model["labels"]["planLead"])
+
+    def test_the_attack_paths_are_named_by_the_file(self):
+        from adsr_report.model import AttackPath, AttackPathStep  # noqa: E402
+        import dataclasses
+        data = ad(ad_document(block={**AD_CONTENT, **IDENTITY_AD}))
+        path = AttackPath(entry="Everyone", entry_kind="broad", exposed_users=0, length=1,
+                          steps=[AttackPathStep(from_="Everyone", from_kind="group", relation="owns", to="T0 (raw)", to_kind="tier0")])
+        target = next(f for f in data.findings if f.definition.id == "PC-PATH-001") if any(f.definition.id == "PC-PATH-001" for f in data.findings) else None
+        if target is None:
+            self.skipTest("the fixture has no PC-PATH-001")
+        data = dataclasses.replace(data, findings=[dataclasses.replace(f, attack_paths=[path]) if f is target else f for f in data.findings])
+        report = ReportRenderer().render(data)
+        self.assertIn("Example paths (1)", report)
+        self.assertIn("every example account", report)
+        self.assertIn('<span class="node t0">Example Target</span>', report)
+        self.assertNotIn('<span class="node t0">Tier 0</span>', report)
+
+    def test_the_baseline_documents_take_names_vocabulary_packages_and_hints_from_the_file(self):
+        document = baseline_document(block={**BASELINE_CONTENT, **IDENTITY_BASELINE})
+        document["metadata"]["profileTitle"] = "Example profile title"
+        data = baseline(document)
+        report = BaselineReportRenderer().render(data)
+        for text in ("<td>Example Baseline Mode</td>", "<td>Example Benchmark · Tier X</td>", "Example baseline areas lead.", "Example implementation lead.",
+                     "Example baseline plan lead.", "Example hint on 3 settings.", "Example GroupPolicy", "Example member" if data.host_role == "member-server" else "Example workstation"):
+            self.assertIn(text, report)
+        for old in ("Met (Windows default)", "Group Policy object of the domain sets the value", "MDM (Intune)", "Level 1", "not elevated", "administrator</td>"):
+            self.assertNotIn(old, report, old)
+        model = dashboard_data(BaselineDashboardRenderer().render(data))
+        self.assertEqual("Example Baseline Badge", model["meta"]["badge"])
+        self.assertEqual("Example-Baseline-Scanner", model["meta"]["filePrefix"])
+        self.assertEqual("Example profile title", model["meta"]["profileTitle"])
+        self.assertEqual("Example Benchmark · Tier X", model["meta"]["baselineLabel"])
+        self.assertEqual("Example plan title", model["labels"]["planTitle"])
+        self.assertEqual("example level", model["labels"]["byLevel"])
+        self.assertEqual([{"key": "default-only", "count": 3, "text": "Example hint on 3 settings."}], model["impl"]["hints"])
+        groups = {p["kind"]: p for p in model["packages"]}
+        for kind, p in groups.items():
+            self.assertEqual(f"Example goal {kind}.", p["goal"])
+            if kind not in ("gpo", "override", "area"):
+                self.assertEqual(f"Example group {kind}", p["title"])
+
+    def test_a_file_of_the_new_layout_without_the_names_gets_none_from_the_renderer(self):
+        data = baseline(baseline_document())
+        report = BaselineReportRenderer().render(data)
+        # the management summary of the scanner names "Windows default" itself; the renderer must not
+        for old in ("Met (Windows default)", "Nothing configured (Windows default)", "MDM (Intune)", "Group Policy object of the domain sets the value", "not elevated"):
+            self.assertNotIn(old, report, old)
+        model = dashboard_data(BaselineDashboardRenderer().render(data))
+        self.assertEqual("", model["meta"]["badge"])
+        self.assertEqual("", model["meta"]["filePrefix"])
+        self.assertEqual([], model["impl"]["hints"])
+
+
 if __name__ == "__main__":
     unittest.main()

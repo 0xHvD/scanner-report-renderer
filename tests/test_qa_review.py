@@ -376,8 +376,10 @@ class ToolNameAndVersionTests(unittest.TestCase):
         self.assertIn("version: m.toolVersion", export)
         self.assertIn("product=\"' + xmlEsc(m.product)", export)
         self.assertIn("tool=\"' + xmlEsc(m.tool)", export)
+        # the names of exported files begin with the prefix of the scanner (reportContent.filePrefix), not with a name built by the renderer
         for script in ("dashboard.js", "baseline-dashboard.js"):
-            self.assertIn("replace(/\\s+/g, '-')", (RESOURCES / script).read_text(encoding="utf-8"), script)
+            self.assertIn("M.filePrefix", (RESOURCES / script).read_text(encoding="utf-8"), script)
+        self.assertEqual("AD-Security-Scanner-Advanced", dashboard_model(testdata())["meta"]["filePrefix"])
 
 
 class AffectedObjectsExportTests(unittest.TestCase):

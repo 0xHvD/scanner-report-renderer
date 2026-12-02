@@ -5,6 +5,12 @@ schreibt der Scanner in die Datei** (`metadata.reportTitle`, `managementSummary.
 `baselines[].managementSummary.text`, Layout 1.2): Der Renderer erzeugt weder Wortlaut noch Titel. Der Text ist nach der Bewertung abgestuft (Note A bis F und „nicht
 bewertet“); eine Datei ohne Text zeigt keinen.
 
+**Alles, was den Scanner benennt oder beschreibt, steht ebenfalls in der Datei** (`reportContent`, Layout 3.4 bzw. 1.4; Felder in
+[`scanner-json-format.md`](scanner-json-format.md), Abschnitt 2a): Thema und Motto des Deckblatts, die Schlusszeile, Profil, Kennzeichen und Modus des Laufs,
+der Anfang der Dateinamen der Exporte, die Methodik, die Einleitungen der Kapitel, die Texte der Angriffspfade und beim Baseline-Scanner die Bedeutung der
+Umsetzungsarten, Grundlagen, Rollen und Quellen, die Arbeitspakete, Hinweise und Empfehlungen. Der Renderer steuert nur seine eigenen Beschriftungen, die
+Beschriftungen der Felder des Formats und die Firmendaten aus `branding.json` bei. Dateien älterer Layouts zeigen die Texte, die der Renderer früher selbst schrieb.
+
 ## Der Bericht
 
 Eine eigenständige HTML-Datei ohne externe Ressourcen (Schrift, Logo, Skript eingebettet), aufgebaut aus A4-Querseiten im Look & Feel

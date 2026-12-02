@@ -262,7 +262,22 @@
       ]
     },
     "collectiveNotes": [],
-    "planNote": "Solange kritische Befunde offen sind, begrenzen sie den Gesamtindex (Deckelung). Der Gesamtindex steigt daher erst, wenn alle kritischen Befunde behoben sind; bis dahin können Arbeitspakete keine Veränderung des Index zeigen (z. B. „49 → 49“), obwohl sie Risiken beseitigen."
+    "planNote": "Solange kritische Befunde offen sind, begrenzen sie den Gesamtindex (Deckelung). Der Gesamtindex steigt daher erst, wenn alle kritischen Befunde behoben sind; bis dahin können Arbeitspakete keine Veränderung des Index zeigen (z. B. „49 → 49“), obwohl sie Risiken beseitigen.",
+    "profile": "Advanced",
+    "badge": "Advanced Check",
+    "mode": "Simulation",
+    "filePrefix": "AD-Security-Scanner-Advanced",
+    "areasLead": "Der Advanced-Check bewertet 13 Prüfgebiete mit 160 automatisierten Checks. Der Index je Prüfgebiet reicht von 0 bis 100 und gewichtet jeden Check nach seiner Schwere (CVSS).",
+    "planLead": "Die offenen Befunde sind zu Arbeitspaketen mit gemeinsamer Ursache zusammengefasst und in drei Phasen geordnet: zuerst Wege zur Übernahme der Domäne, dann die Angriffsfläche, zuletzt Härtung und Betrieb. Der Index nach jedem Paket zeigt die Wirkung (heute 13).",
+    "manualReviewLead": "Konzepte, Prozesse und der installierte Patch-Stand sind im Verzeichnis nicht sichtbar.",
+    "attackPaths": {
+      "title": "Angriffspfade zu Tier 0",
+      "lead": "Kürzeste Wege von Konten und Gruppen außerhalb von Tier 0 zu Tier 0 (Domänen-Admins, Domänencontroller und gleichwertige Objekte). Jeder Schritt ist eine Berechtigung oder Mitgliedschaft, die ein Angreifer ausnutzen kann.",
+      "target": "Tier 0",
+      "broadEntry": "jedes Konto der Domäne",
+      "none": "Die Angriffspfadanalyse hat keinen Pfad zu Tier 0 gefunden.",
+      "notRun": "Die Angriffspfadanalyse ist Teil des Advanced Checks."
+    }
   },
   "auditAreas": [
     {

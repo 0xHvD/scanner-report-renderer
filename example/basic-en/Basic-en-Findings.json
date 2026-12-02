@@ -249,7 +249,22 @@
       "identifierNotes": []
     },
     "collectiveNotes": [],
-    "planNote": "As long as critical findings are open, they cap the overall index. The overall index therefore rises only when all critical findings are fixed; until then work packages can show no change of the index (for example \"49 → 49\") although they remove risks."
+    "planNote": "As long as critical findings are open, they cap the overall index. The overall index therefore rises only when all critical findings are fixed; until then work packages can show no change of the index (for example \"49 → 49\") although they remove risks.",
+    "profile": "Basic",
+    "badge": "Basic Check",
+    "mode": "Simulation",
+    "filePrefix": "AD-Security-Scanner-Basic",
+    "areasLead": "The Basic check rates 6 audit areas with 85 automated checks. The index per audit area ranges from 0 to 100 and weights each check by its severity (CVSS).",
+    "planLead": "The open findings are grouped into work packages with a common cause and ordered in three phases: first the paths to domain takeover, then the attack surface, finally hardening and operations. The index after each package shows the effect (today 11).",
+    "manualReviewLead": "Concepts, processes and the installed patch level are not visible in the directory.",
+    "attackPaths": {
+      "title": "Attack paths to Tier 0",
+      "lead": "Shortest routes from accounts and groups outside Tier 0 to Tier 0 (domain admins, domain controllers and equivalent objects). Each step is a permission or membership an attacker can abuse.",
+      "target": "Tier 0",
+      "broadEntry": "every account of the domain",
+      "none": "The attack path analysis found no path to Tier 0.",
+      "notRun": "The attack path analysis is part of the advanced check."
+    }
   },
   "auditAreas": [
     {

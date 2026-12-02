@@ -168,7 +168,8 @@
   function fileBase() {
     var d = new Date();
     var stamp = d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2) + '-' + ('0' + d.getHours()).slice(-2) + ('0' + d.getMinutes()).slice(-2);
-    return (String(M.tool || '').replace(/\s+/g, '-') + '-' + M.profile + '-' + M.customer).replace(/[^A-Za-z0-9ÄÖÜäöüß._-]+/g, '_') + '-' + stamp;
+    // the beginning of the name comes from the scanner (reportContent.filePrefix)
+    return ((M.filePrefix ? M.filePrefix + '-' : '') + M.customer).replace(/[^A-Za-z0-9ÄÖÜäöüß._-]+/g, '_') + '-' + stamp;
   }
   function saveFile(name, content, mime) {
     var url = URL.createObjectURL(new Blob([content], { type: mime }));
@@ -233,7 +234,7 @@
   }
 
   var side = '<div class="brand">' + (M.subject ? '<div class="kicker">' + esc(M.subject) + '</div>' : '') + '<div class="product">' + esc(M.title) + '</div>' +
-    '<span class="profile">' + esc(M.profile.toUpperCase()) + ' CHECK</span><div class="customer">' + esc(M.customer) + '</div>' +
+    (M.badge ? '<span class="profile">' + esc(M.badge.toUpperCase()) + '</span>' : '') + '<div class="customer">' + esc(M.customer) + '</div>' +
     '<div class="date">' + esc(M.domain) + '<br>' + esc(M.date) + '</div></div><nav aria-label="' + esc(L.menu) + '">' +
     navItem('overview', 'overview', L.navOverview) +
     navItem('areas', 'areas', L.navAreas, D.areas.length) +
@@ -781,7 +782,7 @@
   // ------------------------------------------------------------ views: plan
 
   function viewPlan() {
-    var html = head(M.profileTitle, L.navPlan, metaRight()) + '<p class="lead">' + esc(L.planLead) + '</p>' +
+    var html = head(M.profileTitle, L.navPlan, metaRight()) + (L.planLead ? '<p class="lead">' + esc(L.planLead) + '</p>' : '') +
       (packages && D.planNote ? '<p class="plan-note">' + esc(D.planNote) + '</p>' : '') + exportBar(false);
     var ids = [];
     if (!packages) {

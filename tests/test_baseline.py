@@ -158,7 +158,7 @@ class ContentTests(unittest.TestCase):
         self.data = read_baseline()
 
     def test_work_packages_are_grouped_by_the_group_policy_object(self):
-        packages = bc.work_packages(self.data, True)
+        packages = bc.work_packages(self.data, bc.report_content(self.data, True))
         open_results = [r for r in self.data.baseline.results if r.is_open]
         self.assertEqual(len(open_results), sum(len(p.results) for p in packages))
         self.assertEqual(len({r.id for r in open_results}), len({r.id for p in packages for r in p.results}))
@@ -181,16 +181,17 @@ class ContentTests(unittest.TestCase):
         target["implementation"] = {"kind": "LocalSetting", "confidence": "inferred", "basis": "differs-from-policy", "layer": None, "note": None,
                                     "overridden": [{"layer": {"kind": "domain-gpo", "name": "Server Baseline", "id": "{AAAAAAAA-0000-0000-0000-000000000001}", "link": "DC=x", "precedence": 1}, "value": "1"}]}
         data = parse_baseline_json(document)
-        packages = bc.work_packages(data, False)
+        packages = bc.work_packages(data, bc.report_content(data, False))
         override = [p for p in packages if p.kind == "override"]
         self.assertEqual(1, len(override))
         self.assertEqual("Server Baseline", override[0].title)
         self.assertIn(target["id"], [r.id for r in override[0].results])
-        self.assertIn("overrides", override[0].goal)
+        # the goal is the scanner's (reportContent.packages), in the language of the file
+        self.assertIn("übersteuert", override[0].goal)
 
     def test_without_the_implementation_the_packages_are_the_areas(self):
         data = parse_baseline_json(as_layout_10(load_json(MEMBER_DE)))
-        packages = bc.work_packages(data, True)
+        packages = bc.work_packages(data, bc.report_content(data, True))
         self.assertTrue(packages)
         self.assertTrue(all(p.kind == "area" for p in packages))
         self.assertEqual(sum(1 for r in data.baseline.results if r.is_open), sum(len(p.results) for p in packages))
@@ -221,7 +222,7 @@ class ContentTests(unittest.TestCase):
         self.assertEqual("", bc.recommendation(dataclasses.replace(met, recommendation=None), True))
 
     def test_the_hints_count_what_is_fragile_and_do_not_touch_the_score(self):
-        hints = {h.key: h for h in bc.hints(self.data, True)}
+        hints = {h.key: h for h in bc.report_content(self.data, True).hints}
         met = [r for r in self.data.baseline.results if r.display == Display.PASS and r.implementation is not None]
         self.assertEqual(sum(1 for r in met if r.implementation.kind == Kind.DEFAULT), hints["default-only"].count)
         self.assertEqual(sum(1 for r in met if r.implementation.kind == Kind.LOCAL_SETTING), hints["local-only"].count)

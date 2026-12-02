@@ -296,6 +296,8 @@ class BaselineData:
     tool_name: str = ""
     #: metadata.tool.product (layout 1.3): the name of the whole project, for example "r-tec Security Scanner"; "" in an older file.
     tool_product: str = ""
+    #: metadata.profileTitle (layout 1.4): the title of the run in the dashboard, for example "Baseline check · CIS ..."; "" in an older file.
+    profile_title: str = ""
     #: reportContent (layout 1.4): the texts of the scanner for cover, closing page and method chapter; None in an older file.
     report_content: Optional[ReportContent] = None
 

@@ -12,8 +12,8 @@ import re
 from dataclasses import dataclass
 from typing import Callable, Iterable, Optional, Sequence, TypeVar
 
-from ..model import (ActionPlan, DisplayStatus, Finding, GroupNote, IdentifierRow, MethodStep, ReportContent, ScaleEntry, ScanData,
-                     layout_at_least)
+from ..model import (ActionPlan, AttackPathTexts, DisplayStatus, Finding, GroupNote, IdentifierRow, MethodStep, ReportContent, ScaleEntry, ScanData,
+                     ScanProfile, layout_at_least)
 from .text import plural
 
 T = TypeVar("T")
@@ -78,6 +78,7 @@ def legacy_report_content(report: ScanData, german: bool) -> ReportContent:
         return de_text if de else en_text
 
     checks, areas = len(report.findings), len(report.areas)
+    profile = "Basic" if report.profile is ScanProfile.BASIC else "Advanced"
     analysis = (plural(checks, "1 automatisierter Check", "{n} automatisierte Checks") + plural(areas, " in 1 Prüfgebiet", " in {n} Prüfgebieten") if de
                 else plural(checks, "1 automated check", "{n} automated checks") + plural(areas, " in 1 audit area", " in {n} audit areas"))
     steps = (
@@ -117,6 +118,33 @@ def legacy_report_content(report: ScanData, german: bool) -> ReportContent:
         identifier_notes=() if conflict is None else (conflict,),
         collective_notes=tuple(GroupNote(n.ids, n.text) for n in collective_notes(unique.values(), de)),
         plan_note=plan_cap_note(report.plan, de) if any(p.packages for p in report.plan.phases) else "",
+        profile=profile,
+        badge=f"{profile} Check",
+        mode=("Simulation" if report.simulation else l("Passiv (LDAP/SYSVOL)", "Passive (LDAP/SYSVOL)") if report.passive else "Live"),
+        file_prefix="-".join(part for part in (re.sub(r"\s+", "-", report.tool_name), profile) if part),
+        areas_lead=(f"Der {profile}-Check bewertet {plural(areas, '1 Prüfgebiet', '{n} Prüfgebiete')} mit "
+                    f"{plural(checks, '1 automatisierten Check', '{n} automatisierten Checks')}. Der Index je Prüfgebiet reicht von 0 bis 100 und "
+                    "gewichtet jeden Check nach seiner Schwere (CVSS)." if de else
+                    f"The {profile} check rates {plural(areas, '1 audit area', '{n} audit areas')} with "
+                    f"{plural(checks, '1 automated check', '{n} automated checks')}. The index per audit area ranges from 0 to 100 and weights each "
+                    "check by its severity (CVSS)."),
+        plan_lead=l("Die offenen Befunde sind zu Arbeitspaketen mit gemeinsamer Ursache zusammengefasst und in drei Phasen geordnet: zuerst Wege zur Übernahme "
+                    f"der Domäne, dann die Angriffsfläche, zuletzt Härtung und Betrieb. Der Index nach jedem Paket zeigt die Wirkung (heute {report.plan.index_now}).",
+                    "The open findings are grouped into work packages with a common cause and ordered in three phases: first the paths to domain takeover, "
+                    f"then the attack surface, finally hardening and operations. The index after each package shows the effect (today {report.plan.index_now})."),
+        manual_review_lead=l("Konzepte, Prozesse und der installierte Patch-Stand sind im Verzeichnis nicht sichtbar.",
+                             "Concepts, processes and the installed patch level are not visible in the directory."),
+        attack_paths=AttackPathTexts(
+            title=l("Angriffspfade zu Tier 0", "Attack paths to Tier 0"),
+            lead=l("Kürzeste Wege von Konten und Gruppen außerhalb von Tier 0 zu Tier 0 (Domänen-Admins, Domänencontroller und gleichwertige Objekte). "
+                   "Jeder Schritt ist eine Berechtigung oder Mitgliedschaft, die ein Angreifer ausnutzen kann.",
+                   "Shortest routes from accounts and groups outside Tier 0 to Tier 0 (domain admins, domain controllers and equivalent objects). "
+                   "Each step is a permission or membership an attacker can abuse."),
+            target="Tier 0",
+            broad_entry=l("jedes Konto der Domäne", "every account of the domain"),
+            none=l("Die Angriffspfadanalyse hat keinen Pfad zu Tier 0 gefunden.", "The attack path analysis found no path to Tier 0."),
+            not_run=l("Die Angriffspfadanalyse ist Teil des Advanced Checks.", "The attack path analysis is part of the advanced check."),
+        ),
     )
 
 

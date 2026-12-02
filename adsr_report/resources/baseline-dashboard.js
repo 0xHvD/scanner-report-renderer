@@ -54,7 +54,8 @@
   function fileBase() {
     var d = new Date();
     var stamp = d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2) + '-' + ('0' + d.getHours()).slice(-2) + ('0' + d.getMinutes()).slice(-2);
-    return (String(M.tool || '').replace(/\s+/g, '-') + '-Baseline-' + M.customer).replace(/[^A-Za-z0-9ÄÖÜäöüß._-]+/g, '_') + '-' + stamp;
+    // the beginning of the name comes from the scanner (reportContent.filePrefix)
+    return ((M.filePrefix ? M.filePrefix + '-' : '') + M.customer).replace(/[^A-Za-z0-9ÄÖÜäöüß._-]+/g, '_') + '-' + stamp;
   }
   function saveFile(name, content, mime) {
     var url = URL.createObjectURL(new Blob([content], { type: mime }));
@@ -104,7 +105,7 @@
   }
 
   var side = '<div class="brand">' + (M.subject ? '<div class="kicker">' + esc(M.subject) + '</div>' : '') + '<div class="product">' + esc(M.title) + '</div>' +
-    '<span class="profile">BASELINE CHECK</span><div class="customer">' + esc(M.customer) + '</div>' +
+    (M.badge ? '<span class="profile">' + esc(M.badge.toUpperCase()) + '</span>' : '') + '<div class="customer">' + esc(M.customer) + '</div>' +
     '<div class="date">' + esc(M.baseline) + '<br>' + esc(M.date) + '</div></div><nav aria-label="' + esc(L.menu) + '">' +
     navItem('overview', 'overview', L.navOverview) +
     navItem('areas', 'areas', L.navAreas, D.areas.length) +
@@ -491,7 +492,7 @@
   function viewImpl() {
     var total = D.impl.items.reduce(function (n, k) { return n + k.n; }, 0) || 1;
     var pol = D.impl.policy;
-    var html = head(M.profileTitle, L.implTitle, metaRight()) + '<p class="lead">' + esc(L.implLead) + '</p><div class="grid g-12">' +
+    var html = head(M.profileTitle, L.implTitle, metaRight()) + (L.implLead ? '<p class="lead">' + esc(L.implLead) + '</p>' : '') + '<div class="grid g-12">' +
       '<section class="panel span-12"><div class="panel-head"><div><h3>' + esc(L.implSplit) + '</h3><div class="sub">' + esc(L.implSplitSub) + '</div></div></div>' +
       '<div class="stack" style="height:22px">' + D.impl.items.filter(function (k) { return k.n > 0; }).map(function (k) { return '<i class="' + k.css + '" style="width:' + (100 * k.n / total).toFixed(2) + '%"' + tip(k.label, nSettings(k.n)) + '></i>'; }).join('') + '</div>' +
       '<table class="data-table" style="margin-top:14px"><thead><tr><th>' + esc(L.kind) + '</th><th class="num">' + esc(L.count) + '</th><th class="num">' + esc(L.share) + '</th><th>' + esc(L.meaning) + '</th></tr></thead><tbody>' +
@@ -528,7 +529,7 @@
 
   function viewPlan() {
     var open = D.packages.reduce(function (n, p) { return n + p.count; }, 0);
-    var html = head(M.profileTitle, L.planTitle, metaRight()) + '<p class="lead">' + esc(L.planLead) + '</p>';
+    var html = head(M.profileTitle, L.planTitle, metaRight()) + (L.planLead ? '<p class="lead">' + esc(L.planLead) + '</p>' : '');
     if (!D.packages.length) { main.innerHTML = html + '<p class="empty">' + esc(L.noPackages) + '</p>'; return; }
     html += '<p class="hint">' + esc(nSettings(open) + ' · ' + D.packages.length + ' ' + L.packages) + '</p>';
     D.packages.forEach(function (p, i) {
@@ -563,7 +564,7 @@
         X.identifiers.map(function (r) { return '<tr><td class="mono">' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>'; }).join('') + '</tbody></table>' +
         X.identifierNotes.map(function (n) { return '<p class="id-note">' + esc(n) + '</p>'; }).join('') + '</div>' : '') +
       '<div class="box span-6"><div class="t">' + esc(L.runInfo) + '</div><table class="info-table">' +
-      row(L.customer, M.customer) + row(L.computer, M.host) + row(L.domain, M.domain) + row(L.system, M.os) + row(L.role, M.role) + row(L.baseline, M.baseline + ' · ' + L.level + ' ' + M.level) + row(L.date, M.date) +
+      row(L.customer, M.customer) + row(L.computer, M.host) + row(L.domain, M.domain) + row(L.system, M.os) + row(L.role, M.role) + row(L.baseline, M.baselineLabel) + row(L.date, M.date) +
       row(L.author, M.author) + row(L.mode, M.mode) + row(L.product, M.product) + row(L.version, M.version) + row(L.excluded, (D.excluded.level + D.excluded.role + D.excluded.version) > 0 ?
         D.excluded.level + ' ' + L.byLevel + ', ' + D.excluded.role + ' ' + L.byRole + ', ' + D.excluded.version + ' ' + L.byVersion : '') + '</table></div>' +
       '<div class="box span-6"><div class="t">' + esc(L.contact) + '</div><img alt="' + esc(M.company) + '" src="' + M.logo + '" style="width:130px;display:block;margin-bottom:12px">' +

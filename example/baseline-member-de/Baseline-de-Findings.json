@@ -7,6 +7,7 @@
       "version": "v0.9.0"
     },
     "reportTitle": "Baseline Check",
+    "profileTitle": "Baseline-Check · CIS Microsoft Windows Server 2022 Benchmark v3.0.0",
     "startedAt": "2026-11-23T14:17:44.0044778+00:00",
     "completedAt": "2026-11-23T14:17:44.3047392+00:00",
     "language": "de",
@@ -184,7 +185,131 @@
       ],
       "identifierNotes": []
     },
-    "controlsLabel": "CIS Controls v8.1"
+    "controlsLabel": "CIS Controls v8.1",
+    "profile": "Baseline",
+    "badge": "Baseline Check",
+    "mode": "Simulation · Administrator",
+    "filePrefix": "Baseline-Security-Scanner",
+    "areasLead": "Die Baseline „CIS Microsoft Windows Server 2022 Benchmark v3.0.0“ prüft 343 Einstellungen in 22 Bereichen. Der Erfüllungsgrad je Bereich ist der Anteil erfüllter, bewertbarer Einstellungen.",
+    "planLead": "Die offenen Einstellungen (Abweichung oder nicht konfiguriert) sind danach gruppiert, wo sie geändert werden müssen: zuerst die Gruppenrichtlinien, die einen Wert falsch setzen, dann lokale Werte, die eine Richtlinie übersteuern, dann lokale Richtlinie, MDM, lokale Einstellungen und fehlende Richtlinien.",
+    "baselineLabel": "CIS Microsoft Windows Server 2022 Benchmark v3.0.0 · Stufe 1",
+    "planTitle": "Maßnahmenplan nach Gruppenrichtlinie",
+    "planTeaser": "Arbeitspakete nach Gruppenrichtlinie",
+    "implementationLead": "Zu jeder Einstellung zeigt das Werkzeug, woher der Wert kommt: aus einer Gruppenrichtlinie der Domäne, der lokalen Richtlinie, MDM, einer lokalen Einstellung oder dem Windows-Standard. Das ist unabhängig von der Bewertung und fließt nicht in die Note ein.",
+    "incompleteSourcesNote": "Nicht alle Richtlinienquellen waren lesbar. Bei Einstellungen, die keine lesbare Quelle beansprucht, ist die Umsetzung „nicht ermittelbar“ statt „lokale Einstellung“.",
+    "defaultCompliantLabel": "Erfüllt (Windows-Standard)",
+    "implementationKinds": {
+      "GroupPolicy": {
+        "label": "Gruppenrichtlinie",
+        "text": "Eine Gruppenrichtlinie der Domäne setzt den Wert; das Ergebnis nennt die GPO."
+      },
+      "LocalPolicy": {
+        "label": "Lokale Richtlinie",
+        "text": "Die lokale Gruppenrichtlinie (gpedit.msc) oder die lokale Sicherheitsrichtlinie (secpol.msc) setzt den Wert."
+      },
+      "Mdm": {
+        "label": "MDM",
+        "text": "Der Rechner wird per MDM (zum Beispiel Intune) verwaltet, und keine Gruppenrichtlinie setzt den Wert. Abgeleitet, nicht bewiesen."
+      },
+      "LocalSetting": {
+        "label": "Lokale Einstellung",
+        "text": "Der Wert wurde direkt gesetzt (Skript, Einstellungen-App, netsh, Installer): Keine Richtlinie beansprucht ihn, oder er weicht vom Wert der Richtlinie ab."
+      },
+      "Default": {
+        "label": "Windows-Standard",
+        "text": "Nichts ist konfiguriert; es gilt der Standardwert von Windows."
+      },
+      "Unknown": {
+        "label": "Nicht ermittelbar",
+        "text": "Die Quelle des Werts ließ sich nicht sicher bestimmen; das Werkzeug rät nicht."
+      }
+    },
+    "basis": {
+      "policy-cache": "In der Richtliniendatei der GPO gefunden.",
+      "local-gpo": "In der lokalen Gruppenrichtlinie gefunden.",
+      "local-security-policy": "Steht in der lokalen Sicherheitsrichtlinie.",
+      "no-policy-claims": "Keine Richtlinie beansprucht den Wert.",
+      "differs-from-policy": "Der Wert weicht vom Wert der Richtlinie ab.",
+      "mdm-enrollment": "Der Rechner ist per MDM verwaltet, keine GPO beansprucht den Wert.",
+      "windows-default": "Der Wert entspricht dem Windows-Standard.",
+      "not-set": "Der Wert ist nicht gesetzt.",
+      "policy-not-in-force": "Eine Richtlinie definiert den Wert, er ist aber noch nicht wirksam.",
+      "policy-sources-incomplete": "Nicht alle Richtliniendateien waren lesbar.",
+      "policy-sources-not-readable": "Die Richtlinienquellen waren nicht lesbar.",
+      "value-not-readable": "Der Wert war nicht lesbar.",
+      "no-profile-loaded": "Es ist kein Benutzerprofil geladen."
+    },
+    "roles": {
+      "workstation": "Arbeitsplatzrechner",
+      "member-server": "Mitgliedsserver",
+      "domain-controller": "Domänencontroller"
+    },
+    "securityPolicy": {
+      "merged": "Domäne und lokal zusammengeführt (Werte in Kraft)",
+      "localOnly": "nur lokal lesbar; Werte einer Domänenrichtlinie können fehlen",
+      "unavailable": "nicht lesbar"
+    },
+    "excludedReasons": {
+      "byLevel": "wegen des CIS-Levels",
+      "byRole": "wegen der Rolle",
+      "byVersion": "wegen der Windows-Version"
+    },
+    "packages": {
+      "gpo": {
+        "title": "",
+        "goal": "Die Werte in dieser Gruppenrichtlinie anpassen."
+      },
+      "override": {
+        "title": "",
+        "goal": "Ein lokaler Wert übersteuert diese Gruppenrichtlinie: lokalen Wert entfernen oder die Richtlinie erzwingen."
+      },
+      "LocalPolicy": {
+        "title": "Lokale Richtlinie",
+        "goal": "In die Domänen-GPO übernehmen oder lokal anpassen."
+      },
+      "Mdm": {
+        "title": "MDM (Intune)",
+        "goal": "Im MDM-Konfigurationsprofil anpassen."
+      },
+      "LocalSetting": {
+        "title": "Lokale Einstellungen ohne Richtlinie",
+        "goal": "Per Gruppenrichtlinie vorgeben, damit der Wert zentral gilt."
+      },
+      "Default": {
+        "title": "Nichts konfiguriert (Windows-Standard)",
+        "goal": "Eine Richtlinie anlegen, die den Wert setzt."
+      },
+      "Unknown": {
+        "title": "Quelle nicht ermittelbar",
+        "goal": "Zuerst die Quelle klären (siehe Hinweis der Einstellung)."
+      },
+      "area": {
+        "title": "",
+        "goal": "Die Abweichungen dieses Bereichs beheben."
+      }
+    },
+    "hints": [
+      {
+        "key": "default-only",
+        "count": 3,
+        "text": "3 Einstellungen erfüllen die Baseline nur durch den Windows-Standard. Das gilt, bis ein Windows-Update oder eine andere Version den Standard ändert; eine Richtlinie macht es verbindlich."
+      },
+      {
+        "key": "local-only",
+        "count": 38,
+        "text": "38 Einstellungen erfüllen die Baseline nur durch eine lokale Einstellung, die keine Richtlinie vorgibt. Sie sind nicht zentral erzwungen und können sich ändern."
+      },
+      {
+        "key": "overridden",
+        "count": 12,
+        "text": "12 Einstellungen weichen vom Wert einer Richtlinie ab: ein lokaler Wert übersteuert sie oder die Richtlinie ist nicht angewendet."
+      },
+      {
+        "key": "unknown",
+        "count": 4,
+        "text": "Bei 4 Einstellungen ließ sich die Quelle nicht sicher bestimmen (siehe Hinweis der Einstellung)."
+      }
+    ]
   },
   "baselines": [
     {

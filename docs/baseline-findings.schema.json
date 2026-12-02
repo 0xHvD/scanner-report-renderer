@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ad-security-scanner.local/schema/baseline-findings-1.4.json",
   "title": "Baseline-Security Scanner findings file, schema 1.4",
-  "description": "The findings JSON written by Baseline-Security-Scanner (the Baseline-Security Scanner of the r-tec Security Scanner) for one computer. It is a contract of its own: the schema 3.0 of the Active Directory scanners (findings.schema.json) is unchanged. Texts of the explanations follow metadata.language; titles, expected and actual values are in English. Layout 1.4 adds reportContent (the texts of the report that are specific to this scanner: kicker and claim of the cover, closing line, method chapter, label of the CIS Controls) and baselines[].results[].recommendation (what to do about a setting that does not meet the baseline, by its implementation): the report renderer shows them and builds none of them. Layout 1.3 changes metadata.tool to product (r-tec Security Scanner), name (Baseline-Security Scanner) and version (vMAJOR.MINOR.PATCH): the report renderer shows all three and builds none of them. Layout 1.2 adds metadata.reportTitle (the title of the documents) and baselines[].managementSummary (the text of the management summary, graded by the rating, in the language of the file): the report renderer shows both and builds neither. Layout 1.1 adds results[].implementation (how a setting is implemented), metadata.policy (the sources of the policy values of the computer) and summary.byImplementation; a reader of layout 1.0 can ignore them. See docs/BASELINE-SCANNER.md.",
+  "description": "The findings JSON written by Baseline-Security-Scanner (the Baseline-Security Scanner of the r-tec Security Scanner) for one computer. It is a contract of its own: the schema 3.0 of the Active Directory scanners (findings.schema.json) is unchanged. Texts of the explanations follow metadata.language; titles, expected and actual values are in English. Layout 1.4 adds reportContent (the texts of the report that are specific to this scanner: kicker and claim of the cover, closing line, method chapter, label of the CIS Controls, the names of the run, the leads and titles of the chapters, the labels of the implementation, the work packages and the hints), metadata.profileTitle (the title of the dashboard) and baselines[].results[].recommendation (what to do about a setting that does not meet the baseline, by its implementation): the report renderer shows them and builds none of them. Layout 1.3 changes metadata.tool to product (r-tec Security Scanner), name (Baseline-Security Scanner) and version (vMAJOR.MINOR.PATCH): the report renderer shows all three and builds none of them. Layout 1.2 adds metadata.reportTitle (the title of the documents) and baselines[].managementSummary (the text of the management summary, graded by the rating, in the language of the file): the report renderer shows both and builds neither. Layout 1.1 adds results[].implementation (how a setting is implemented), metadata.policy (the sources of the policy values of the computer) and summary.byImplementation; a reader of layout 1.0 can ignore them. See docs/BASELINE-SCANNER.md.",
   "$defs": {
     "text": { "type": "string", "minLength": 1 },
     "byImplementation": {
@@ -39,6 +39,7 @@
       "properties": {
         "schemaVersion": { "const": "1.4" },
         "reportTitle": { "type": "string", "minLength": 1, "description": "the title of the documents (cover, window title, footer, dashboard); the report renderer writes no title of its own" },
+        "profileTitle": { "type": "string", "minLength": 1, "description": "Layout 1.4: the title of the dashboard with the name of the baseline, in the language of the file: de Baseline-Check · {name}, en Baseline check · {name}" },
         "tool": {
           "type": "object",
           "required": ["product", "name", "version"],
@@ -119,7 +120,8 @@
     "reportContent": {
       "type": "object",
       "description": "Layout 1.4: the texts of the report that are specific to the Baseline-Security Scanner, written by the scanner in the language of metadata.language. The report renderer shows them and builds none of them; for files of layout 1.3 and older it keeps its own texts. Written always from layout 1.4 on.",
-      "required": ["subject", "claim", "closing", "method", "controlsLabel"],
+      "required": ["subject", "claim", "closing", "method", "controlsLabel", "profile", "badge", "mode", "filePrefix", "areasLead", "planLead", "baselineLabel", "planTitle", "planTeaser",
+        "implementationLead", "incompleteSourcesNote", "defaultCompliantLabel", "implementationKinds", "basis", "roles", "securityPolicy", "excludedReasons", "packages", "hints"],
       "properties": {
         "subject": { "$ref": "#/$defs/text", "description": "the kicker of the cover: Windows Security Baseline" },
         "claim": { "$ref": "#/$defs/text", "description": "the claim of the cover, without the final period (the renderer adds it in the accent colour)" },
@@ -160,7 +162,63 @@
             "identifierNotes": { "type": "array", "description": "notes below the table of the identifiers; empty for this scanner", "items": { "$ref": "#/$defs/text" } }
           }
         },
-        "controlsLabel": { "$ref": "#/$defs/text", "description": "the name and version of the controls framework of results[].controls: CIS Controls v8.1" }
+        "controlsLabel": { "$ref": "#/$defs/text", "description": "the name and version of the controls framework of results[].controls: CIS Controls v8.1" },
+        "profile": { "const": "Baseline", "description": "the profile of the run (cover row Profile)" },
+        "badge": { "const": "Baseline Check", "description": "the badge of the dashboard sidebar (the renderer upper-cases it)" },
+        "mode": { "$ref": "#/$defs/text", "description": "Simulation or Live, then · Administrator / · ohne Administratorrechte (en · administrator / · not elevated)" },
+        "filePrefix": { "const": "Baseline-Security-Scanner", "description": "the base of the names of the files exported from the dashboard" },
+        "areasLead": { "$ref": "#/$defs/text", "description": "the lead of the chapter Areas at a glance: the name of the baseline, summary.total and the number of areas[]" },
+        "planLead": { "$ref": "#/$defs/text", "description": "the lead of the action plan (the open settings grouped by where they have to be changed)" },
+        "baselineLabel": { "$ref": "#/$defs/text", "description": "the name of the baseline, for a CIS baseline (id starting with cis) followed by · Stufe {level} / · Level {level}" },
+        "planTitle": { "$ref": "#/$defs/text", "description": "the title of the action plan" },
+        "planTeaser": { "$ref": "#/$defs/text", "description": "the short title of the work packages" },
+        "implementationLead": { "$ref": "#/$defs/text", "description": "the lead of the chapter on the implementation" },
+        "incompleteSourcesNote": { "$ref": "#/$defs/text", "description": "the warning when not all policy sources could be read (metadata.policy.readable or complete false); the renderer appends metadata.policy.problem" },
+        "defaultCompliantLabel": { "$ref": "#/$defs/text", "description": "the status label of a result DefaultCompliant" },
+        "implementationKinds": {
+          "type": "object",
+          "description": "the label and the explanation of each value of implementation.kind",
+          "required": ["GroupPolicy", "LocalPolicy", "Mdm", "LocalSetting", "Default", "Unknown"],
+          "additionalProperties": { "type": "object", "required": ["label", "text"], "properties": { "label": { "$ref": "#/$defs/text" }, "text": { "$ref": "#/$defs/text" } } }
+        },
+        "basis": { "type": "object", "description": "the text of each known value of implementation.basis", "additionalProperties": { "$ref": "#/$defs/text" } },
+        "roles": {
+          "type": "object",
+          "description": "the name of each value of metadata.host.role",
+          "required": ["workstation", "member-server", "domain-controller"],
+          "additionalProperties": { "$ref": "#/$defs/text" }
+        },
+        "securityPolicy": {
+          "type": "object",
+          "description": "the text of each value of metadata.policy.securityPolicy",
+          "required": ["merged", "localOnly", "unavailable"],
+          "additionalProperties": { "$ref": "#/$defs/text" }
+        },
+        "excludedReasons": {
+          "type": "object",
+          "description": "the words after the counts of baselines[].excluded",
+          "required": ["byLevel", "byRole", "byVersion"],
+          "properties": { "byLevel": { "$ref": "#/$defs/text" }, "byRole": { "$ref": "#/$defs/text" }, "byVersion": { "$ref": "#/$defs/text" } }
+        },
+        "packages": {
+          "type": "object",
+          "description": "the groups of the work packages in the order of the action plan: gpo and override (title empty: the renderer names the package after the Group Policy object), LocalPolicy, Mdm, LocalSetting, Default, Unknown, area (title empty: the name of the area)",
+          "required": ["gpo", "override", "LocalPolicy", "Mdm", "LocalSetting", "Default", "Unknown", "area"],
+          "additionalProperties": { "type": "object", "required": ["title", "goal"], "properties": { "title": { "type": "string" }, "goal": { "$ref": "#/$defs/text" } } }
+        },
+        "hints": {
+          "type": "array",
+          "description": "notes on how the settings are implemented, from the results of this file, in this order and only with a count above 0: default-only, local-only, mdm-inferred, overridden, unknown. Not rated, never part of the score",
+          "items": {
+            "type": "object",
+            "required": ["key", "count", "text"],
+            "properties": {
+              "key": { "enum": ["default-only", "local-only", "mdm-inferred", "overridden", "unknown"] },
+              "count": { "type": "integer", "minimum": 1 },
+              "text": { "$ref": "#/$defs/text" }
+            }
+          }
+        }
       }
     },
     "baselines": {

@@ -10,8 +10,10 @@ instead of `findings`), so `r-tec-Security-Scanner-Report` takes both kinds of f
   preselected). The file has one entry in `baselines[]`; a file with several is refused with the message to run the scanner again with one baseline.
 * **Layout version:** `metadata.schemaVersion` must be `1.x`. `1.0`, `1.1`, `1.2`, `1.3` and `1.4` are read; another major version is refused. Layout 1.1 adds
   `results[].implementation`, `metadata.policy`, `byImplementation` and `baselines[].fitsComputer`; layout 1.2 adds `metadata.reportTitle` and
-  `baselines[].managementSummary`; layout 1.3 changes `metadata.tool` to `product` (r-tec Security Scanner), `name` (Baseline-Security Scanner) and `version` (`vMAJOR.MINOR.PATCH`), shown as written; layout 1.4 adds `reportContent` (the texts of the scanner for the cover, the closing page, the method chapter and the
-  label of `controls`, see [`scanner-json-format.md`](scanner-json-format.md), section 2a) and `results[].recommendation` (what to do about the setting, `""` when nothing has to be
+  `baselines[].managementSummary`; layout 1.3 changes `metadata.tool` to `product` (r-tec Security Scanner), `name` (Baseline-Security Scanner) and `version` (`vMAJOR.MINOR.PATCH`), shown as written; layout 1.4 adds `reportContent` (the texts of the scanner for the cover, the closing page, the method chapter, the
+  label of `controls`, the names of the run, the leads of the chapters, the meaning of the values `implementation.kind`, `implementation.basis`, `host.role`
+  and `policy.securityPolicy`, the titles and goals of the work packages and the hints; see [`scanner-json-format.md`](scanner-json-format.md), section 2a),
+  `metadata.profileTitle` and `results[].recommendation` (what to do about the setting, `""` when nothing has to be
   done). A file of an older layout gets the texts and the recommendations the renderer built before 1.4; a 1.4 file without `reportContent` gets none of those texts. A 1.0 file is read as before: the documents then have no chapter, column or filter for the implementation, and the work
   packages are the areas.
 * **Text and title are the scanner's:** the management summary (`baselines[].managementSummary.text`, graded by the grade: A almost completely, B largely,

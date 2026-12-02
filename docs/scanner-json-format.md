@@ -67,6 +67,28 @@ Nur Dateien älterer Layouts (bis 3.3 / 1.3) bekommen die Texte, die der Rendere
 | `collectiveNotes[]` | nur A: `{ ids, text }`: ein Hinweis für mehrere Befunde, die aus demselben Grund nicht bewertet werden konnten. Die Befunde bleiben einzeln; im Bericht stehen sie zusammen, mit dem Hinweis | Kapitel, Dashboard |
 | `planNote` | nur A: Hinweis unter dem Maßnahmenplan (z. B. warum der Index trotz Paket gleich bleibt) | Maßnahmenplan |
 | `controlsLabel` | nur B: Name des Kontrollrahmens von `results[].controls`, z. B. `CIS Controls v8.1`. Leer: die Kontrollen stehen ohne Beschriftung da | Anhang, Dashboard |
+| `profile` | Name des Profils bzw. der Variante, z. B. `Advanced`, `Basic`, `Baseline` | Infobox „Profil“ des Deckblatts |
+| `badge` | Kennzeichen in der Seitenleiste des Dashboards, z. B. `Advanced Check` (wird in Großbuchstaben gezeigt) | Dashboard |
+| `mode` | wie der Lauf gemacht wurde, z. B. `Live`, `Simulation`, `Passive (LDAP/SYSVOL)`, `Live · administrator` | Infobox „Modus“, Dashboard |
+| `filePrefix` | Anfang der Dateinamen, die das Dashboard exportiert (CSV, JSON, XLSX, Markdown, XML, Bewertungen), z. B. `AD-Security-Scanner-Advanced`; danach folgen Kunde und Zeitstempel | Exporte des Dashboards |
+| `areasLead` | Einleitung des Kapitels „Prüfgebiete / Bereiche im Überblick“, mit den Zahlen des Laufs | Bericht |
+| `planLead` | Einleitung des Maßnahmenplans | Bericht, Dashboard |
+| `manualReviewLead` | nur A: was das Werkzeug nicht sehen kann (erster Satz vor den manuellen Prüfpunkten); den Rest (Bewertung im Dashboard) schreibt der Renderer | Dashboard |
+| `attackPaths` | nur A: Texte der Angriffspfade zu `data.attackPaths`: `title` (Überschrift, der Renderer hängt die Zahl an), `lead`, `target` (Name des Ziels eines Schritts mit `toKind: tier0`), `broadEntry` (Einstieg, den jedes Konto hat), `none` (kein Pfad gefunden), `notRun` (Analyse nicht Teil des Laufs) | Kapitel, Dashboard |
+| `baselineLabel` | nur B: die Baseline, wie Deckblatt und Dashboard sie nennen, z. B. `CIS … Benchmark v4.0.0 · Level 1` | Infobox „Baseline“ |
+| `planTitle`, `planTeaser` | nur B: Titel des Maßnahmenplans im Dashboard und Verweis darauf in der Übersicht | Dashboard |
+| `implementationLead` | nur B: Einleitung des Kapitels „Umsetzung“ | Bericht, Dashboard |
+| `incompleteSourcesNote` | nur B: Warnung, wenn nicht alle Richtlinienquellen lesbar waren (`metadata.policy.complete` false) | Umsetzung |
+| `defaultCompliantLabel` | nur B: Status einer Einstellung mit `DefaultCompliant`, z. B. `Met (Windows default)` | überall, wo der Status steht |
+| `implementationKinds` | nur B: je Wert von `implementation.kind` (`GroupPolicy`, `LocalPolicy`, `Mdm`, `LocalSetting`, `Default`, `Unknown`) `{ label, text }`. Fehlt ein Eintrag, steht der Schlüssel da | Umsetzung, Einstellungen |
+| `basis` | nur B: je Wert von `implementation.basis` der Text („Found in the policy file of the GPO.“ …) | Einstellungen |
+| `roles` | nur B: je Wert von `metadata.host.role` der Name | Infobox „Rolle“ |
+| `securityPolicy` | nur B: je Wert von `metadata.policy.securityPolicy` (`merged`, `localOnly`, `unavailable`) der Text | Umsetzung |
+| `excludedReasons` | nur B: `{ byLevel, byRole, byVersion }`, Grund der nicht aufgeführten Einstellungen | Dashboard „Angaben zum Lauf“ |
+| `packages` | nur B: Titel und Ziel `{ title, goal }` je Gruppe der Arbeitspakete: `gpo` und `override` (Titel leer: die Gruppe heißt wie die GPO), die Arten der Umsetzung (`LocalPolicy` …) und `area` (Datei ohne Umsetzung) | Maßnahmenplan |
+| `hints` | nur B: `{ key, count, text }[]`, Hinweise zur Umsetzung (nicht gewertet), z. B. wie viele Einstellungen die Baseline nur durch den Windows-Standard erfüllen | Umsetzung |
+
+Bei Art B schreibt der Scanner zusätzlich **`metadata.profileTitle`** (Titel des Laufs im Dashboard, z. B. `Baseline check · CIS Microsoft Windows 11 Enterprise Benchmark v4.0.0`).
 
 Zusätzlich bei Art B (1.4): **`results[].recommendation`**: was für diese Einstellung zu tun ist, vom Scanner aus der Umsetzung formuliert (Gruppenrichtlinie, lokaler Wert, MDM …);
 `""`, wenn nichts zu tun ist. Fehlt das Feld (älteres Layout), baut der Renderer die Empfehlung wie bisher selbst.
@@ -238,16 +260,24 @@ Ein Rechner, **eine** Baseline: `baselines[]` hat genau einen Eintrag, sonst Feh
 4. Alle Texte sind in der Sprache von `metadata.language`; `title` und `summary` der Gebiete tragen `de` und `en`.
 5. `python -m adsr_report <datei>` endet mit Exit-Code 0 und erzeugt Bericht, Anhang und Dashboard. Fehler stehen als `[ERROR] …` auf stderr (Exit-Code 1).
 
-## 6. Grenzen (wichtig, wenn der Scanner kein AD- und kein Windows-Scanner ist)
+## 6. Was im Renderer bleibt
 
-Das **JSON ist generisch**: die Beispiele oben stammen von keinem r-tec-Scanner und werden vollständig gerendert. Die Texte, die nur für einen Scanner gelten
-(Deckblatt, Schlussseite, Methodik, Kennungen, Sammelhinweise, Beschriftung der Kontrollen, Empfehlung je Einstellung), kommen seit 3.4 / 1.4 aus `reportContent`
-(Abschnitt 2a). Fest im Renderer bleiben die **Struktur** der beiden Arten und ihre Beschriftungen:
+Das **JSON ist generisch**: die Beispiele oben stammen von keinem r-tec-Scanner und werden vollständig gerendert. Alles, was einen Scanner **benennt oder beschreibt**
+(Titel, Thema, Motto, Profil, Kennzeichen, Modus, Dateinamen der Exporte, Methodik, Kennungen, Einleitungen der Kapitel, Angriffspfade, die Bedeutung der Werte von Art B,
+Empfehlungen und Hinweise), kommt seit 3.4 / 1.4 aus der Datei (Abschnitt 2a). Im Renderer bleiben nur:
 
-* **Art A:** Infobox „Domain“ und „Profile Advanced/Basic“ (`profile` kennt nur diese zwei), Modus „Passive (LDAP/SYSVOL)“ bei `passiveMode`, der Einleitungssatz des Maßnahmenplans
-  (drei Phasen, „paths to domain takeover“), die Ansicht der Angriffspfade (`data.attackPaths`, Tier 0) und der Einleitungstext der manuellen Prüfpunkte im Dashboard.
-* **Art B:** Kapitel „Umsetzung“, Maßnahmenpakete **nach Gruppenrichtlinie** und die Hinweise zur Umsetzung (Windows-Standard, MDM, lokale Werte), die Beschriftungen der sechs Arten der
-  Umsetzung und der Grundlagen (`implementation.basis`) sowie die Angaben zu Ausschlüssen im Dashboard („wegen des CIS-Levels, der Rolle, der Windows-Version“).
+* die **Beschriftungen des Renderers selbst** (Kapitel wie „Management Summary“, „Maßnahmenplan“, „Methodik“, Spalten, Filter, Schaltflächen, die Anzeigestatus und ihre Farben),
+  in Deutsch und Englisch;
+* die **Beschriftungen der Felder des Formats** (z. B. „Domäne“ für `metadata.domain`, „Prüfgebiet“ für `auditAreas`, „Gruppenrichtlinie“ für `implementation.layer`,
+  „Datenquellen“ für `metadata.policy`), weil die Felder Teil des Formats sind;
+* die **Firmendaten** (Deckblatt, Schlussseite, Kontakt) aus `adsr_report/resources/branding.json`;
+* die **Namen der Dokumente**: `<Name der Befund-Datei ohne -Findings.json>-Report.html`, `-Anhang.html`/`-Appendix.html` und `-Dashboard.html`; den Namen bestimmt also der Scanner
+  über den Namen der Befund-Datei;
+* die **Kennungen der Exportformate** des Dashboards (`ad-security-scanner/dashboard-export/1` usw.): sie benennen das Format des Renderers, nicht den Scanner, und bleiben
+  wegen vorhandener Auswertungen unverändert.
+
+Dateien älterer Layouts (bis 3.3 / 1.3) haben den Block nicht; für sie nimmt der Renderer die Texte, die er früher selbst geschrieben hat
+(`legacy_report_content` in `adsr_report/rendering/content.py` und `baseline_content.py`). Diese Texte gelten nur für alte Dateien.
 
 ## Weiterführend
 

@@ -63,12 +63,12 @@ class _Builder(PageBuilder):
     # ------------------------------------------------------------------ helpers
 
     def _status(self, result: BaselineResult) -> tuple[str, str]:
-        return result.display, bc.result_label(result, self._de)
+        return result.display, bc.result_label(self._content, result, self._de)
 
     def _badge(self, impl: Optional[Implementation]) -> str:
         if impl is None:
             return ""
-        return f'<span class="impl {bc.impl_css(impl.kind)}" title="{esc(bc.impl_text(impl.kind, self._de))}">{esc(bc.impl_label(impl.kind, self._de))}</span>'
+        return f'<span class="impl {bc.impl_css(impl.kind)}" title="{esc(bc.impl_text(self._content, impl.kind))}">{esc(bc.impl_label(self._content, impl.kind))}</span>'
 
     def _impl_line(self, impl: Optional[Implementation]) -> str:
         """The badge, the Group Policy object (or the policy that is overridden) and whether the attribution is confirmed or inferred."""
@@ -165,13 +165,13 @@ class _Builder(PageBuilder):
             meta(self._l("Rechner", "Computer"), d.host_name)
             meta(self._l("Domäne", "Domain"), d.host_domain if d.host_joined and d.host_domain else self._l("Arbeitsgruppe", "Workgroup"))
             meta(self._l("System", "System"), f"{d.os_caption} ({d.os_build})".strip() if d.os_caption else d.os_family)
-            meta(self._l("Rolle", "Role"), bc.role_name(d.host_role, self._de))
-            meta("Baseline", self._b.name + (f" · {self._l('Stufe', 'Level')} {self._b.level}" if self._b.id.startswith(("cis", "CIS")) else ""))
+            meta(self._l("Rolle", "Role"), bc.role_name(self._content, d.host_role))
+            meta("Baseline", self._content.baseline_label or self._b.name)
             meta("Version", d.tool_label)
             if not _blank(self._options.author):
                 meta(self._l("Autor", "Author"), self._options.author)
-            mode = self._l("Simulation", "Simulation") if d.simulation else self._l("Live", "Live")
-            meta(self._l("Modus", "Mode"), mode + (self._l(" · Administrator", " · administrator") if d.elevated else self._l(" · ohne Administratorrechte", " · not elevated")))
+            if self._content.mode:
+                meta(self._l("Modus", "Mode"), self._content.mode)
             meta(self._l("Einstufung", "Classification"), self._l("Vertraulich", "Confidential"))
             self._w("</table></div></div>")
             claim = self._content.claim.rstrip(".")
@@ -230,7 +230,7 @@ class _Builder(PageBuilder):
 
     def _distribution(self, by) -> str:
         total = by.total or 1
-        bar = "".join(f'<i class="{bc.impl_css(k)}" style="width:{100 * by.get(k) / total:.2f}%" title="{esc(bc.impl_label(k, self._de))}: {by.get(k)}"></i>'
+        bar = "".join(f'<i class="{bc.impl_css(k)}" style="width:{100 * by.get(k) / total:.2f}%" title="{esc(bc.impl_label(self._content, k))}: {by.get(k)}"></i>'
                       for k in Kind.ALL if by.get(k) > 0)
         legend = "".join(f'<span>{self._badge(Implementation(k, "confirmed", "", None, (), ""))} {by.get(k)}</span> ' for k in Kind.ALL if by.get(k) > 0)
         return (f'<div class="subhead" style="margin-top:0">{esc(self._l("Wie die Einstellungen umgesetzt sind", "How the settings are implemented"))}</div>'
@@ -242,10 +242,8 @@ class _Builder(PageBuilder):
         l = self._l
         b = self._b
         self._begin_chapter(self._chapter_number(), l("Bereiche im Überblick", "Areas at a glance"), None, None, stacked=True)
-        areas = self._p(len(b.areas), "1 Bereich", "{n} Bereiche", "1 area", "{n} areas")
-        self._w('<p class="lead">', esc(l(
-            f"Die Baseline „{b.name}“ prüft {b.summary.total} Einstellungen in {areas}. Der Erfüllungsgrad je Bereich ist der Anteil erfüllter, bewertbarer Einstellungen.",
-            f"The baseline “{b.name}” checks {b.summary.total} settings in {areas}. The conformity per area is the share of met, assessable settings.")), "</p>")
+        if self._content.areas_lead:
+            self._w('<p class="lead">', esc(self._content.areas_lead), "</p>")
         self._w('<table class="area-table tight"><thead><tr><th></th><th>', l("Bereich", "Area"), "</th><th>", l("Erfüllt", "Met"), "</th><th>✓ / ✗ / ○ / —</th><th>",
                 l("Kapitel", "Chapter"), "</th></tr></thead><tbody>")
         chapter = self._chapter + (2 if self._has_impl else 1)
@@ -270,9 +268,8 @@ class _Builder(PageBuilder):
         s = self._b.summary
         by = s.by_implementation
         self._begin_chapter(self._chapter_number(), l("Umsetzung", "Implementation"), None, None, stacked=True)
-        self._w('<p class="lead">', esc(l(
-            "Zu jeder Einstellung zeigt das Werkzeug, woher der Wert kommt: aus einer Gruppenrichtlinie der Domäne, der lokalen Richtlinie, MDM, einer lokalen Einstellung oder dem Windows-Standard. Das ist unabhängig von der Bewertung und fließt nicht in die Note ein.",
-            "For every setting the scanner shows where the value comes from: a Group Policy object of the domain, the local policy, MDM, a local setting or the Windows default. This is independent of the rating and does not enter the grade.")), "</p>")
+        if self._content.implementation_lead:
+            self._w('<p class="lead">', esc(self._content.implementation_lead), "</p>")
         if by is not None and by.total > 0:
             self._w(self._distribution(by))
             self._w('<table class="data-table"><thead><tr><th>', l("Umsetzung", "Implementation"), '</th><th class="num">', l("Einstellungen", "Settings"), '</th><th class="num">%</th><th>',
@@ -282,7 +279,7 @@ class _Builder(PageBuilder):
                 if n == 0:
                     continue
                 self._w("<tr><td>", self._badge(Implementation(kind, "confirmed", "", None, (), "")), '</td><td class="num">', n, '</td><td class="num">', f"{round(100 * n / by.total)}",
-                        "</td><td>", esc(bc.impl_text(kind, self._de)), "</td></tr>")
+                        "</td><td>", esc(bc.impl_text(self._content, kind)), "</td></tr>")
             self._w("</tbody></table>")
 
         pol = self._data.policy
@@ -297,14 +294,12 @@ class _Builder(PageBuilder):
             row(l("Angewendete Gruppenrichtlinien", "Applied Group Policy objects"), str(len(pol.applied_gpos)))
             row(l("Lokale Gruppenrichtlinie", "Local Group Policy"),
                 (l(f"vorhanden ({pol.local_gpo_settings} Einstellungen)", f"present ({pol.local_gpo_settings} settings)") if pol.local_gpo_present else l("keine", "none")))
-            row(l("Sicherheitsrichtlinie", "Security policy"), bc.security_policy_text(pol.security_policy, self._de))
+            row(l("Sicherheitsrichtlinie", "Security policy"), bc.security_policy_text(self._content, pol.security_policy))
             row("MDM", (l("eingeschrieben", "enrolled") + (f" ({pol.mdm_provider})" if pol.mdm_provider else "")) if pol.mdm_enrolled else l("nicht eingeschrieben", "not enrolled"))
             row(l("Quellen vollständig gelesen", "Sources read completely"), l("ja", "yes") if pol.complete and pol.readable else l("nein", "no"))
             self._w("</tbody></table>")
             if not pol.readable or not pol.complete:
-                self._w('<div class="warn-box">', esc(l("Nicht alle Richtlinienquellen waren lesbar. Bei Einstellungen, die keine lesbare Quelle beansprucht, ist die Umsetzung „nicht ermittelbar“ statt „lokale Einstellung“.",
-                                                      "Not all policy sources could be read. For settings that no readable source claims the implementation is “not determinable” instead of “local setting”.")),
-                        (" " + esc(pol.problem)) if pol.problem else "", "</div>")
+                self._w('<div class="warn-box">', esc(self._content.incomplete_sources_note), (" " + esc(pol.problem)) if pol.problem else "", "</div>")
             self._w("</div>")
             self._w('<div class="box"><div class="t">', l("Angewendete Gruppenrichtlinien (stärkste zuerst)", "Applied Group Policy objects (strongest first)"), "</div>")
             if pol.applied_gpos:
@@ -317,7 +312,7 @@ class _Builder(PageBuilder):
                 self._w("<p>", esc(l("Keine Gruppenrichtlinie der Domäne angewendet.", "No Group Policy object of the domain is applied.")), "</p>")
             self._w("</div></div>")
 
-        for hint in bc.hints(self._data, self._de):
+        for hint in self._content.hints:
             self._w('<p class="hint">', esc(hint.text), "</p>")
         self._end_chapter()
 
@@ -325,15 +320,11 @@ class _Builder(PageBuilder):
 
     def _plan_chapter(self) -> None:
         l = self._l
-        packages = bc.work_packages(self._data, self._de)
+        packages = bc.work_packages(self._data, self._content)
         self._begin_chapter(self._chapter_number(), l("Maßnahmenplan", "Action plan"), None, None, stacked=True)
         open_n = sum(len(p.results) for p in packages)
-        if self._has_impl:
-            lead = l("Die offenen Einstellungen (Abweichung oder nicht konfiguriert) sind danach gruppiert, wo sie geändert werden müssen: zuerst die Gruppenrichtlinien, die einen Wert falsch setzen, dann lokale Werte, die eine Richtlinie übersteuern, dann lokale Richtlinie, MDM, lokale Einstellungen und fehlende Richtlinien.",
-                     "The open settings (deviation or not configured) are grouped by where they have to be changed: first the Group Policy objects that set a value wrongly, then local values that override a policy, then local policy, MDM, local settings and missing policies.")
-        else:
-            lead = l("Die offenen Einstellungen (Abweichung oder nicht konfiguriert) sind nach Bereichen gruppiert.", "The open settings (deviation or not configured) are grouped by area.")
-        self._w('<p class="lead">', esc(lead), "</p>")
+        if self._content.plan_lead:
+            self._w('<p class="lead">', esc(self._content.plan_lead), "</p>")
         if not packages:
             self._w('<p class="lead">', esc(l("Es gibt keine offenen Einstellungen.", "There are no open settings.")), "</p>")
         else:
@@ -471,8 +462,8 @@ class _Builder(PageBuilder):
         scope = (l("Für jede offene, akzeptierte, nicht bewertbare und manuell zu prüfende Einstellung, geordnet nach Bereich: Soll- und Istwert, Quelle des Werts, Umsetzung, Erläuterung und Empfehlung.",
                    "For every open, accepted, not assessable and manual setting, ordered by area: expected and actual value, source of the value, implementation, explanation and recommendation.")
                  if listed else l("Es gibt keine offenen Einstellungen.", "There are no open settings."))
-        self._w('<p class="lead">', esc(l(f"Anhang zum Bericht „Baseline Check“ vom {date}. {scope} Die vollständigen Daten stehen in der Befund-JSON.",
-                                          f'Appendix to the report "Baseline Check" of {date}. {scope} The complete data is in the findings JSON.')), "</p>")
+        self._w('<p class="lead">', esc(l(f"Anhang zum Bericht „{self._report_title}“ vom {date}. {scope} Die vollständigen Daten stehen in der Befund-JSON.",
+                                          f'Appendix to the report "{self._report_title}" of {date}. {scope} The complete data is in the findings JSON.')), "</p>")
         for area in self._b.areas:
             items = [r for r in listed if r.area == area.name]
             if not items:
@@ -495,7 +486,7 @@ class _Builder(PageBuilder):
         impl = r.implementation
         if impl is not None:
             self._w('<div class="k">', l("Umsetzung", "Implementation"), "</div>", self._impl_line(impl))
-            self._w('<p class="t">', esc(bc.basis_text(impl.basis, self._de)), "</p>")
+            self._w('<p class="t">', esc(bc.basis_text(self._content, impl.basis)), "</p>")
             if impl.layer is not None:
                 link = f" · {impl.layer.link}" if impl.layer.link else ""
                 self._w('<div class="src">', esc(f"{impl.layer.name}{link} · {l('Rang', 'precedence')} {impl.layer.precedence}"), "</div>")
