@@ -8,6 +8,8 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Optional, Sequence
 
+from .report_content import ReportContent
+
 
 class BaselineStatus:
     """The values of results[].status as the scanner writes them."""
@@ -139,6 +141,8 @@ class BaselineResult:
     #: None when the file has none: layout 1.0, or a setting that is not assessed (Manual, NotApplicable).
     implementation: Optional[Implementation]
     note: str
+    #: What to do about the setting as the scanner wrote it (layout 1.4; "" when nothing has to be done); None in an older file.
+    recommendation: Optional[str] = None
 
     @property
     def display(self) -> str:
@@ -292,6 +296,8 @@ class BaselineData:
     tool_name: str = ""
     #: metadata.tool.product (layout 1.3): the name of the whole project, for example "r-tec Security Scanner"; "" in an older file.
     tool_product: str = ""
+    #: reportContent (layout 1.4): the texts of the scanner for cover, closing page and method chapter; None in an older file.
+    report_content: Optional[ReportContent] = None
 
     @property
     def tool_label(self) -> str:

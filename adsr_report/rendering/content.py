@@ -1,6 +1,10 @@
 """Texts and rules that the report, the technical appendix and the dashboard share, so that the three documents say the same:
-the labels of the display statuses and the rating scale, the identifier families of the checks and the collective notes for groups of
-checks that could not be assessed for the same reason."""
+the labels of the display statuses, the texts of the scanner (reportContent: cover, closing page, method chapter, collective notes) and
+the notes of the renderer itself.
+
+From layout 3.4 on the scanner writes its texts into the findings file (reportContent) and the renderer shows them. The constants
+SCALE, INDEX_NOTE, UNRATED_NOTE, ID_FAMILIES and BASELINE_CONFLICT_NOTE and the collective notes computed here are the texts of the
+AD-Security Scanner before layout 3.4: the renderer uses them only for a file of an older layout (legacy_report_content)."""
 
 from __future__ import annotations
 
@@ -8,7 +12,9 @@ import re
 from dataclasses import dataclass
 from typing import Callable, Iterable, Optional, Sequence, TypeVar
 
-from ..model import ActionPlan, DisplayStatus, Finding
+from ..model import (ActionPlan, DisplayStatus, Finding, GroupNote, IdentifierRow, MethodStep, ReportContent, ScaleEntry, ScanData,
+                     layout_at_least)
+from .text import plural
 
 T = TypeVar("T")
 
@@ -45,9 +51,83 @@ def status_label(status: str, german: bool) -> str:
     return de if german else en
 
 
+# ------------------------------------------------------------------ the texts of the scanner
+
+#: The notes of the renderer itself under "Notes on interpretation", after those of the scanner: (German, English).
+APPENDIX_NOTE = ("Betroffene Objekte, Risiko und Maßnahmen je Befund stehen im technischen Anhang, der als separate Datei ausgegeben wird.",
+                 "Affected objects, risk and remediation of each finding are in the technical appendix, which is written as a separate file.")
+CONFIDENTIAL_NOTE = ("Die Ergebnisse spiegeln den Stand zum Zeitpunkt der Erhebung wider und sind vertraulich zu behandeln.",
+                     "The results reflect the state at the time of collection and are confidential.")
+
+
+def report_content(report: ScanData, german: bool) -> ReportContent:
+    """The texts of the scanner: reportContent of the file (layout 3.4). A file of layout 3.4 or later without the block gets none (the
+    documents leave those parts out); a file of an older layout gets the texts the renderer showed for it before 3.4."""
+    if report.report_content is not None:
+        return report.report_content
+    if layout_at_least(report.schema_version, 3, 4):
+        return ReportContent()
+    return legacy_report_content(report, german)
+
+
+def legacy_report_content(report: ScanData, german: bool) -> ReportContent:
+    """The texts of the AD-Security Scanner for a file before layout 3.4, as the renderer built them itself."""
+    de = german
+
+    def l(de_text: str, en_text: str) -> str:
+        return de_text if de else en_text
+
+    checks, areas = len(report.findings), len(report.areas)
+    analysis = (plural(checks, "1 automatisierter Check", "{n} automatisierte Checks") + plural(areas, " in 1 Prüfgebiet", " in {n} Prüfgebieten") if de
+                else plural(checks, "1 automated check", "{n} automated checks") + plural(areas, " in 1 audit area", " in {n} audit areas"))
+    steps = (
+        MethodStep(l("Vorbereitung", "Preparation"), l("Festlegung von Domäne, Profil und Prüfkonto; Abstimmung mit dem SOC", "Domain, profile and reading account agreed; SOC informed")),
+        MethodStep(l("Datenerhebung", "Collection"), l("Ausschließlich lesender Zugriff auf LDAP und SYSVOL, optional Registry der DCs und CAs", "Read-only access to LDAP and SYSVOL, optionally the registry of DCs and CAs")),
+        MethodStep(l("Analyse", "Analysis"), analysis),
+        MethodStep(l("Bewertung", "Rating"), l("CVSS-gewichteter Index je Prüfgebiet und gesamt, Angriffspfade zu Tier 0", "CVSS weighted index per audit area and overall, attack paths to Tier 0")),
+        MethodStep(l("Bericht", "Report"), l("Befunde, Maßnahmenplan und manuelle Prüfpunkte", "Findings, action plan and manual review items")),
+    )
+    notes = [l(*INDEX_NOTE),
+             l("Nicht bewertbare und nicht zutreffende Checks fließen nicht in den Index ein.", "Checks that are not assessable or not applicable do not count towards the index."),
+             l(*UNRATED_NOTE),
+             l("Konzepte, Prozesse und der installierte Patch-Stand sind im Verzeichnis nicht sichtbar; sie stehen als manuelle Prüfpunkte im jeweiligen Kapitel.",
+               "Concepts, processes and the installed patch level are not visible in the directory; they are listed as manual review items in each chapter.")]
+    if report.passive:
+        notes.append(l("Passiver Modus: Prüfungen, die eine Verbindung zu einzelnen Servern benötigen, wurden übersprungen.",
+                       "Passive mode: checks that need a connection to individual servers were skipped."))
+    warnings = len(report.collection_warnings)
+    if warnings > 0:
+        notes.append(plural(warnings, "1 Hinweis der Datenerhebung (z. B. ein nicht lesbarer Bereich) liegt in der Befund-JSON vor.",
+                            "{n} Hinweise der Datenerhebung (z. B. nicht lesbare Bereiche) liegen in der Befund-JSON vor.") if de
+                     else plural(warnings, "1 collection warning (for example an unreadable part) is listed in the findings JSON.",
+                                 "{n} collection warnings (for example unreadable parts) are listed in the findings JSON."))
+    unique: dict[str, Finding] = {}
+    for f in report.findings:
+        unique.setdefault(f.definition.id.upper(), f)
+    conflict = baseline_conflict_note(unique.keys(), de)
+    return ReportContent(
+        subject="Active Directory Security",
+        claim=l("Wissen, wo Ihr Active Directory steht", "Know where your Active Directory stands"),
+        closing=l("Ihr Active Directory.", "Your directory."),
+        method_title=l("Durchführung des AD-Security-Checks", "How the AD security check is performed"),
+        steps=steps,
+        scale=tuple(ScaleEntry(status, l(de_text, en_text)) for status, de_text, en_text in SCALE),
+        notes=tuple(notes),
+        identifiers=tuple(IdentifierRow(ids, text) for ids, text in id_families(de)),
+        identifier_notes=() if conflict is None else (conflict,),
+        collective_notes=tuple(GroupNote(n.ids, n.text) for n in collective_notes(unique.values(), de)),
+        plan_note=plan_cap_note(report.plan, de) if any(p.packages for p in report.plan.phases) else "",
+    )
+
+
+def collective_notes_of(content: ReportContent) -> list["CollectiveNote"]:
+    """The collective notes of the scanner with the keys the documents use to link a finding to its note."""
+    return [CollectiveNote(f"group-{i + 1}", g.ids, g.text) for i, g in enumerate(content.collective_notes)]
+
+
 # ------------------------------------------------------------------ the index cap (method page and action plan)
 
-#: The note of the method page on how the index is computed; "Deckelung"/"cap" is the word the action plan refers to.
+#: The note of the method page on how the index is computed; "Deckelung"/"cap" is the word the action plan refers to (layout before 3.4).
 INDEX_NOTE = ("Der Index (0–100) ergibt sich aus den bewerteten Checks, gewichtet nach CVSS; ein offener kritischer Befund begrenzt den "
               "Gesamtindex (Deckelung). Noten: A ≥ 90, B ≥ 80, C ≥ 70, D ≥ 50, sonst F.",
               "The index (0–100) is computed from the assessed checks weighted by CVSS; an open critical finding caps the overall index. "

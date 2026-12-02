@@ -4,12 +4,12 @@ All made from simulated scanner data (no real directory, no real computer).
 
 | Folder | Scanner run | Language |
 | --- | --- | --- |
-| `advanced-de/` | `AD-Security-Scanner.Advanced --simulate --language de` (160 checks, 13 audit areas; layout 3.3) | German |
-| `basic-en/` | `AD-Security-Scanner.Basic --simulate --language en` (85 checks, 6 audit areas; layout 3.3) | English |
+| `advanced-de/` | `AD-Security-Scanner.Advanced --simulate --language de` (160 checks, 13 audit areas; layout 3.4) | German |
+| `basic-en/` | `AD-Security-Scanner.Basic --simulate --language en` (85 checks, 6 audit areas; layout 3.4) | English |
 | `baseline-member-de/` | `Baseline-Security-Scanner --simulate --data-seed seed-server2022-member.json --benchmark cis-server2022` (343 settings, 22 areas) | German |
 | `baseline-win11-en/` | `Baseline-Security-Scanner --simulate --data-seed seed-windows11.json --benchmark cis-win11` (419 settings, 23 areas, managed by MDM) | English |
 
-Each folder has the findings file (layout 3.3 for the AD-Security Scanner, layout 1.3 for the Baseline-Security Scanner), report, technical appendix and dashboard. Recreate one with
+Each folder has the findings file (layout 3.4 for the AD-Security Scanner, layout 1.4 for the Baseline-Security Scanner), report, technical appendix and dashboard. Recreate one with
 `python -m adsr_report example/basic-en/Basic-en-Findings.json --output-dir out/`.
 
 The documents are the reference of the test `GoldenFileTests` (identical byte for byte). After an intended change of the renderer, write

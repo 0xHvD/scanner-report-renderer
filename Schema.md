@@ -14,7 +14,7 @@ and complete files are in [`example/`](example/).
 
 | Rule | Meaning |
 | --- | --- |
-| Layout version | `metadata.schemaVersion` must be `3.x`: `"3.0"`, `"3.1"`, `"3.2"` or `"3.3"`. Another major version is refused (exit code 1). Layout 3.1 adds the optional fields `assessment`, `collectionNote` and `table` to `findings[]` (below); layout 3.2 adds `managementSummary` and `metadata.reportTitle`; layout 3.3 changes `metadata.tool` to `product`, `name` and `version` (below). A file of an older layout without them is read as before. Unknown optional fields of a later 3.x are ignored. |
+| Layout version | `metadata.schemaVersion` must be `3.x`: `"3.0"`, `"3.1"`, `"3.2"`, `"3.3"` or `"3.4"`. Another major version is refused (exit code 1). Layout 3.1 adds the optional fields `assessment`, `collectionNote` and `table` to `findings[]` (below); layout 3.2 adds `managementSummary` and `metadata.reportTitle`; layout 3.3 changes `metadata.tool` to `product`, `name` and `version` (below). A file of an older layout without them is read as before. Unknown optional fields of a later 3.x are ignored. |
 | Text and title come from the file | The renderer builds **no wording** of its own for the management summary and writes **no title** of its own: both are in the file (`managementSummary.text`, `metadata.reportTitle`). A file without a summary shows none; a file without a title shows the profile title. |
 | One language per file | `metadata.language` is `en` or `de`. All texts of the file (titles, summaries, guidance, action plan) are written **in that language**. The renderer translates nothing but its own labels. |
 | Exception: audit areas | The texts of `auditAreas[]` carry **both** languages as `{ "de": "...", "en": "..." }`. |
@@ -32,7 +32,8 @@ and complete files are in [`example/`](example/).
   "posture":    { },
   "auditAreas": [ ],
   "actionPlan": { },
-  "findings":   [ ]
+  "findings":   [ ],
+  "reportContent": { }
 }
 ```
 
@@ -44,12 +45,13 @@ and complete files are in [`example/`](example/).
 | `actionPlan` | object | **yes** | The work packages in phases. |
 | `findings` | array | **yes** | One entry per executed check. |
 | `managementSummary` | object | no (3.2) | `{ "grade": "A"–"F" or "N/A", "text": "..." }`: the text of the management summary, written by the scanner in the language of the file and graded by the rating. The renderer shows `text` in the report and in the dashboard and builds nothing of its own; without it the summary has no text. |
+| `reportContent` | object | no (3.4) | The texts of the scanner that are not findings: `subject` (line above the title on the cover and in the dashboard), `claim` (cover, without the final period), `closing` (third line of the closing page), `method` (`title`, `steps[]` `{title, text}`, `scale[]` `{status, text}` with the statuses `pass`, `warn`, `fail`, `accepted`, `partial`, `notAssessable`, `notApplicable`, `notes[]`, `identifiers[]` `{id, meaning}`, `identifierNotes[]`), `collectiveNotes[]` `{ids, text}` and `planNote` (under the action plan). The renderer shows them as written and adds only its own notes (technical appendix, confidentiality). A file of layout 3.3 or older gets the texts the renderer showed before; a file of 3.4 or later without the block gets none. See [`docs/scanner-json-format.md`](docs/scanner-json-format.md), section 2a. |
 
 ## `metadata`
 
 | Key | Type | Required | Used for |
 | --- | --- | --- | --- |
-| `schemaVersion` | string | **yes** | Version check (`"3.0"`, `"3.1"`, `"3.2"` or `"3.3"`). From `"3.1"` on, `mitigationSteps` are written for the outcome (see `findings[]`). |
+| `schemaVersion` | string | **yes** | Version check (`"3.0"`, `"3.1"`, `"3.2"`, `"3.3"` or `"3.4"`). From `"3.1"` on, `mitigationSteps` are written for the outcome (see `findings[]`). |
 | `tool` | object | **yes** | Who made the file, as the scanner writes it. `tool.product` (string, optional, 3.3): the name of the whole project, for example `r-tec Security Scanner`; it is printed on the cover before the tool name (`r-tec Security Scanner · AD-Security Scanner`) and handed to the dashboard. `tool.name` (string, optional): the tool, for example `AD-Security Scanner`; on the cover and in the version line. `tool.version` (string, optional): the version of the project as `vMAJOR.MINOR.PATCH`, for example `v0.9.0`, in the version line (`AD-Security Scanner v0.9.0`); the renderer prints it as written, without it `unknown`. An older file has `name` `AD-Security-Scanner`, no `product` and a version without `v`; it is shown as it is. |
 | `reportTitle` | string | no (3.2) | **The title of the documents**: window title, cover, footer, closing page, appendix and dashboard (for example `AD Security Advanced Check`). Default for an older file: `profileTitle`. |
 | `profile` | string | no | `"basic"` is Basic, anything else is Advanced. |
@@ -63,7 +65,7 @@ and complete files are in [`example/`](example/).
 
 ```json
 "metadata": {
-  "schemaVersion": "3.3",
+  "schemaVersion": "3.4",
   "tool": { "product": "r-tec Security Scanner", "name": "AD-Security Scanner", "version": "v0.9.0" },
   "profile": "basic",
   "profileTitle": "Basic AD Security Check",
@@ -234,9 +236,11 @@ When the fallback is blank too, the risk section is left out.
 
 ### Collective notes
 
-When two or more checks `PC-GPB-3xx` (CIS Microsoft Windows 11 Enterprise Benchmark) are not assessable (`na`) with the same `summary`, the
-documents show one note above the group, for example "Hinweis: Die Prüfungen PC-GPB-301 bis PC-GPB-308 (CIS Windows 11) konnten nicht
-bewertet werden: …". The findings stay separate. The families are listed in `adsr_report/rendering/content.py`.
+From layout 3.4 on the scanner writes the collective notes (`reportContent.collectiveNotes[]`: `{ "ids": [...], "text": "..." }`): one note for
+checks that could not be assessed for the same reason, for example "Hinweis: Die Prüfungen PC-GPB-301 bis PC-GPB-308 (CIS Windows 11) konnten
+nicht bewertet werden: …". The documents show the note above the group, and the members stand together; the findings stay separate. For a file
+of layout 3.3 or older the renderer builds them itself: two or more checks `PC-GPB-3xx` (CIS Microsoft Windows 11 Enterprise Benchmark) that
+are not assessable (`na`) with the same `summary` (`adsr_report/rendering/content.py`).
 
 ```json
 {

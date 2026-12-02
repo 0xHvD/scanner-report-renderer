@@ -139,7 +139,7 @@
     ]
   },
   "metadata": {
-    "schemaVersion": "3.3",
+    "schemaVersion": "3.4",
     "tool": {
       "product": "r-tec Security Scanner",
       "name": "AD-Security Scanner",
@@ -166,6 +166,103 @@
     "historyRuns": null,
     "totalFindings": 157,
     "averageRiskScore": 67.525
+  },
+  "reportContent": {
+    "subject": "Active Directory Security",
+    "claim": "Wissen, wo Ihr Active Directory steht",
+    "closing": "Ihr Active Directory.",
+    "method": {
+      "title": "Durchführung des AD-Security-Checks",
+      "steps": [
+        {
+          "title": "Vorbereitung",
+          "text": "Festlegung von Domäne, Profil und Prüfkonto; Abstimmung mit dem SOC"
+        },
+        {
+          "title": "Datenerhebung",
+          "text": "Ausschließlich lesender Zugriff auf LDAP und SYSVOL, optional Registry der DCs und CAs"
+        },
+        {
+          "title": "Analyse",
+          "text": "160 automatisierte Checks in 13 Prüfgebieten"
+        },
+        {
+          "title": "Bewertung",
+          "text": "CVSS-gewichteter Index je Prüfgebiet und gesamt, Angriffspfade zu Tier 0"
+        },
+        {
+          "title": "Bericht",
+          "text": "Befunde, Maßnahmenplan und manuelle Prüfpunkte"
+        }
+      ],
+      "scale": [
+        {
+          "status": "pass",
+          "text": "Anforderung vollständig umgesetzt."
+        },
+        {
+          "status": "warn",
+          "text": "Anforderung in Teilen umgesetzt oder mit Einschränkungen."
+        },
+        {
+          "status": "fail",
+          "text": "Anforderung nicht umgesetzt; Handlungsbedarf."
+        },
+        {
+          "status": "accepted",
+          "text": "Befund bekannt, Risiko bewusst akzeptiert."
+        },
+        {
+          "status": "partial",
+          "text": "Teile der Prüfung konnten nicht bewertet werden; das Ergebnis gilt nur für den bewerteten Teil."
+        },
+        {
+          "status": "notAssessable",
+          "text": "Daten nicht lesbar oder bei dieser Erhebung nicht erfasst."
+        },
+        {
+          "status": "notApplicable",
+          "text": "Die geprüfte Komponente ist in der Umgebung nicht vorhanden."
+        }
+      ],
+      "notes": [
+        "Der Index (0–100) ergibt sich aus den bewerteten Checks, gewichtet nach CVSS; ein offener kritischer Befund begrenzt den Gesamtindex (Deckelung). Noten: A ≥ 90, B ≥ 80, C ≥ 70, D ≥ 50, sonst F.",
+        "Nicht bewertbare und nicht zutreffende Checks fließen nicht in den Index ein.",
+        "Bei teilweise bewerteten, nicht bewertbaren und nicht zutreffenden Checks werden Schwere und CVSS nicht gewertet; sie zählen nicht zu den offenen Befunden nach Schwere.",
+        "Konzepte, Prozesse und der installierte Patch-Stand sind im Verzeichnis nicht sichtbar; sie stehen als manuelle Prüfpunkte im jeweiligen Kapitel."
+      ],
+      "identifiers": [
+        {
+          "id": "AEnnn",
+          "meaning": "Prüfungen aus den Risk Packs 1–10 und 91–99"
+        },
+        {
+          "id": "PC-xxx-nnn (z. B. PC-ACC, PC-PA, PC-KRB, PC-ADCS, PC-GPO, PC-TRUST, PC-OPS …)",
+          "meaning": "Prüfungen aus den Risk Packs 11–30 und eigene Prüfungen des Scanners, nach Thema benannt"
+        },
+        {
+          "id": "PC-GPB-1xx / 2xx / 3xx",
+          "meaning": "Abgleich der Gruppenrichtlinien mit der Microsoft Security Baseline Windows Server 2022 (DC), dem CIS Microsoft Windows Server 2022 Benchmark v3.0.0 (DC) und dem CIS Microsoft Windows 11 Enterprise Benchmark v4.0.0"
+        },
+        {
+          "id": "CP-AD-nnn",
+          "meaning": "Prüfungen aus den Risk Packs 51–90"
+        },
+        {
+          "id": "ACCnnn, PAnnn, VAnnn, DCnnn, INFnnn",
+          "meaning": "Ältere Kennungen aus der Zeit vor der Risk-Pack-Nummerierung (bleiben zur Vergleichbarkeit mit früheren Berichten erhalten)"
+        },
+        {
+          "id": "PKI-ESCnn",
+          "meaning": "Missbrauchsklassen der AD-Zertifikatdienste (ESC10–ESC16)"
+        }
+      ],
+      "identifierNotes": [
+        "PC-GPB-1xx und PC-GPB-2xx vergleichen dieselben Gruppenrichtlinien der Domänencontroller mit zwei Baselines, der Microsoft Security Baseline und dem CIS Benchmark. Für einige Einstellungen verlangen beide unterschiedliche Sollwerte, zum Beispiel für die Kontosperrschwelle (Microsoft: 1 bis 10 Fehlversuche, CIS: 1 bis 5). Ein Domänencontroller kann dann nur eine der beiden Vorgaben erfüllen, und dieselbe Einstellung kann in beiden Befunden als Abweichung erscheinen. Solche Einstellungen tragen im Befund einen Hinweis mit dem Sollwert der anderen Baseline. Welche Baseline führend ist, legt die Organisation fest."
+      ]
+    },
+    "collectiveNotes": [],
+    "planNote": "Solange kritische Befunde offen sind, begrenzen sie den Gesamtindex (Deckelung). Der Gesamtindex steigt daher erst, wenn alle kritischen Befunde behoben sind; bis dahin können Arbeitspakete keine Veränderung des Index zeigen (z. B. „49 → 49“), obwohl sie Risiken beseitigen."
   },
   "auditAreas": [
     {

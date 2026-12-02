@@ -65,6 +65,8 @@ class _ModelBuilder:
         self._assets = assets
         self._options = options
         self._de = Loc.is_german()
+        #: the texts of the scanner (reportContent; for an older file the texts the renderer showed before layout 1.4)
+        self._content = bc.report_content(data, self._de)
         self._area_id = {a.name: f"A{i + 1:02d}" for i, a in enumerate(self._b.areas)}
         for r in self._b.results:
             self._area_id.setdefault(r.area, f"A{len(self._area_id) + 1:02d}")
@@ -78,7 +80,7 @@ class _ModelBuilder:
         branding = self._assets.branding
         customer = d.host_name if _blank(self._options.customer) else self._options.customer
         meta = {
-            "product": d.tool_product, "tool": d.tool_name, "toolVersion": d.tool_version, "title": d.report_title, "profile": "Baseline", "profileTitle": self._l("Baseline-Check · ", "Baseline check · ") + b.name,
+            "product": d.tool_product, "tool": d.tool_name, "toolVersion": d.tool_version, "title": d.report_title, "subject": self._content.subject, "profile": "Baseline", "profileTitle": self._l("Baseline-Check · ", "Baseline check · ") + b.name,
             "customer": customer, "host": d.host_name, "domain": d.host_domain if d.host_joined and d.host_domain else self._l("Arbeitsgruppe", "Workgroup"),
             "os": f"{d.os_caption} ({d.os_build})".strip() if d.os_caption else d.os_family, "role": bc.role_name(d.host_role, self._de),
             "baseline": b.name, "baselineId": b.id, "level": b.level, "date": date_long(d.completed_at, self._de),
@@ -144,8 +146,10 @@ class _ModelBuilder:
             "results": [self._result(r) for r in results],
             "impl": {"enabled": has_impl, "items": impl_items, "policy": policy, "gpos": gpo_names,
                      "hints": [{"key": h.key, "count": h.count, "text": h.text} for h in bc.hints(d, self._de)]},
-            "packages": packages, "notes": notes, "scale": [[status, self._l(de, en)] for status, de, en in bc.SCALE],
-            "idFamilies": [list(row) for row in bc.id_families(self._de)], "methodNotes": bc.method_notes(d, self._de),
+            "packages": packages, "notes": notes, "scale": [[e.status, e.text] for e in self._content.scale],
+            "method": {"title": self._content.method_title, "steps": [[s.title, s.text] for s in self._content.steps],
+                       "notes": [*self._content.notes, self._l(*bc.CONFIDENTIAL_NOTE)],
+                       "identifiers": [[r.id, r.meaning] for r in self._content.identifiers], "identifierNotes": list(self._content.identifier_notes)},
             "collectors": [{"collector": c.collector, "read": c.read, "notFound": c.not_found, "failed": c.failed} for c in d.collectors],
             "excluded": {"level": b.excluded_by_level, "role": b.excluded_by_role, "version": b.excluded_by_version},
         }
@@ -207,7 +211,7 @@ class _ModelBuilder:
             "actual": l("Ist", "Actual"), "implementation": l("Umsetzung", "Implementation"), "gpo": l("Gruppenrichtlinie", "Group Policy"), "source": l("Quelle des Werts", "Source of the value"),
             "note": l("Hinweis", "Note"), "recommendation": l("Empfehlung", "Recommendation"), "confidence": l("Zuordnung", "Attribution"),
             "prev": l("Vorherige Einstellung", "Previous setting"), "next": l("Nächste Einstellung", "Next setting"), "close": l("Schließen", "Close"),
-            "description": l("Beschreibung", "Description"), "why": l("Warum", "Why"), "impact": l("Auswirkung", "Impact"), "controls": l("CIS Controls v8.1", "CIS Controls v8.1"),
+            "description": l("Beschreibung", "Description"), "why": l("Warum", "Why"), "impact": l("Auswirkung", "Impact"), "controls": self._content.controls_label or l("Kontrollen", "Controls"),
             "implDetails": l("Wie der Wert gesetzt ist", "How the value is set"), "basis": l("Grundlage", "Basis"), "precedence": l("Rang", "Precedence"), "linkedTo": l("Verknüpft mit", "Linked to"),
             "overridden": l("Weitere Quelle mit anderem Wert", "Another source with a different value"), "areaLabel": l("Bereich", "Area"),
             "scope": l("Bereich", "Area"), "openSettings": l("Offene Einstellungen", "Open settings"), "noOpen": l("Keine offene Einstellung.", "No open setting."),
@@ -230,12 +234,7 @@ class _ModelBuilder:
                           "The open settings (deviation or not configured) are grouped by where they have to be changed. The packages show where to change something; they do not rank what to do first."),
             "noPackages": l("Es gibt keine offenen Einstellungen.", "There are no open settings."), "showSettings": l("Einstellungen anzeigen", "Show settings"),
             "openInList": l("In der Liste öffnen", "Open in the list"),
-            "methodSteps": l("Durchführung des Baseline-Checks", "How the baseline check is performed"),
-            "step1": l("Vorbereitung|Rechner und Baseline festgelegt, Start mit Administratorrechten", "Preparation|Computer and baseline chosen, run as administrator"),
-            "step2": l("Datenerhebung|Nur lesend: Registry, Sicherheits- und Überwachungsrichtlinie, Richtliniendateien", "Collection|Read only: registry, security and audit policy, policy files"),
-            "step3": l("Analyse|Einstellungen der Baseline gegen die Werte in Kraft", "Analysis|Settings of the baseline against the values in force"),
-            "step4": l("Bewertung|Nach Schwere gewichtete Konformität, Umsetzung je Einstellung", "Rating|Conformity weighted by severity, implementation per setting"),
-            "step5": l("Bericht|Abweichungen, Maßnahmenpakete nach Gruppenrichtlinie, Anhang", "Report|Deviations, work packages by Group Policy object, appendix"),
+            "methodSteps": l("Durchführung", "Procedure"),
             "ratingScale": l("Bewertungsskala", "Rating scale"), "interpretation": l("Hinweise zur Interpretation", "Notes on interpretation"),
             "idTable": l("Kennungen der Einstellungen", "Setting identifiers"), "idColumn": l("Kennung", "Identifier"), "idMeaning": l("Bedeutung", "Meaning"),
             "runInfo": l("Angaben zum Lauf", "About this run"), "contact": l("Kontakt", "Contact"), "notes": l("Hinweise der Datenerhebung", "Collection warnings"),

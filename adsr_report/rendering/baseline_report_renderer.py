@@ -57,6 +57,8 @@ class _Builder(PageBuilder):
         for r in bc.sort_results(self._b.results):
             self._by_area.setdefault(r.area, []).append(r)
         self._has_impl = data.has_implementation
+        #: the texts of the scanner (reportContent; for an older file the texts the renderer showed before layout 1.4)
+        self._content = bc.report_content(data, self._de)
 
     # ------------------------------------------------------------------ helpers
 
@@ -145,7 +147,8 @@ class _Builder(PageBuilder):
             branding = self._assets.branding
             self._w('<div class="spectrum"></div><div class="crop tl"></div><div class="crop br"></div>')
             self._w('<div class="page-body"><div class="cover-top"><div>')
-            self._w('<div class="kicker">Windows Security Baseline</div>')
+            if self._content.subject:
+                self._w('<div class="kicker">', esc(self._content.subject), "</div>")
             if self._part is ReportPart.APPENDIX:
                 self._w('<h1 class="cover-title">', self._l("Technischer<br>Anhang", "Technical<br>appendix"), "</h1>")
             else:
@@ -171,8 +174,8 @@ class _Builder(PageBuilder):
             meta(self._l("Modus", "Mode"), mode + (self._l(" · Administrator", " · administrator") if d.elevated else self._l(" · ohne Administratorrechte", " · not elevated")))
             meta(self._l("Einstufung", "Classification"), self._l("Vertraulich", "Confidential"))
             self._w("</table></div></div>")
-            self._w('<div class="cover-bottom"><div class="claim">',
-                    esc(self._l("Wissen, wo Ihr Rechner steht", "Know where your computer stands")), "<i>.</i></div>",
+            claim = self._content.claim.rstrip(".")
+            self._w('<div class="cover-bottom"><div class="claim">', esc(claim), "<i>.</i>" if claim else "", "</div>",
                     '<img class="logo" alt="', esc(branding.company), '" src="', self._assets.logo, '"></div></div>')
             self._w('<div class="page-foot"><span>', self._l("Vertraulich", "Confidential"), "</span><span>",
                     esc(f"{self._report_title.upper()} · {self._customer}"), "</span></div>")
@@ -421,31 +424,30 @@ class _Builder(PageBuilder):
         l = self._l
         d = self._data
         self._begin_chapter(self._chapter_number(), l("Methodik", "Method"), None, None, stacked=True)
-        self._w('<div class="subhead">', l("Durchführung des Baseline-Checks", "How the baseline check is performed"), '</div><div class="steps">')
-
-        def step(n: int, title: str, text: str, on: bool) -> None:
-            self._w('<div class="step', " on" if on else "", '"><div class="b">', n, "</div><h4>", esc(title), "</h4><p>", esc(text), "</p></div>")
-
-        def scale(css: str, title: str, text: str) -> None:
-            self._w('<li><span class="sq ', css, '"></span><span><b>', esc(title), "</b> — ", esc(text), "</span></li>")
-
-        step(1, l("Vorbereitung", "Preparation"), l("Rechner und Baseline festgelegt, Start mit Administratorrechten", "Computer and baseline chosen, run as administrator"), False)
-        step(2, l("Datenerhebung", "Collection"), l("Nur lesend: Registry, Sicherheits- und Überwachungsrichtlinie, Richtliniendateien", "Read only: registry, security and audit policy, policy files"), False)
-        step(3, l("Analyse", "Analysis"), self._p(self._b.summary.total, "1 Einstellung der Baseline", "{n} Einstellungen der Baseline", "1 setting of the baseline", "{n} settings of the baseline"), False)
-        step(4, l("Bewertung", "Rating"), l("Nach Schwere gewichtete Konformität, Umsetzung je Einstellung", "Conformity weighted by severity, implementation per setting"), False)
-        step(5, l("Bericht", "Report"), l("Abweichungen, Maßnahmenpakete nach Gruppenrichtlinie, technischer Anhang", "Deviations, work packages by Group Policy object, technical appendix"), True)
-        self._w('</div><div class="two"><div class="box scale"><div class="t">', l("Bewertungsskala", "Rating scale"), "</div><ul>")
-        for status, de, en in bc.SCALE:
-            scale(status, bc.status_label(status, self._de), l(de, en))
+        c = self._content
+        if c.method_title:
+            self._w('<div class="subhead">', esc(c.method_title), "</div>")
+        if c.steps:
+            self._w('<div class="steps">')
+            for n, s in enumerate(c.steps, start=1):
+                self._w('<div class="step', " on" if n == len(c.steps) else "", '"><div class="b">', n, "</div><h4>", esc(s.title), "</h4><p>", esc(s.text), "</p></div>")
+            self._w("</div>")
+        self._w('<div class="two"><div class="box scale"><div class="t">', l("Bewertungsskala", "Rating scale"), "</div><ul>")
+        for entry in c.scale:
+            self._w('<li><span class="sq ', entry.status, '"></span><span><b>', esc(bc.status_label(entry.status, self._de)), "</b> — ", esc(entry.text), "</span></li>")
         self._w('</ul></div><div class="box notes"><div class="t">', l("Hinweise zur Interpretation", "Notes on interpretation"), "</div><ul>")
-        for note in bc.method_notes(d, self._de):
+        for note in (*c.notes, l(*bc.CONFIDENTIAL_NOTE)):
             self._w("<li>", esc(note), "</li>")
         self._w("</ul></div></div>")
-        self._w('<div class="box ids"><div class="t">', l("Kennungen der Einstellungen", "Setting identifiers"), '</div><table class="id-table"><thead><tr><th>', l("Kennung", "Identifier"), "</th><th>",
-                l("Bedeutung", "Meaning"), "</th></tr></thead><tbody>")
-        for ids, text in bc.id_families(self._de):
-            self._w('<tr><td class="mono">', esc(ids), "</td><td>", esc(text), "</td></tr>")
-        self._w("</tbody></table></div>")
+        if c.identifiers:
+            self._w('<div class="box ids"><div class="t">', l("Kennungen der Einstellungen", "Setting identifiers"), '</div><table class="id-table"><thead><tr><th>', l("Kennung", "Identifier"), "</th><th>",
+                    l("Bedeutung", "Meaning"), "</th></tr></thead><tbody>")
+            for row in c.identifiers:
+                self._w('<tr><td class="mono">', esc(row.id), "</td><td>", esc(row.meaning), "</td></tr>")
+            self._w("</tbody></table>")
+            for note in c.identifier_notes:
+                self._w('<p class="id-note">', esc(note), "</p>")
+            self._w("</div>")
         if d.collectors:
             self._w('<div class="box ids"><div class="t">', l("Gelesene Werte je Datensammler", "Values read per collector"), '</div><table class="data-table tight"><thead><tr><th>',
                     l("Datensammler", "Collector"), '</th><th class="num">', l("gelesen", "read"), '</th><th class="num">', l("nicht gefunden", "not found"), '</th><th class="num">', l("fehlgeschlagen", "failed"), "</th></tr></thead><tbody>")
@@ -516,7 +518,8 @@ class _Builder(PageBuilder):
         if text:
             self._w('<div class="md">', esc(text), "</div>")
         if r.controls:
-            self._w('<div class="refs">CIS Controls v8.1: ', esc(", ".join(r.controls)), "</div>")
+            label = self._content.controls_label
+            self._w('<div class="refs">', esc(f"{label}: " if label else ""), esc(", ".join(r.controls)), "</div>")
         self._w("</div></div>")
 
     # ------------------------------------------------------------------ closing page
@@ -526,7 +529,7 @@ class _Builder(PageBuilder):
             l = self._l
             b = self._assets.branding
             self._w('<div class="spectrum"></div><div class="page-body"><div><div class="kicker">', esc(self._report_title), "</div>")
-            self._w('<div class="statement">', esc(l("Kennen.", "Know.")), "<br>", esc(l("Schützen.", "Protect.")), "<br><span>", esc(l("Ihre Rechner.", "Your computers.")), "</span></div></div>")
+            self._w('<div class="statement">', esc(l("Kennen.", "Know.")), "<br>", esc(l("Schützen.", "Protect.")), "<br><span>", esc(self._content.closing), "</span></div></div>")
             self._w('<div class="closing-foot"><div><div class="k">', l("Adresse", "Address"), "</div>", esc(b.company))
             for line in b.address:
                 self._w("<br>", esc(line))

@@ -520,7 +520,7 @@ class MethodPageAndPlanTests(unittest.TestCase):
         self.assertIn("Kennungen der Prüfungen", report)
         self.assertIn("Prüfungen aus den Risk Packs 51–90", report)
         self.assertIn("Missbrauchsklassen der AD-Zertifikatdienste (ESC10–ESC16)", report)
-        families = dashboard_model(testdata("en"))["idFamilies"]
+        families = dashboard_model(testdata("en"))["method"]["identifiers"]
         self.assertEqual(6, len(families))
         self.assertIn(["CP-AD-nnn", "Checks from the Risk Packs 51–90"], families)
         self.assertIn("Check identifiers", ReportRenderer().render(testdata("en")))

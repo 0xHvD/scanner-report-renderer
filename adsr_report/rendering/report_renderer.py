@@ -97,7 +97,9 @@ class _Builder(PageBuilder):
         self._results: dict[str, Finding] = {}
         for f in report.findings:
             self._results.setdefault(f.definition.id.upper(), f)
-        self._notes = content.collective_notes(self._results.values(), self._de)
+        #: the texts of the scanner (reportContent; for an older file the texts the renderer showed before layout 3.4)
+        self._content = content.report_content(report, self._de)
+        self._notes = content.collective_notes_of(self._content)
         # the column "partly assessed" of the counters only appears when the file has such a check
         self._has_partial = any(f.status == DisplayStatus.PARTIAL for f in self._results.values())
 
@@ -215,7 +217,8 @@ class _Builder(PageBuilder):
             branding = self._assets.branding
             self._w('<div class="spectrum"></div><div class="crop tl"></div><div class="crop br"></div>')
             self._w('<div class="page-body"><div class="cover-top"><div>')
-            self._w('<div class="kicker">Active Directory Security</div>')
+            if self._content.subject:
+                self._w('<div class="kicker">', esc(self._content.subject), "</div>")
             if self._part is ReportPart.APPENDIX:
                 self._w('<h1 class="cover-title">', self._l("Technischer<br>Anhang", "Technical<br>appendix"), "</h1>")
                 self._w('<div class="accent-bar"></div>')
@@ -244,8 +247,8 @@ class _Builder(PageBuilder):
             meta(self._l("Modus", "Mode"), mode)
             meta(self._l("Einstufung", "Classification"), self._l("Vertraulich", "Confidential"))
             self._w("</table></div></div>")
-            self._w('<div class="cover-bottom"><div class="claim">',
-                    esc(self._l("Wissen, wo Ihr Active Directory steht", "Know where your Active Directory stands")), "<i>.</i></div>",
+            claim = self._content.claim.rstrip(".")
+            self._w('<div class="cover-bottom"><div class="claim">', esc(claim), "<i>.</i>" if claim else "", "</div>",
                     '<img class="logo" alt="', esc(branding.company), '" src="', self._assets.logo, '"></div></div>')
             self._w('<div class="page-foot"><span>', self._l("Vertraulich", "Confidential"), "</span><span>",
                     esc(f"{self._title.upper()} · {self._customer}"), "</span></div>")
@@ -498,8 +501,8 @@ class _Builder(PageBuilder):
         self._w('<p class="lead">', esc(l(
             f"Die offenen Befunde sind zu Arbeitspaketen mit gemeinsamer Ursache zusammengefasst und in drei Phasen geordnet: zuerst Wege zur Übernahme der Domäne, dann die Angriffsfläche, zuletzt Härtung und Betrieb. Der Index nach jedem Paket zeigt die Wirkung (heute {plan.index_now}).",
             f"The open findings are grouped into work packages with a common cause and ordered in three phases: first the paths to domain takeover, then the attack surface, finally hardening and operations. The index after each package shows the effect (today {plan.index_now}).")), "</p>")
-        if any(p.packages for p in plan.phases):
-            self._w('<p class="plan-note">', esc(content.plan_cap_note(plan, self._de)), "</p>")
+        if any(p.packages for p in plan.phases) and self._content.plan_note:
+            self._w('<p class="plan-note">', esc(self._content.plan_note), "</p>")
         self._w('<div class="plan-row head"><span>', l("Phase", "Phase"), "</span><span>", l("Arbeitspaket", "Work package"), "</span><span>",
                 l("Verantwortlich", "Owner"), "</span><span>", l("Aufwand", "Effort"), "</span><span>", l("Befunde", "Findings"), "</span><span>",
                 l("Index danach", "Index after"), "</span></div>")
@@ -514,57 +517,34 @@ class _Builder(PageBuilder):
     # ------------------------------------------------------------------ method
 
     def _method_chapter(self) -> None:
+        """The method chapter: the steps, the rating scale, the notes and the identifiers come from the scanner (reportContent); the
+        renderer adds its notes on the appendix and on confidentiality."""
         l = self._l
-        report = self._report
+        c = self._content
         self._begin_chapter(self._chapter_number(), l("Methodik", "Method"), None, None, stacked=True)
-        self._w('<div class="subhead">', l("Durchführung des AD-Security-Checks", "How the AD security check is performed"), '</div><div class="steps">')
-
-        def step(n: int, title: str, text: str, on: bool) -> None:
-            self._w('<div class="step', " on" if on else "", '"><div class="b">', n, "</div><h4>", esc(title), "</h4><p>", esc(text), "</p></div>")
-
-        def scale(css: str, title: str, text: str) -> None:
-            self._w('<li><span class="sq ', css, '"></span><span><b>', esc(title), "</b> — ", esc(text), "</span></li>")
-
-        def note(text: str) -> None:
-            self._w("<li>", esc(text), "</li>")
-
-        total, count = len(report.findings), len(self._areas)
-        step(1, l("Vorbereitung", "Preparation"), l("Festlegung von Domäne, Profil und Prüfkonto; Abstimmung mit dem SOC", "Domain, profile and reading account agreed; SOC informed"), False)
-        step(2, l("Datenerhebung", "Collection"), l("Ausschließlich lesender Zugriff auf LDAP und SYSVOL, optional Registry der DCs und CAs", "Read-only access to LDAP and SYSVOL, optionally the registry of DCs and CAs"), False)
-        step(3, l("Analyse", "Analysis"), self._p(total, "1 automatisierter Check", "{n} automatisierte Checks", "1 automated check", "{n} automated checks") +
-             self._p(count, " in 1 Prüfgebiet", " in {n} Prüfgebieten", " in 1 audit area", " in {n} audit areas"), False)
-        step(4, l("Bewertung", "Rating"), l("CVSS-gewichteter Index je Prüfgebiet und gesamt, Angriffspfade zu Tier 0", "CVSS weighted index per audit area and overall, attack paths to Tier 0"), False)
-        step(5, l("Bericht", "Report"), l("Befunde, Maßnahmenplan und manuelle Prüfpunkte", "Findings, action plan and manual review items"), True)
-        self._w('</div><div class="two"><div class="box scale"><div class="t">', l("Bewertungsskala", "Rating scale"), "</div><ul>")
-        for status, de, en in content.SCALE:
-            scale(status, content.status_label(status, self._de), l(de, en))
+        if c.method_title:
+            self._w('<div class="subhead">', esc(c.method_title), "</div>")
+        if c.steps:
+            self._w('<div class="steps">')
+            for n, s in enumerate(c.steps, start=1):
+                self._w('<div class="step', " on" if n == len(c.steps) else "", '"><div class="b">', n, "</div><h4>", esc(s.title), "</h4><p>", esc(s.text), "</p></div>")
+            self._w("</div>")
+        self._w('<div class="two"><div class="box scale"><div class="t">', l("Bewertungsskala", "Rating scale"), "</div><ul>")
+        for entry in c.scale:
+            self._w('<li><span class="sq ', entry.status, '"></span><span><b>', esc(content.status_label(entry.status, self._de)), "</b> — ", esc(entry.text), "</span></li>")
         self._w('</ul></div><div class="box notes"><div class="t">', l("Hinweise zur Interpretation", "Notes on interpretation"), "</div><ul>")
-        note(l(*content.INDEX_NOTE))
-        note(l("Nicht bewertbare und nicht zutreffende Checks fließen nicht in den Index ein.",
-               "Checks that are not assessable or not applicable do not count towards the index."))
-        note(l(*content.UNRATED_NOTE))
-        note(l("Betroffene Objekte, Risiko und Maßnahmen je Befund stehen im technischen Anhang, der als separate Datei ausgegeben wird.",
-               "Affected objects, risk and remediation of each finding are in the technical appendix, which is written as a separate file."))
-        note(l("Konzepte, Prozesse und der installierte Patch-Stand sind im Verzeichnis nicht sichtbar; sie stehen als manuelle Prüfpunkte im jeweiligen Kapitel.",
-               "Concepts, processes and the installed patch level are not visible in the directory; they are listed as manual review items in each chapter."))
-        if report.passive:
-            note(l("Passiver Modus: Prüfungen, die eine Verbindung zu einzelnen Servern benötigen, wurden übersprungen.", "Passive mode: checks that need a connection to individual servers were skipped."))
-        if len(report.collection_warnings) > 0:
-            note(self._p(len(report.collection_warnings),
-                         "1 Hinweis der Datenerhebung (z. B. ein nicht lesbarer Bereich) liegt in der Befund-JSON vor.",
-                         "{n} Hinweise der Datenerhebung (z. B. nicht lesbare Bereiche) liegen in der Befund-JSON vor.",
-                         "1 collection warning (for example an unreadable part) is listed in the findings JSON.",
-                         "{n} collection warnings (for example unreadable parts) are listed in the findings JSON."))
-        note(l("Die Ergebnisse spiegeln den Stand zum Zeitpunkt der Erhebung wider und sind vertraulich zu behandeln.", "The results reflect the state at the time of collection and are confidential."))
+        for note in (*c.notes, l(*content.APPENDIX_NOTE), l(*content.CONFIDENTIAL_NOTE)):
+            self._w("<li>", esc(note), "</li>")
         self._w("</ul></div></div>")
-        self._w('<div class="box ids"><div class="t">', l("Kennungen der Prüfungen", "Check identifiers"), '</div><table class="id-table"><thead><tr><th>',
-                l("Kennung", "Identifier"), "</th><th>", l("Bedeutung", "Meaning"), "</th></tr></thead><tbody>")
-        for ids, text in content.id_families(self._de):
-            self._w('<tr><td class="mono">', esc(ids), "</td><td>", esc(text), "</td></tr>")
-        self._w("</tbody></table>")
-        if (conflict := content.baseline_conflict_note(self._results.keys(), self._de)) is not None:
-            self._w('<p class="id-note">', esc(conflict), "</p>")
-        self._w("</div>")
+        if c.identifiers:
+            self._w('<div class="box ids"><div class="t">', l("Kennungen der Prüfungen", "Check identifiers"), '</div><table class="id-table"><thead><tr><th>',
+                    l("Kennung", "Identifier"), "</th><th>", l("Bedeutung", "Meaning"), "</th></tr></thead><tbody>")
+            for row in c.identifiers:
+                self._w('<tr><td class="mono">', esc(row.id), "</td><td>", esc(row.meaning), "</td></tr>")
+            self._w("</tbody></table>")
+            for note in c.identifier_notes:
+                self._w('<p class="id-note">', esc(note), "</p>")
+            self._w("</div>")
         self._end_chapter()
 
     # ------------------------------------------------------------------ appendix
@@ -649,7 +629,7 @@ class _Builder(PageBuilder):
             b = self._assets.branding
             self._w('<div class="spectrum"></div><div class="page-body"><div><div class="kicker">', esc(self._title), "</div>")
             self._w('<div class="statement">', esc(l("Kennen.", "Know.")), "<br>", esc(l("Schützen.", "Protect.")), "<br><span>",
-                    esc(l("Ihr Active Directory.", "Your directory.")), "</span></div></div>")
+                    esc(self._content.closing), "</span></div></div>")
             self._w('<div class="closing-foot"><div><div class="k">', l("Adresse", "Address"), "</div>", esc(b.company))
             for line in b.address:
                 self._w("<br>", esc(line))

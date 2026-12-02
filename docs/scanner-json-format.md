@@ -1,7 +1,7 @@
 # Findings-JSON für den r-tec Security Renderer: Format für Scanner
 
 Wer einen Scanner baut, dessen Ergebnis als **Bericht, Anhang und Dashboard** erscheinen soll, schreibt eine JSON-Datei in diesem Format. Der Renderer
-liest nur diese Datei. Stand: Layout **3.3** (Befund-Scanner) und **1.3** (Baseline-Scanner). Alles hier ist aus dem Reader des Renderers abgeleitet und
+liest nur diese Datei. Stand: Layout **3.4** (Befund-Scanner) und **1.4** (Baseline-Scanner). Alles hier ist aus dem Reader des Renderers abgeleitet und
 mit den Beispielen unten gegen ihn geprüft (`python -m adsr_report <datei>` erzeugt alle drei Dokumente).
 
 ## 1. Grundregeln
@@ -9,7 +9,7 @@ mit den Beispielen unten gegen ihn geprüft (`python -m adsr_report <datei>` erz
 * **Eine Datei = ein Lauf**, UTF-8, Name `<name>-Findings.json`. Die Dokumente heißen `<name>-Report.html`, `-Appendix.html` (de: `-Anhang.html`) und `-Dashboard.html`.
 * **Zwei Dokumentarten**, der Renderer erkennt sie am Inhalt: **A** hat `findings` (Prüfungen mit Ergebnis), **B** hat `baselines` und kein `findings` (ein Rechner gegen
   eine Referenz-Baseline).
-* **Der Scanner liefert alles fertig.** Index, Note, Zähler, Management-Summary-Text, Titel und alle Texte stehen in der Datei, und zwar in **einer Sprache**
+* **Der Scanner liefert alles fertig.** Index, Note, Zähler, Management-Summary-Text, Titel, die Texte des Deckblatts und der Methodik (`reportContent`, Abschnitt 2a) und alle übrigen Texte stehen in der Datei, und zwar in **einer Sprache**
   (`metadata.language`: `en` oder `de`). Der Renderer rechnet und formuliert nichts, er übersetzt nur seine eigenen Beschriftungen und leitet aus
   `outcome` und `assessment` den Anzeigestatus ab.
 * **Pflicht** heißt: fehlt der Schlüssel, bricht der Renderer mit Exit-Code 1 ab. **Empf.** (empfohlen) heißt: technisch optional, ohne ihn ist Bericht oder Dashboard
@@ -24,7 +24,7 @@ mit den Beispielen unten gegen ihn geprüft (`python -m adsr_report <datei>` erz
 
 | Feld | Pflicht | Inhalt |
 | --- | --- | --- |
-| `schemaVersion` | **ja** | `"3.3"` (A) oder `"1.3"` (B) |
+| `schemaVersion` | **ja** | `"3.4"` (A) oder `"1.4"` (B) |
 | `tool` | **ja** (A: Objekt muss da sein, `{}` genügt) | wer die Datei schrieb |
 | `tool.product` | empf. | Name der Produktfamilie, z. B. `r-tec Security Scanner`; steht auf dem Deckblatt vor dem Toolnamen |
 | `tool.name` | empf. | das Tool, z. B. `AD-Security Scanner` |
@@ -37,7 +37,7 @@ mit den Beispielen unten gegen ihn geprüft (`python -m adsr_report <datei>` erz
 
 ```json
 "metadata": {
-  "schemaVersion": "3.3",
+  "schemaVersion": "3.4",
   "reportTitle": "Example Security Check",
   "tool": { "product": "Example Security Suite", "name": "Example Scanner", "version": "v1.2.0" },
   "domain": "example.invalid",
@@ -46,9 +46,52 @@ mit den Beispielen unten gegen ihn geprüft (`python -m adsr_report <datei>` erz
 }
 ```
 
+## 2a. Texte des Scanners: `reportContent` (beide Arten, ab 3.4 / 1.4)
+
+Alles, was nur für **diesen** Scanner gilt und nicht aus den Befunden folgt, schreibt der Scanner in den Block `reportContent` auf oberster Ebene (neben `metadata`),
+in der Sprache der Datei. Der Renderer zeigt die Texte so, wie sie dastehen, und formuliert nichts davon selbst. Jedes Feld ist optional; was fehlt oder leer ist,
+lässt der Renderer weg (kein Ersatztext). Eine Datei ab Layout 3.4 / 1.4 **ohne** den Block hat also kein Deckblatt-Motto, keinen Ablauf und keine Kennungstabelle.
+Nur Dateien älterer Layouts (bis 3.3 / 1.3) bekommen die Texte, die der Renderer früher fest eingebaut hatte (AD-Security Scanner bzw. Baseline-Security Scanner).
+
+| Feld | Inhalt | wo es erscheint |
+| --- | --- | --- |
+| `subject` | Thema des Scanners, z. B. `Active Directory Security` | Zeile über dem Titel auf dem Deckblatt (Bericht und Anhang), Seitenleiste des Dashboards |
+| `claim` | Motto ohne Schlusspunkt, z. B. `Know where your Active Directory stands` (der Renderer setzt den farbigen Punkt) | Fuß des Deckblatts |
+| `closing` | dritte Zeile der Schlussseite nach „Know. Protect.“, z. B. `Your directory.` | Schlussseite |
+| `method.title` | Überschrift des Ablaufs, z. B. `How the AD security check is performed` | Methodik (Bericht, Dashboard) |
+| `method.steps[]` | `{ title, text }`, in dieser Reihenfolge nummeriert; der letzte Schritt wird hervorgehoben. Zahlen (z. B. „160 automated checks in 13 audit areas“) schreibt der Scanner ein | Methodik |
+| `method.scale[]` | `{ status, text }`: was jeder Status bei diesem Scanner bedeutet; die Beschriftung des Status ist die des Renderers. A: `pass`, `warn`, `fail`, `accepted`, `partial`, `notAssessable`, `notApplicable`; B: die Werte von `results[].status` (`Compliant`, `Deviates`, `NotConfigured`, `Accepted`, `Manual`, `NotAssessable`, `NotApplicable`). Ein unbekannter Status wird weggelassen | Bewertungsskala |
+| `method.notes[]` | Hinweise zur Interpretation (Index, Note, Ausnahmen, Modus des Laufs …). Der Renderer hängt seine eigenen an: den Verweis auf den technischen Anhang (A, Bericht) und „The results reflect the state at the time of collection and are confidential.“ | Hinweise zur Interpretation |
+| `method.identifiers[]` | `{ id, meaning }`: Kennungsfamilien der Prüfungen; sinnvollerweise nur die, die im Lauf vorkommen. Leer: keine Kennungstabelle | Kennungen der Prüfungen / Einstellungen |
+| `method.identifierNotes[]` | Hinweise unter der Kennungstabelle (z. B. widersprüchliche Sollwerte zweier Baselines) | unter der Tabelle |
+| `collectiveNotes[]` | nur A: `{ ids, text }`: ein Hinweis für mehrere Befunde, die aus demselben Grund nicht bewertet werden konnten. Die Befunde bleiben einzeln; im Bericht stehen sie zusammen, mit dem Hinweis | Kapitel, Dashboard |
+| `planNote` | nur A: Hinweis unter dem Maßnahmenplan (z. B. warum der Index trotz Paket gleich bleibt) | Maßnahmenplan |
+| `controlsLabel` | nur B: Name des Kontrollrahmens von `results[].controls`, z. B. `CIS Controls v8.1`. Leer: die Kontrollen stehen ohne Beschriftung da | Anhang, Dashboard |
+
+Zusätzlich bei Art B (1.4): **`results[].recommendation`**: was für diese Einstellung zu tun ist, vom Scanner aus der Umsetzung formuliert (Gruppenrichtlinie, lokaler Wert, MDM …);
+`""`, wenn nichts zu tun ist. Fehlt das Feld (älteres Layout), baut der Renderer die Empfehlung wie bisher selbst.
+
+```json
+"reportContent": {
+  "subject": "Example Security",
+  "claim": "Know where your web servers stand",
+  "closing": "Your web servers.",
+  "method": {
+    "title": "How the example check is performed",
+    "steps": [ { "title": "Collection", "text": "Read-only HTTP requests" }, { "title": "Report", "text": "Findings and action plan" } ],
+    "scale": [ { "status": "pass", "text": "Requirement fully implemented." }, { "status": "fail", "text": "Requirement not implemented." } ],
+    "notes": [ "The index is the share of passed checks." ],
+    "identifiers": [ { "id": "X-nnn", "meaning": "Checks of the example scanner" } ],
+    "identifierNotes": []
+  },
+  "collectiveNotes": [],
+  "planNote": ""
+}
+```
+
 ## 3. Art A: Befund-Scanner (Layout 3.x)
 
-Oberste Ebene: `metadata`, `posture`, `auditAreas`, `actionPlan`, `findings` (alle **Pflicht**) und `managementSummary` (empf.).
+Oberste Ebene: `metadata`, `posture`, `auditAreas`, `actionPlan`, `findings` (alle **Pflicht**), `managementSummary` und `reportContent` (empf., Abschnitt 2a).
 
 | Block | Felder |
 | --- | --- |
@@ -112,7 +155,7 @@ Der Scanner sollte dieselbe Skala benutzen.
 
 ```json
 {
-  "metadata": { "schemaVersion": "3.3", "reportTitle": "Example Security Check",
+  "metadata": { "schemaVersion": "3.4", "reportTitle": "Example Security Check",
                 "tool": { "product": "Example Security Suite", "name": "Example Scanner", "version": "v1.2.0" },
                 "domain": "example.invalid", "completedAt": "2026-11-26T09:30:00+00:00", "language": "en" },
   "managementSummary": { "grade": "D", "text": "One of two checks failed; the exposed admin interface is the most urgent." },
@@ -142,7 +185,7 @@ Der Scanner sollte dieselbe Skala benutzen.
 
 ## 4. Art B: Baseline-Scanner (Layout 1.x)
 
-Ein Rechner, **eine** Baseline: `baselines[]` hat genau einen Eintrag, sonst Fehler. Oberste Ebene: `metadata` und `baselines`.
+Ein Rechner, **eine** Baseline: `baselines[]` hat genau einen Eintrag, sonst Fehler. Oberste Ebene: `metadata`, `baselines` und `reportContent` (empf., Abschnitt 2a).
 
 | Block | Felder |
 | --- | --- |
@@ -155,7 +198,7 @@ Ein Rechner, **eine** Baseline: `baselines[]` hat genau einen Eintrag, sonst Feh
 
 **`results[]`:** `id`, `area`, `title`, `severity` (`High` · `Medium` · `Low`, Standard `Low`), `status`, `expected` (Sollwert), `actual` (Istwert), `controls` (`string[]`, z. B. CIS Controls): alle empf.
 `area` muss **genau** dem `name` eines Bereichs in `areas[]` entsprechen, sonst erscheint die Einstellung in keinem Kapitel. Optional: `cisId`, `profile`, `note`, `source` `{ collector, path, name, type, note }`,
-`explanation` `{ title, description, why, impact }`, `implementation` (wie umgesetzt: `kind` = `GroupPolicy` · `LocalPolicy` · `Mdm` · `LocalSetting` · `Default` · `Unknown`; fließt nie in den Index ein).
+`recommendation` (was zu tun ist, `""` wenn nichts; ab 1.4), `explanation` `{ title, description, why, impact }`, `implementation` (wie umgesetzt: `kind` = `GroupPolicy` · `LocalPolicy` · `Mdm` · `LocalSetting` · `Default` · `Unknown`; fließt nie in den Index ein).
 
 | `status` | Anzeige | zählt |
 | --- | --- | --- |
@@ -165,7 +208,7 @@ Ein Rechner, **eine** Baseline: `baselines[]` hat genau einen Eintrag, sonst Feh
 
 ```json
 {
-  "metadata": { "schemaVersion": "1.3", "reportTitle": "Baseline Check",
+  "metadata": { "schemaVersion": "1.4", "reportTitle": "Baseline Check",
                 "tool": { "product": "Example Security Suite", "name": "Example Baseline Scanner", "version": "v1.2.0" },
                 "language": "en", "startedAt": "2026-11-26T09:00:00+00:00", "completedAt": "2026-11-26T09:02:00+00:00",
                 "host": { "name": "PC-0815", "domain": "example.invalid", "joined": true, "role": "workstation" },
@@ -179,9 +222,9 @@ Ein Rechner, **eine** Baseline: `baselines[]` hat genau einen Eintrag, sonst Feh
     "areas": [{ "name": "Account Policies", "assessed": 2, "compliant": 1, "deviates": 1, "compliancePercent": 50 }],
     "results": [
       { "id": "B-001", "area": "Account Policies", "title": "Minimum password length", "severity": "High", "status": "Deviates",
-        "expected": ">= 14", "actual": "8", "controls": [] },
+        "expected": ">= 14", "actual": "8", "controls": [], "recommendation": "Set the minimum password length by Group Policy. Expected: >= 14." },
       { "id": "B-002", "area": "Account Policies", "title": "Password history", "severity": "Low", "status": "Compliant",
-        "expected": ">= 24", "actual": "24", "controls": [] }
+        "expected": ">= 24", "actual": "24", "controls": [], "recommendation": "" }
     ]
   }]
 }
@@ -197,16 +240,14 @@ Ein Rechner, **eine** Baseline: `baselines[]` hat genau einen Eintrag, sonst Feh
 
 ## 6. Grenzen (wichtig, wenn der Scanner kein AD- und kein Windows-Scanner ist)
 
-Das **JSON ist generisch**: die Beispiele oben stammen von keinem r-tec-Scanner und werden vollständig gerendert. Einige **feste Texte des Renderers kommen aber nicht aus der Datei** und
-sind für die beiden vorhandenen Scanner geschrieben:
+Das **JSON ist generisch**: die Beispiele oben stammen von keinem r-tec-Scanner und werden vollständig gerendert. Die Texte, die nur für einen Scanner gelten
+(Deckblatt, Schlussseite, Methodik, Kennungen, Sammelhinweise, Beschriftung der Kontrollen, Empfehlung je Einstellung), kommen seit 3.4 / 1.4 aus `reportContent`
+(Abschnitt 2a). Fest im Renderer bleiben die **Struktur** der beiden Arten und ihre Beschriftungen:
 
-* **Art A:** Deckblatt-Aussage („Know where your Active Directory stands“), Kapitel „Methodik“ (Ablauf „AD security check“, Kennungstabelle `PC-…` / `CP-AD-…`, Hinweis auf Tier 0),
-  Infobox „Domain“ und „Profile Advanced/Basic“ (`profile` kennt nur diese zwei).
-* **Art B:** Deckblatt „Windows Security Baseline“, Kapitel „Umsetzung“ und Maßnahmenplan **nach Gruppenrichtlinie**, die Kennungstabelle (`CIS-x.y.z`, `CISW11-x.y.z`),
-  die Beschriftung „CIS Controls v8.1“ bei `controls` und die Hinweise zu Ausschlüssen („wegen des CIS-Levels, der Rolle, der Windows-Version“).
-
-Für Scanner anderer Bereiche (Web, Cloud, Linux, …) müsste der Renderer diese Texte aus der Datei nehmen (etwa `metadata.methodology`, `metadata.coverTagline`) oder aus einem Profil je Produkt.
-Das ist eine Entscheidung für das Format; bis dahin trägt ein fremder Scanner diese Texte mit.
+* **Art A:** Infobox „Domain“ und „Profile Advanced/Basic“ (`profile` kennt nur diese zwei), Modus „Passive (LDAP/SYSVOL)“ bei `passiveMode`, der Einleitungssatz des Maßnahmenplans
+  (drei Phasen, „paths to domain takeover“), die Ansicht der Angriffspfade (`data.attackPaths`, Tier 0) und der Einleitungstext der manuellen Prüfpunkte im Dashboard.
+* **Art B:** Kapitel „Umsetzung“, Maßnahmenpakete **nach Gruppenrichtlinie** und die Hinweise zur Umsetzung (Windows-Standard, MDM, lokale Werte), die Beschriftungen der sechs Arten der
+  Umsetzung und der Grundlagen (`implementation.basis`) sowie die Angaben zu Ausschlüssen im Dashboard („wegen des CIS-Levels, der Rolle, der Windows-Version“).
 
 ## Weiterführend
 

@@ -9,6 +9,7 @@ from decimal import Decimal
 from typing import Any, Optional
 
 from .baseline_model import BaselineData
+from .report_content import parse_report_content
 from .baseline_reader import InvalidBaselineDataError, is_baseline_document, parse_baseline
 from .scan_model import (
     ActionPlan,
@@ -20,6 +21,7 @@ from .scan_model import (
     AuditText,
     CheckOutcome,
     CheckSeverity,
+    DisplayStatus,
     Finding,
     FindingDefinition,
     FindingTable,
@@ -32,6 +34,12 @@ from .scan_model import (
 
 #: The major version of the file layout the renderer understands.
 SUPPORTED_MAJOR_VERSION = 3
+
+#: The status names of reportContent.method.scale and the display status each one shows.
+_SCALE_STATUSES = {
+    "pass": DisplayStatus.PASS, "warn": DisplayStatus.WARN, "fail": DisplayStatus.FAIL, "accepted": DisplayStatus.ACCEPTED,
+    "partial": DisplayStatus.PARTIAL, "notAssessable": DisplayStatus.NOT_ASSESSABLE, "notApplicable": DisplayStatus.NOT_APPLICABLE,
+}
 
 
 class InvalidDataError(Exception):
@@ -119,6 +127,7 @@ def parse(root: Any) -> ScanData:
         report_title=_str(meta, "reportTitle") or profile_title,
         tool_name=tool_name if isinstance(tool_name, str) else "",
         tool_product=tool_product.strip() if isinstance(tool_product, str) else "",
+        report_content=parse_report_content(root, _SCALE_STATUSES),
     )
 
 

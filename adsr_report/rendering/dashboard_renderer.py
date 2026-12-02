@@ -91,7 +91,9 @@ class _ModelBuilder:
         for r in report.findings:
             unique.setdefault(r.definition.id.upper(), r)
         self._unique = list(unique.values())
-        self._notes = content.collective_notes(self._unique, self._de)
+        #: the texts of the scanner (reportContent; for an older file the texts the renderer showed before layout 3.4)
+        self._content = content.report_content(report, self._de)
+        self._notes = content.collective_notes_of(self._content)
 
     def _l(self, de: str, en: str) -> str:
         return de if self._de else en
@@ -112,6 +114,7 @@ class _ModelBuilder:
             "tool": report.tool_name,
             "toolVersion": report.tool_version,
             "title": report.report_title,
+            "subject": self._content.subject,
             "profile": "Basic" if self._profile is ScanProfile.BASIC else "Advanced",
             "profileTitle": report.profile_title,
             "customer": report.domain if _blank(self._options.customer) else self._options.customer,
@@ -238,10 +241,15 @@ class _ModelBuilder:
             "plan": plan_model,
             "notes": notes,
             "groups": [{"key": n.key, "ids": list(n.ids), "text": n.text} for n in self._notes],
-            "planNote": content.plan_cap_note(plan, self._de),
-            "idFamilies": [list(row) for row in content.id_families(self._de)],
-            "baselineNote": content.baseline_conflict_note((f.definition.id for f in self._unique), self._de),
-            "scale": [[status, self._l(de, en)] for status, de, en in content.SCALE],
+            "planNote": self._content.plan_note,
+            "method": {
+                "title": self._content.method_title,
+                "steps": [[s.title, s.text] for s in self._content.steps],
+                "notes": [*self._content.notes, self._l(*content.CONFIDENTIAL_NOTE)],
+                "identifiers": [[r.id, r.meaning] for r in self._content.identifiers],
+                "identifierNotes": list(self._content.identifier_notes),
+            },
+            "scale": [[e.status, e.text] for e in self._content.scale],
         }
 
     def _finding(self, result: Finding, in_profile: set[str]) -> dict[str, Any]:
@@ -479,21 +487,10 @@ class _ModelBuilder:
             "notes": l("Hinweise der Datenerhebung", "Collection notes"),
             "contact": l("Kontakt", "Contact"),
             "simulationBanner": l("Simulation – Demodaten", "Simulation – demo data"),
-            "step1": l("Vorbereitung|Domäne, Profil und Prüfkonto festlegen; SOC informieren", "Preparation|Domain, profile and reading account agreed; SOC informed"),
-            "step2": l("Datenerhebung|Ausschließlich lesender Zugriff auf LDAP und SYSVOL, optional Registry der DCs und CAs", "Collection|Read-only access to LDAP and SYSVOL, optionally the registry of DCs and CAs"),
-            "step3": l("Analyse|Automatisierte Checks je Prüfgebiet", "Analysis|Automated checks per audit area"),
-            "step4": l("Bewertung|CVSS-gewichteter Index je Prüfgebiet und gesamt", "Rating|CVSS weighted index per audit area and overall"),
-            "step5": l("Bericht|Bericht, Anhang, Dashboard und Befund-JSON", "Report|Report, appendix, dashboard and findings JSON"),
-            "note1": l(*content.INDEX_NOTE),
-            "note2": l("Nicht bewertbare und nicht zutreffende Checks fließen nicht in den Index ein.",
-                       "Checks that are not assessable or not applicable do not count towards the index."),
-            "noteUnrated": l(*content.UNRATED_NOTE),
-            "note3": l("Die Ergebnisse spiegeln den Stand zum Zeitpunkt der Erhebung wider und sind vertraulich zu behandeln.", "The results reflect the state at the time of collection and are confidential."),
             "idTable": l("Kennungen der Prüfungen", "Check identifiers"),
             "idColumn": l("Kennung", "Identifier"),
             "idMeaning": l("Bedeutung", "Meaning"),
             "tableView": l("Als Tabelle", "As table"),
             "chartView": l("Als Grafik", "As chart"),
             "index": "Index",
-            "claim": l("Wissen, wo Ihr Active Directory steht", "Know where your Active Directory stands"),
         }

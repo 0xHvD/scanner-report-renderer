@@ -103,7 +103,7 @@
       (count != null ? '<span class="n' + (crit ? ' crit' : '') + '" data-badge="' + route + '">' + count + '</span>' : '') + '</a>';
   }
 
-  var side = '<div class="brand"><div class="kicker">Windows Security Baseline</div><div class="product">' + esc(M.title) + '</div>' +
+  var side = '<div class="brand">' + (M.subject ? '<div class="kicker">' + esc(M.subject) + '</div>' : '') + '<div class="product">' + esc(M.title) + '</div>' +
     '<span class="profile">BASELINE CHECK</span><div class="customer">' + esc(M.customer) + '</div>' +
     '<div class="date">' + esc(M.baseline) + '<br>' + esc(M.date) + '</div></div><nav aria-label="' + esc(L.menu) + '">' +
     navItem('overview', 'overview', L.navOverview) +
@@ -548,18 +548,20 @@
   // ------------------------------------------------------------ views: method
 
   function viewMethod() {
-    var steps = ['step1', 'step2', 'step3', 'step4', 'step5'].map(function (k, i) {
-      var parts = L[k].split('|');
-      return '<div class="step"><div class="b">' + (i + 1) + '</div><h4>' + esc(parts[0]) + '</h4><p>' + esc(parts[1] || '') + '</p></div>';
+    // the steps, the scale, the notes and the identifiers are the texts of the scanner (reportContent)
+    var X = D.method;
+    var steps = X.steps.map(function (s, i) {
+      return '<div class="step"><div class="b">' + (i + 1) + '</div><h4>' + esc(s[0]) + '</h4><p>' + esc(s[1]) + '</p></div>';
     }).join('');
     var row = function (k, v) { return v ? '<tr><td>' + esc(k) + '</td><td>' + esc(v) + '</td></tr>' : ''; };
     var html = head(M.profileTitle, L.navMethod, metaRight()) +
-      '<div class="subhead" style="margin-top:0">' + esc(L.methodSteps) + '</div><div class="steps">' + steps + '</div>' +
+      (steps ? '<div class="subhead" style="margin-top:0">' + esc(X.title || L.methodSteps) + '</div><div class="steps">' + steps + '</div>' : '') +
       '<div class="grid g-12" style="margin-top:10px"><div class="box scale span-6"><div class="t">' + esc(L.ratingScale) + '</div><ul>' +
       D.scale.map(function (s) { return '<li>' + sq(s[0]) + '<span><b>' + esc(L[s[0]]) + '</b> — ' + esc(s[1]) + '</span></li>'; }).join('') + '</ul></div>' +
-      '<div class="box span-6"><div class="t">' + esc(L.interpretation) + '</div><ul>' + D.methodNotes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul></div>' +
-      '<div class="box span-12 ids"><div class="t">' + esc(L.idTable) + '</div><table class="data-table id-table"><thead><tr><th>' + esc(L.idColumn) + '</th><th>' + esc(L.idMeaning) + '</th></tr></thead><tbody>' +
-      D.idFamilies.map(function (r) { return '<tr><td class="mono">' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+      '<div class="box span-6"><div class="t">' + esc(L.interpretation) + '</div><ul>' + X.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul></div>' +
+      (X.identifiers.length ? '<div class="box span-12 ids"><div class="t">' + esc(L.idTable) + '</div><table class="data-table id-table"><thead><tr><th>' + esc(L.idColumn) + '</th><th>' + esc(L.idMeaning) + '</th></tr></thead><tbody>' +
+        X.identifiers.map(function (r) { return '<tr><td class="mono">' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>'; }).join('') + '</tbody></table>' +
+        X.identifierNotes.map(function (n) { return '<p class="id-note">' + esc(n) + '</p>'; }).join('') + '</div>' : '') +
       '<div class="box span-6"><div class="t">' + esc(L.runInfo) + '</div><table class="info-table">' +
       row(L.customer, M.customer) + row(L.computer, M.host) + row(L.domain, M.domain) + row(L.system, M.os) + row(L.role, M.role) + row(L.baseline, M.baseline + ' · ' + L.level + ' ' + M.level) + row(L.date, M.date) +
       row(L.author, M.author) + row(L.mode, M.mode) + row(L.product, M.product) + row(L.version, M.version) + row(L.excluded, (D.excluded.level + D.excluded.role + D.excluded.version) > 0 ?

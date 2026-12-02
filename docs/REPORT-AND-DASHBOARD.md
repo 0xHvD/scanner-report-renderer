@@ -13,14 +13,14 @@ Statusquadrate Rot/Gelb/Grün. Übernommen ist nur die Gestaltung, nicht Inhalt 
 
 | Kapitel | Inhalt |
 | --- | --- |
-| Deckblatt | Titel aus der Datei (`reportTitle`, zum Beispiel „AD Security Advanced Check“), darunter Produkt und Werkzeug aus der Datei (`metadata.tool.product` und `.name`, zum Beispiel „r-tec Security Scanner · AD-Security Scanner“), Kunde, Infobox (Datum, Domäne, Profil, Version als „AD-Security Scanner v0.9.0“ aus `tool.name` und `tool.version`, Autor, Modus, Einstufung), Logo |
+| Deckblatt | Titel aus der Datei (`reportTitle`, zum Beispiel „AD Security Advanced Check“), darunter Produkt und Werkzeug aus der Datei (`metadata.tool.product` und `.name`, zum Beispiel „r-tec Security Scanner · AD-Security Scanner“), Kunde, Infobox (Datum, Domäne, Profil, Version als „AD-Security Scanner v0.9.0“ aus `tool.name` und `tool.version`, Autor, Modus, Einstufung), Logo; Thema über dem Titel und Motto im Fuß aus `reportContent.subject` und `.claim` |
 | 01 Management Summary | Gesamtindex als Ring, Kennzahlen, Einschätzung (Text des Scanners), Radar der Prüfgebiete, Top-Findings |
 | 02 Prüfgebiete im Überblick | Status, Index und Note, Zähler und Kapitelverweis je Prüfgebiet |
 | 03 … | ein Kapitel je Prüfgebiet: Score-Box, Prüfumfang, Befunde (Status, Befund, betroffene Objekte – als Tabelle, wenn die Datei eine hat –, Hinweis zur Erhebung, Empfehlung), erfüllte Anforderungen, manuelle Prüfpunkte als Checkliste; PG13 mit allen Angriffspfaden als Kette bis Tier 0 |
-| Maßnahmenplan | Arbeitspakete in drei Phasen mit Verantwortlichem, Aufwand und Index nach dem Paket; Hinweis, warum ein Paket den Index nicht verändern kann (Deckelung durch offene kritische Befunde) |
-| Methodik | Ablauf, Bewertungsskala, Hinweise zur Interpretation, Kennungen der Prüfungen |
+| Maßnahmenplan | Arbeitspakete in drei Phasen mit Verantwortlichem, Aufwand und Index nach dem Paket; Hinweis, warum ein Paket den Index nicht verändern kann (Deckelung durch offene kritische Befunde; `reportContent.planNote`) |
+| Methodik | Ablauf, Bewertungsskala, Hinweise zur Interpretation, Kennungen der Prüfungen: die Texte des Scanners aus `reportContent.method` (ab Layout 3.4), dazu die Hinweise des Renderers auf den Anhang und die Vertraulichkeit |
 | Anhang | je offenem Befund und je teilweise bewertetem Check mit Befund: betroffene Objekte, Risiko, Hinweis zur Erhebung, Maßnahmen, Referenzen |
-| Schlussseite | Aussage, Adresse und Kontakt aus `adsr_report/resources/branding.json` |
+| Schlussseite | Aussage („Kennen. Schützen.“ und `reportContent.closing`), Adresse und Kontakt aus `adsr_report/resources/branding.json` |
 
 Ein eingebettetes Skript verteilt die Kapitel auf feste Seiten, setzt Fortsetzungsköpfe und nummeriert „n / N“. Ohne Skript bleiben
 die Kapitel als lange Seiten lesbar. Firmendaten und Logo stehen in `adsr_report/resources/`.
@@ -108,7 +108,7 @@ Look. Der Renderer erkennt die Dateiart am Inhalt (`baselines` statt `findings`)
 
 | Kapitel des Berichts | Inhalt |
 | --- | --- |
-| Deckblatt | „Baseline Check“, darunter „r-tec Security Scanner · Baseline-Security Scanner“ (`metadata.tool`), Kunde (Standard: Rechnername), Infobox mit Datum, Rechner, Domäne, System, Rolle, Baseline mit Stufe, Version („Baseline-Security Scanner v0.9.0“), Autor, Modus (Simulation oder Live, mit oder ohne Administratorrechte) |
+| Deckblatt | „Baseline Check“, darunter „r-tec Security Scanner · Baseline-Security Scanner“ (`metadata.tool`), Kunde (Standard: Rechnername), Infobox mit Datum, Rechner, Domäne, System, Rolle, Baseline mit Stufe, Version („Baseline-Security Scanner v0.9.0“), Autor, Modus (Simulation oder Live, mit oder ohne Administratorrechte); Thema über dem Titel und Motto im Fuß aus `reportContent.subject` und `.claim` |
 | 01 Management Summary | Konformität (nach Schwere gewichtet) und Note als Ring, Kennzahlen, Einschätzung, Verteilung nach Umsetzung, am schwächsten erfüllte Bereiche, wichtigste Abweichungen |
 | 02 Bereiche im Überblick | Erfüllungsgrad, Zähler (✓ erfüllt, ✗ Abweichung, ○ nicht konfiguriert, — übrige) und Kapitelverweis je Bereich |
 | 03 Umsetzung | Verteilung der sechs Arten (Gruppenrichtlinie, lokale Richtlinie, MDM, lokale Einstellung, Windows-Standard, nicht ermittelbar), Quellen auf dem Rechner, angewendete Gruppenrichtlinien, Hinweise ohne Wertung; fehlt bei Dateien ohne `implementation` |

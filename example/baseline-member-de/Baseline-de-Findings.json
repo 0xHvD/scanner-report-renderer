@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "schemaVersion": "1.3",
+    "schemaVersion": "1.4",
     "tool": {
       "product": "r-tec Security Scanner",
       "name": "Baseline-Security Scanner",
@@ -109,6 +109,82 @@
         "failed": 0
       }
     ]
+  },
+  "reportContent": {
+    "subject": "Windows Security Baseline",
+    "claim": "Wissen, wo Ihr Rechner steht",
+    "closing": "Ihre Rechner.",
+    "method": {
+      "title": "Durchführung des Baseline-Checks",
+      "steps": [
+        {
+          "title": "Vorbereitung",
+          "text": "Rechner und Baseline festgelegt, Start mit Administratorrechten"
+        },
+        {
+          "title": "Datenerhebung",
+          "text": "Nur lesend: Registry, Sicherheits- und Überwachungsrichtlinie, Richtliniendateien"
+        },
+        {
+          "title": "Analyse",
+          "text": "343 Einstellungen der Baseline"
+        },
+        {
+          "title": "Bewertung",
+          "text": "Nach Schwere gewichtete Konformität, Umsetzung je Einstellung"
+        },
+        {
+          "title": "Bericht",
+          "text": "Abweichungen, Maßnahmenpakete nach Gruppenrichtlinie, technischer Anhang"
+        }
+      ],
+      "scale": [
+        {
+          "status": "Compliant",
+          "text": "Der Wert erfüllt die Baseline, auch wenn nichts konfiguriert ist und der Windows-Standard sie bereits erfüllt."
+        },
+        {
+          "status": "Deviates",
+          "text": "Der Wert ist gesetzt und weicht von der Baseline ab; Handlungsbedarf."
+        },
+        {
+          "status": "NotConfigured",
+          "text": "Nichts ist konfiguriert, und der Windows-Standard erfüllt die Baseline nicht (oder ist nicht bekannt); der Wert zählt als nicht erfüllt."
+        },
+        {
+          "status": "Accepted",
+          "text": "Abweichung bekannt, Risiko bewusst akzeptiert; nicht in der Bewertung."
+        },
+        {
+          "status": "Manual",
+          "text": "Die Empfehlung lässt sich nicht automatisch prüfen; von Hand prüfen."
+        },
+        {
+          "status": "NotAssessable",
+          "text": "Der Wert war nicht lesbar (zum Beispiel ohne Administratorrechte); es wird nichts über ihn behauptet."
+        },
+        {
+          "status": "NotApplicable",
+          "text": "Die Einstellung betrifft eine Serverrolle, die auf diesem Rechner nicht installiert ist."
+        }
+      ],
+      "notes": [
+        "Der Wert in Kraft wird lokal gelesen (Registry, Sicherheitsrichtlinie, Überwachungsrichtlinie) und mit dem Sollwert der Baseline verglichen. Das Werkzeug liest nur und ändert nichts.",
+        "Die Note ergibt sich aus dem nach Schwere gewichteten Anteil erfüllter Einstellungen (hoch 3, mittel 2, niedrig 1). Nicht bewertbare, nicht zutreffende, manuelle und akzeptierte Einstellungen zählen nicht; unter 50 % lesbaren Einstellungen gibt es keine Note.",
+        "Die Umsetzung (Gruppenrichtlinie, lokale Richtlinie, MDM, lokale Einstellung, Windows-Standard) sagt, woher ein Wert kommt. Sie ist unabhängig von der Bewertung und fließt nicht in die Note ein.",
+        "„Bestätigt“ heißt: Die Quelle steht in einer Richtliniendatei. „Abgeleitet“ heißt: Sie ergibt sich nur daraus, dass keine andere Quelle den Wert beansprucht. Was sich nicht sicher bestimmen lässt, ist „nicht ermittelbar“.",
+        "Einstellungen, die für andere Rollen, Windows-Versionen oder CIS-Level geschrieben sind, werden gezählt und nicht aufgeführt.",
+        "Nicht aufgeführt: 90 wegen des CIS-Levels, 27 wegen der Rolle, 0 wegen der Windows-Version."
+      ],
+      "identifiers": [
+        {
+          "id": "CIS-x.y.z",
+          "meaning": "Empfehlung des CIS Benchmarks (Nummer des Benchmarks)"
+        }
+      ],
+      "identifierNotes": []
+    },
+    "controlsLabel": "CIS Controls v8.1"
   },
   "baselines": [
     {
@@ -529,7 +605,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.3.1.1",
@@ -572,7 +649,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.3.1.3",
@@ -615,7 +693,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.3.2.1",
@@ -658,7 +737,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "In der Gruppenrichtlinie „CIS Member Server Hardening“ (verknüpft mit OU=Servers,DC=corp,DC=example,DC=com) ändern. Sollwert: 1."
         },
         {
           "id": "CIS-2.3.2.2",
@@ -701,7 +781,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.3.4.1",
@@ -737,7 +818,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "Nichts ist konfiguriert: per Richtlinie setzen. Sollwert: 1."
         },
         {
           "id": "CIS-2.3.6.1",
@@ -780,7 +862,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.3.6.2",
@@ -823,7 +906,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.3.6.3",
@@ -866,7 +950,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.3.6.4",
@@ -909,7 +994,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.3.6.5",
@@ -946,7 +1032,8 @@
             "overridden": [],
             "note": "No Group Policy and no local policy defines this value; it was set directly (script, settings app, netsh, installer)."
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.3.6.6",
@@ -983,7 +1070,8 @@
             "overridden": [],
             "note": null
           },
-          "note": "A strong (128-bit) session key is required by default since Windows Vista and Windows Server 2008."
+          "note": "A strong (128-bit) session key is required by default since Windows Vista and Windows Server 2008.",
+          "recommendation": ""
         },
         {
           "id": "CIS-2.3.7.1",
@@ -1026,7 +1114,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "In der Gruppenrichtlinie „CIS Member Server Hardening“ (verknüpft mit OU=Servers,DC=corp,DC=example,DC=com) ändern. Sollwert: 0."
         },
         {
           "id": "CIS-2.3.7.2",
@@ -1074,7 +1163,8 @@
             ],
             "note": "'CIS Member Server Hardening' sets 2, but 1 is in force: the value was changed after the policy was applied, or a source that is not read (MDM, a script) wins."
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.3.7.3",
@@ -1117,7 +1207,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.3.7.4",
@@ -1160,7 +1251,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.3.7.5",
@@ -1203,7 +1295,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.3.7.7",
@@ -1246,7 +1339,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.3.7.8",
@@ -1284,7 +1378,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "In der Gruppenrichtlinie „CIS Member Server Hardening“ (verknüpft mit OU=Servers,DC=corp,DC=example,DC=com) ändern. Sollwert: 1."
         },
         {
           "id": "CIS-2.3.7.9",
@@ -1321,7 +1416,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "Nichts ist konfiguriert: per Richtlinie setzen. Sollwert: matches ^(1|2|3)$."
         },
         {
           "id": "CIS-2.3.8.1",
@@ -1364,7 +1460,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.3.8.2",
@@ -1401,7 +1498,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "Nichts ist konfiguriert: per Richtlinie setzen. Sollwert: 1."
         },
         {
           "id": "CIS-2.3.8.3",
@@ -1444,7 +1542,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.3.9.1",
@@ -1487,7 +1586,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.3.9.2",
@@ -1530,7 +1630,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.3.9.3",
@@ -1573,7 +1674,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "In der Gruppenrichtlinie „Corporate Security Baseline“ (verknüpft mit DC=corp,DC=example,DC=com) ändern. Sollwert: 1."
         },
         {
           "id": "CIS-2.3.9.4",
@@ -1616,7 +1718,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.3.9.5",
@@ -1659,7 +1762,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.3.10.2",
@@ -1702,7 +1806,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.3.10.3",
@@ -1739,7 +1844,8 @@
             "overridden": [],
             "note": "No Group Policy and no local policy defines this value; it was set directly (script, settings app, netsh, installer)."
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.3.10.5",
@@ -1793,7 +1899,8 @@
             ],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.3.10.7",
@@ -1836,7 +1943,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.3.10.8",
@@ -1878,7 +1986,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.3.10.9A",
@@ -1914,7 +2023,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "Nichts ist konfiguriert: per Richtlinie setzen. Sollwert: exactly System\\CurrentControlSet\\Control\\Print\\Printers, System\\CurrentControlSet\\Services\\Eventlog, Software\\Microsoft\\OLAP Server, Software\\Microsoft\\Windows NT\\CurrentVersion\\Print, Software\\Microsoft\\Windows NT\\CurrentVersion\\Windows, System\\CurrentControlSet\\Control\\ContentIndex, System\\CurrentControlSet\\Control\\Terminal Server, System\\CurrentControlSet\\Control\\Terminal Server\\UserConfig, System\\CurrentControlSet\\Control\\Terminal Server\\DefaultUserConfiguration, Software\\Microsoft\\Windows NT\\CurrentVersion\\Perflib, System\\CurrentControlSet\\Services\\SysmonLog."
         },
         {
           "id": "CIS-2.3.10.9B",
@@ -1937,7 +2047,8 @@
             "impact": "Software, die Drucker oder das Ereignisprotokoll aus der Ferne überwacht, verliert womöglich den Zugriff; vor dem Einsatz testen. Der Benchmark hat Varianten für Server mit WINS- oder CA-Rolle."
           },
           "implementation": null,
-          "note": "Not applicable: the condition 'CA Role Service installed' is not met on this computer."
+          "note": "Not applicable: the condition 'CA Role Service installed' is not met on this computer.",
+          "recommendation": ""
         },
         {
           "id": "CIS-2.3.10.9C",
@@ -1960,7 +2071,8 @@
             "impact": "Software, die Drucker oder das Ereignisprotokoll aus der Ferne überwacht, verliert womöglich den Zugriff; vor dem Einsatz testen. Der Benchmark hat Varianten für Server mit WINS- oder CA-Rolle."
           },
           "implementation": null,
-          "note": "Not applicable: the condition 'WINS Role Feature installed' is not met on this computer."
+          "note": "Not applicable: the condition 'WINS Role Feature installed' is not met on this computer.",
+          "recommendation": ""
         },
         {
           "id": "CIS-2.3.10.10",
@@ -2003,7 +2115,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.3.10.11",
@@ -2046,7 +2159,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "In der Gruppenrichtlinie „CIS Member Server Hardening“ (verknüpft mit OU=Servers,DC=corp,DC=example,DC=com) ändern. Sollwert: O:BAG:BAD:(A;;RC;;;BA)."
         },
         {
           "id": "CIS-2.3.10.12",
@@ -2089,7 +2203,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.3.10.13",
@@ -2132,7 +2247,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.3.11.1",
@@ -2175,7 +2291,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.3.11.2",
@@ -2212,7 +2329,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "Nichts ist konfiguriert: per Richtlinie setzen. Sollwert: 0."
         },
         {
           "id": "CIS-2.3.11.3",
@@ -2255,7 +2373,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.3.11.4",
@@ -2298,7 +2417,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.3.11.5",
@@ -2341,7 +2461,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "In der Gruppenrichtlinie „Corporate Security Baseline“ (verknüpft mit DC=corp,DC=example,DC=com) ändern. Sollwert: 1."
         },
         {
           "id": "CIS-2.3.11.7",
@@ -2384,7 +2505,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.3.11.8",
@@ -2427,7 +2549,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.3.11.9",
@@ -2464,7 +2587,8 @@
             "overridden": [],
             "note": "No Group Policy and no local policy defines this value; it was set directly (script, settings app, netsh, installer)."
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.3.11.10",
@@ -2501,7 +2625,8 @@
             "overridden": [],
             "note": "No Group Policy and no local policy defines this value; it was set directly (script, settings app, netsh, installer)."
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.3.11.11",
@@ -2555,7 +2680,8 @@
             ],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.3.11.13",
@@ -2598,7 +2724,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "In der Gruppenrichtlinie „CIS Member Server Hardening“ (verknüpft mit OU=Servers,DC=corp,DC=example,DC=com) ändern. Sollwert: 1 or 2."
         },
         {
           "id": "CIS-2.3.13.1",
@@ -2635,7 +2762,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "Nichts ist konfiguriert: per Richtlinie setzen. Sollwert: 0."
         },
         {
           "id": "CIS-2.3.15.1",
@@ -2677,7 +2805,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.3.15.2",
@@ -2719,7 +2848,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.3.17.1",
@@ -2762,7 +2892,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.3.17.2",
@@ -2805,7 +2936,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.3.17.3",
@@ -2848,7 +2980,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.3.17.4",
@@ -2891,7 +3024,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "In der Gruppenrichtlinie „CIS Member Server Hardening“ (verknüpft mit OU=Servers,DC=corp,DC=example,DC=com) ändern. Sollwert: 1."
         },
         {
           "id": "CIS-2.3.17.5",
@@ -2934,7 +3068,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.3.17.6",
@@ -2977,7 +3112,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.3.17.7",
@@ -3020,7 +3156,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.3.17.8",
@@ -3063,7 +3200,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-9.1.1",
@@ -3106,7 +3244,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "In der lokalen Richtlinie ändern, besser in eine Domänen-GPO übernehmen. Sollwert: 1."
         },
         {
           "id": "CIS-9.1.2",
@@ -3149,7 +3288,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-9.1.3",
@@ -3186,7 +3326,8 @@
             "overridden": [],
             "note": "No Group Policy and no local policy defines this value; it was set directly (script, settings app, netsh, installer)."
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-9.1.4",
@@ -3223,7 +3364,8 @@
             "overridden": [],
             "note": "No Group Policy and no local policy defines this value; it was set directly (script, settings app, netsh, installer)."
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-9.1.5",
@@ -3277,7 +3419,8 @@
             ],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-9.1.6",
@@ -3325,7 +3468,8 @@
             ],
             "note": "'CIS Member Server Hardening' sets 2, but 1 is in force: the value was changed after the policy was applied, or a source that is not read (MDM, a script) wins."
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-9.1.7",
@@ -3368,7 +3512,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-9.2.1",
@@ -3411,7 +3556,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "In der Gruppenrichtlinie „CIS Member Server Hardening“ (verknüpft mit OU=Servers,DC=corp,DC=example,DC=com) ändern. Sollwert: 1."
         },
         {
           "id": "CIS-9.2.2",
@@ -3454,7 +3600,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-9.2.3",
@@ -3491,7 +3638,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "Nichts ist konfiguriert: per Richtlinie setzen. Sollwert: 1."
         },
         {
           "id": "CIS-9.2.4",
@@ -3534,7 +3682,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-9.2.5",
@@ -3577,7 +3726,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-9.2.6",
@@ -3620,7 +3770,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-9.2.7",
@@ -3663,7 +3814,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-9.3.1",
@@ -3706,7 +3858,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "In der Gruppenrichtlinie „CIS Member Server Hardening“ (verknüpft mit OU=Servers,DC=corp,DC=example,DC=com) ändern. Sollwert: 1."
         },
         {
           "id": "CIS-9.3.2",
@@ -3749,7 +3902,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-9.3.3",
@@ -3792,7 +3946,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-9.3.4",
@@ -3835,7 +3990,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-9.3.5",
@@ -3878,7 +4034,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-9.3.6",
@@ -3921,7 +4078,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-9.3.7",
@@ -3958,7 +4116,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "Nichts ist konfiguriert: per Richtlinie setzen. Sollwert: 16384."
         },
         {
           "id": "CIS-9.3.8",
@@ -4001,7 +4160,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "In der lokalen Richtlinie ändern, besser in eine Domänen-GPO übernehmen. Sollwert: 1."
         },
         {
           "id": "CIS-9.3.9",
@@ -4038,7 +4198,8 @@
             "overridden": [],
             "note": "No Group Policy and no local policy defines this value; it was set directly (script, settings app, netsh, installer)."
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.1.1.1",
@@ -4074,7 +4235,8 @@
             "overridden": [],
             "note": "No Group Policy and no local policy defines this value; it was set directly (script, settings app, netsh, installer)."
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.1.1.2",
@@ -4127,7 +4289,8 @@
             ],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.1.2.2",
@@ -4174,7 +4337,8 @@
             ],
             "note": "'CIS Member Server Hardening' sets 1, but 0 is in force: the value was changed after the policy was applied, or a source that is not read (MDM, a script) wins."
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.4.1",
@@ -4217,7 +4381,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.4.2",
@@ -4259,7 +4424,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "In der Gruppenrichtlinie „CIS Member Server Hardening“ (verknüpft mit OU=Servers,DC=corp,DC=example,DC=com) ändern. Sollwert: 1."
         },
         {
           "id": "CIS-18.4.3",
@@ -4302,7 +4468,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.4.4",
@@ -4345,7 +4512,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.4.5",
@@ -4381,7 +4549,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "Nichts ist konfiguriert: per Richtlinie setzen. Sollwert: 1."
         },
         {
           "id": "CIS-18.4.6",
@@ -4423,7 +4592,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.4.7",
@@ -4466,7 +4636,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.4.8",
@@ -4509,7 +4680,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.5.1",
@@ -4552,7 +4724,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "In der Gruppenrichtlinie „CIS Member Server Hardening“ (verknüpft mit OU=Servers,DC=corp,DC=example,DC=com) ändern. Sollwert: 0."
         },
         {
           "id": "CIS-18.5.2",
@@ -4595,7 +4768,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.5.3",
@@ -4638,7 +4812,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.5.4",
@@ -4681,7 +4856,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.5.6",
@@ -4724,7 +4900,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.5.8",
@@ -4760,7 +4937,8 @@
             "overridden": [],
             "note": "No Group Policy and no local policy defines this value; it was set directly (script, settings app, netsh, installer)."
           },
-          "note": null
+          "note": null,
+          "recommendation": "Den Wert zentral per Gruppenrichtlinie vorgeben; die lokale Einstellung wird dann abgelöst. Sollwert: 1."
         },
         {
           "id": "CIS-18.5.9",
@@ -4797,7 +4975,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "Nichts ist konfiguriert: per Richtlinie setzen. Sollwert: matches ^[0-5]$."
         },
         {
           "id": "CIS-18.5.12",
@@ -4839,7 +5018,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.6.4.1",
@@ -4881,7 +5061,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.6.4.2",
@@ -4923,7 +5104,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.6.4.3",
@@ -4965,7 +5147,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "In der Gruppenrichtlinie „CIS Member Server Hardening“ (verknüpft mit OU=Servers,DC=corp,DC=example,DC=com) ändern. Sollwert: 0."
         },
         {
           "id": "CIS-18.6.8.1",
@@ -5008,7 +5191,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.6.11.2",
@@ -5050,7 +5234,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.6.11.3",
@@ -5086,7 +5271,8 @@
             "overridden": [],
             "note": "No Group Policy and no local policy defines this value; it was set directly (script, settings app, netsh, installer)."
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.6.11.4",
@@ -5122,7 +5308,8 @@
             "overridden": [],
             "note": "No Group Policy and no local policy defines this value; it was set directly (script, settings app, netsh, installer)."
           },
-          "note": null
+          "note": null,
+          "recommendation": "Den Wert zentral per Gruppenrichtlinie vorgeben; die lokale Einstellung wird dann abgelöst. Sollwert: 1."
         },
         {
           "id": "CIS-18.6.14.1A",
@@ -5159,7 +5346,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "Nichts ist konfiguriert: per Richtlinie setzen. Sollwert: RequireMutualAuthentication=1, RequireIntegrity=1, RequirePrivacy=1."
         },
         {
           "id": "CIS-18.6.14.1B",
@@ -5207,7 +5395,8 @@
             ],
             "note": "'CIS Member Server Hardening' sets RequireMutualAuthentication=1|RequireIntegrity=1, but RequireMutualAuthentication=1|RequireIntegrity=1|RequirePrivacy=1 is in force: the value was changed after the policy was applied, or a source that is not read (MDM, a script) wins."
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.6.21.1",
@@ -5249,7 +5438,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.7.1",
@@ -5286,7 +5476,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "Nichts ist konfiguriert: per Richtlinie setzen. Sollwert: 2."
         },
         {
           "id": "CIS-18.7.2",
@@ -5329,7 +5520,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.7.3",
@@ -5372,7 +5564,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "In der Gruppenrichtlinie „Corporate Security Baseline“ (verknüpft mit DC=corp,DC=example,DC=com) ändern. Sollwert: 0."
         },
         {
           "id": "CIS-18.7.4",
@@ -5415,7 +5608,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.7.5",
@@ -5458,7 +5652,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.7.6",
@@ -5501,7 +5696,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.7.7",
@@ -5544,7 +5740,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.7.8",
@@ -5581,7 +5778,8 @@
             "overridden": [],
             "note": "No Group Policy and no local policy defines this value; it was set directly (script, settings app, netsh, installer)."
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.7.9",
@@ -5618,7 +5816,8 @@
             "overridden": [],
             "note": "No Group Policy and no local policy defines this value; it was set directly (script, settings app, netsh, installer)."
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.7.10",
@@ -5661,7 +5860,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "In der Gruppenrichtlinie „CIS Member Server Hardening“ (verknüpft mit OU=Servers,DC=corp,DC=example,DC=com) ändern. Sollwert: 0."
         },
         {
           "id": "CIS-18.7.11",
@@ -5709,7 +5909,8 @@
             ],
             "note": "'CIS Member Server Hardening' sets 1, but 0 is in force: the value was changed after the policy was applied, or a source that is not read (MDM, a script) wins."
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.9.3.1",
@@ -5752,7 +5953,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.9.4.1",
@@ -5795,7 +5997,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.9.4.2",
@@ -5838,7 +6041,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.9.7.2",
@@ -5874,7 +6078,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "Nichts ist konfiguriert: per Richtlinie setzen. Sollwert: 1."
         },
         {
           "id": "CIS-18.9.13.1",
@@ -5916,7 +6121,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "In der Gruppenrichtlinie „Corporate Security Baseline“ (verknüpft mit DC=corp,DC=example,DC=com) ändern. Sollwert: 3."
         },
         {
           "id": "CIS-18.9.19.2",
@@ -5958,7 +6164,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.9.19.3",
@@ -6000,7 +6207,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.9.19.4",
@@ -6042,7 +6250,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.9.19.5",
@@ -6078,7 +6287,8 @@
             "overridden": [],
             "note": "No Group Policy and no local policy defines this value; it was set directly (script, settings app, netsh, installer)."
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.9.19.6",
@@ -6115,7 +6325,8 @@
             "overridden": [],
             "note": "No Group Policy and no local policy defines this value; it was set directly (script, settings app, netsh, installer)."
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.9.19.7",
@@ -6169,7 +6380,8 @@
             ],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.9.20.1.1",
@@ -6212,7 +6424,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "In der Gruppenrichtlinie „CIS Member Server Hardening“ (verknüpft mit OU=Servers,DC=corp,DC=example,DC=com) ändern. Sollwert: 1."
         },
         {
           "id": "CIS-18.9.20.1.5",
@@ -6254,7 +6467,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.9.24.1",
@@ -6296,7 +6510,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.9.25.1",
@@ -6332,7 +6547,8 @@
             "overridden": [],
             "note": "No Group Policy and no local policy defines this value; it was set directly (script, settings app, netsh, installer)."
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.9.25.2",
@@ -6368,7 +6584,8 @@
             "overridden": [],
             "note": "No Group Policy and no local policy defines this value; it was set directly (script, settings app, netsh, installer)."
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.9.25.3",
@@ -6421,7 +6638,8 @@
             ],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.9.25.4",
@@ -6468,7 +6686,8 @@
             ],
             "note": "'CIS Member Server Hardening' sets 5, but 4 is in force: the value was changed after the policy was applied, or a source that is not read (MDM, a script) wins."
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.9.25.5",
@@ -6510,7 +6729,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "In der Gruppenrichtlinie „CIS Member Server Hardening“ (verknüpft mit OU=Servers,DC=corp,DC=example,DC=com) ändern. Sollwert: at least 15."
         },
         {
           "id": "CIS-18.9.25.6",
@@ -6552,7 +6772,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.9.25.7",
@@ -6594,7 +6815,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.9.25.8",
@@ -6636,7 +6858,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.9.26.1",
@@ -6673,7 +6896,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "Nichts ist konfiguriert: per Richtlinie setzen. Sollwert: 0."
         },
         {
           "id": "CIS-18.9.28.1",
@@ -6716,7 +6940,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "In der Gruppenrichtlinie „CIS Member Server Hardening“ (verknüpft mit OU=Servers,DC=corp,DC=example,DC=com) ändern. Sollwert: 1."
         },
         {
           "id": "CIS-18.9.28.2",
@@ -6759,7 +6984,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.9.28.3",
@@ -6802,7 +7028,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.9.28.4",
@@ -6845,7 +7072,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.9.28.5",
@@ -6888,7 +7116,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.9.28.6",
@@ -6931,7 +7160,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.9.28.7",
@@ -6974,7 +7204,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.9.33.6.3",
@@ -7027,7 +7258,8 @@
             ],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.9.33.6.4",
@@ -7074,7 +7306,8 @@
             ],
             "note": "'CIS Member Server Hardening' sets 2, but 1 is in force: the value was changed after the policy was applied, or a source that is not read (MDM, a script) wins."
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.9.35.1",
@@ -7117,7 +7350,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.9.35.2",
@@ -7160,7 +7394,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "In der Gruppenrichtlinie „CIS Member Server Hardening“ (verknüpft mit OU=Servers,DC=corp,DC=example,DC=com) ändern. Sollwert: 0."
         },
         {
           "id": "CIS-18.9.36.1",
@@ -7202,7 +7437,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.9.51.1.1",
@@ -7244,7 +7480,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "In der Gruppenrichtlinie „CIS Member Server Hardening“ (verknüpft mit OU=Servers,DC=corp,DC=example,DC=com) ändern. Sollwert: 1."
         },
         {
           "id": "CIS-18.9.51.1.2",
@@ -7286,7 +7523,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.5.1",
@@ -7329,7 +7567,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.7.1",
@@ -7371,7 +7610,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.7.2",
@@ -7413,7 +7653,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.7.3",
@@ -7455,7 +7696,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.8.1.1",
@@ -7497,7 +7739,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "In der lokalen Richtlinie ändern, besser in eine Domänen-GPO übernehmen. Sollwert: 1."
         },
         {
           "id": "CIS-18.10.12.1",
@@ -7533,7 +7776,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "Nichts ist konfiguriert: per Richtlinie setzen. Sollwert: 1."
         },
         {
           "id": "CIS-18.10.12.3",
@@ -7580,7 +7824,8 @@
             ],
             "note": "'CIS Member Server Hardening' sets 2, but 1 is in force: the value was changed after the policy was applied, or a source that is not read (MDM, a script) wins."
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.13.1",
@@ -7622,7 +7867,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.14.1",
@@ -7665,7 +7911,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.14.2",
@@ -7707,7 +7954,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "In der Gruppenrichtlinie „CIS Member Server Hardening“ (verknüpft mit OU=Servers,DC=corp,DC=example,DC=com) ändern. Sollwert: 0."
         },
         {
           "id": "CIS-18.10.15.1",
@@ -7750,7 +7998,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.15.3",
@@ -7793,7 +8042,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.15.4",
@@ -7836,7 +8086,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.15.5",
@@ -7879,7 +8130,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.15.6",
@@ -7916,7 +8168,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "Nichts ist konfiguriert: per Richtlinie setzen. Sollwert: 1."
         },
         {
           "id": "CIS-18.10.15.7",
@@ -7959,7 +8212,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "In der Gruppenrichtlinie „CIS Member Server Hardening“ (verknüpft mit OU=Servers,DC=corp,DC=example,DC=com) ändern. Sollwert: 1."
         },
         {
           "id": "CIS-18.10.15.8",
@@ -8001,7 +8255,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.17.1",
@@ -8043,7 +8298,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.17.2",
@@ -8085,7 +8341,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.17.3",
@@ -8127,7 +8384,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.17.4",
@@ -8169,7 +8427,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.25.1.1",
@@ -8212,7 +8471,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.25.1.2",
@@ -8249,7 +8509,8 @@
             "overridden": [],
             "note": "No Group Policy and no local policy defines this value; it was set directly (script, settings app, netsh, installer)."
           },
-          "note": null
+          "note": null,
+          "recommendation": "Den Wert zentral per Gruppenrichtlinie vorgeben; die lokale Einstellung wird dann abgelöst. Sollwert: at least 32768."
         },
         {
           "id": "CIS-18.10.25.2.1",
@@ -8286,7 +8547,8 @@
             "overridden": [],
             "note": "No Group Policy and no local policy defines this value; it was set directly (script, settings app, netsh, installer)."
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.25.2.2",
@@ -8340,7 +8602,8 @@
             ],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.25.3.1",
@@ -8377,7 +8640,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "Nichts ist konfiguriert: per Richtlinie setzen. Sollwert: 0."
         },
         {
           "id": "CIS-18.10.25.3.2",
@@ -8420,7 +8684,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.25.4.1",
@@ -8463,7 +8728,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.25.4.2",
@@ -8506,7 +8772,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.28.2",
@@ -8548,7 +8815,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "In der Gruppenrichtlinie „CIS Member Server Hardening“ (verknüpft mit OU=Servers,DC=corp,DC=example,DC=com) ändern. Sollwert: 0."
         },
         {
           "id": "CIS-18.10.28.3",
@@ -8590,7 +8858,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.28.4",
@@ -8632,7 +8901,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.41.1",
@@ -8674,7 +8944,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.42.5.1",
@@ -8717,7 +8988,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.42.6.1.1",
@@ -8760,7 +9032,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.42.6.1.2A",
@@ -8803,7 +9076,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.42.6.1.2B",
@@ -8846,7 +9120,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.42.6.1.2C",
@@ -8889,7 +9164,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.42.6.1.2D",
@@ -8932,7 +9208,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.42.6.1.2E",
@@ -8969,7 +9246,8 @@
             "overridden": [],
             "note": "No Group Policy and no local policy defines this value; it was set directly (script, settings app, netsh, installer)."
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.42.6.1.2F",
@@ -9006,7 +9284,8 @@
             "overridden": [],
             "note": "No Group Policy and no local policy defines this value; it was set directly (script, settings app, netsh, installer)."
           },
-          "note": null
+          "note": null,
+          "recommendation": "Den Wert zentral per Gruppenrichtlinie vorgeben; die lokale Einstellung wird dann abgelöst. Sollwert: 1."
         },
         {
           "id": "CIS-18.10.42.6.1.2G",
@@ -9060,7 +9339,8 @@
             ],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.42.6.1.2H",
@@ -9108,7 +9388,8 @@
             ],
             "note": "'CIS Member Server Hardening' sets 2, but 1 is in force: the value was changed after the policy was applied, or a source that is not read (MDM, a script) wins."
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.42.6.1.2I",
@@ -9151,7 +9432,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.42.6.1.2J",
@@ -9188,7 +9470,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "Nichts ist konfiguriert: per Richtlinie setzen. Sollwert: 1."
         },
         {
           "id": "CIS-18.10.42.6.1.2K",
@@ -9231,7 +9514,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.42.6.1.2L",
@@ -9274,7 +9558,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.42.6.1.2M",
@@ -9317,7 +9602,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "In der Gruppenrichtlinie „CIS Member Server Hardening“ (verknüpft mit OU=Servers,DC=corp,DC=example,DC=com) ändern. Sollwert: 1."
         },
         {
           "id": "CIS-18.10.42.6.3.1",
@@ -9360,7 +9646,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.42.7.1",
@@ -9403,7 +9690,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.42.10.1",
@@ -9446,7 +9734,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.42.10.2",
@@ -9489,7 +9778,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.42.10.3",
@@ -9532,7 +9822,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.42.10.4",
@@ -9575,7 +9866,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.42.13.1",
@@ -9612,7 +9904,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "Nichts ist konfiguriert: per Richtlinie setzen. Sollwert: 0."
         },
         {
           "id": "CIS-18.10.42.13.2",
@@ -9655,7 +9948,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.42.13.3",
@@ -9698,7 +9992,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.42.16",
@@ -9741,7 +10036,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.42.17",
@@ -9778,7 +10074,8 @@
             "overridden": [],
             "note": "No Group Policy and no local policy defines this value; it was set directly (script, settings app, netsh, installer)."
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.50.1",
@@ -9814,7 +10111,8 @@
             "overridden": [],
             "note": "No Group Policy and no local policy defines this value; it was set directly (script, settings app, netsh, installer)."
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.56.2.2",
@@ -9862,7 +10160,8 @@
             ],
             "note": "'CIS Member Server Hardening' sets 2, but 1 is in force: the value was changed after the policy was applied, or a source that is not read (MDM, a script) wins."
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.56.3.3.3",
@@ -9899,7 +10198,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "Nichts ist konfiguriert: per Richtlinie setzen. Sollwert: 1."
         },
         {
           "id": "CIS-18.10.56.3.9.1",
@@ -9942,7 +10242,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.56.3.9.2",
@@ -9985,7 +10286,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.56.3.9.3",
@@ -10028,7 +10330,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.56.3.9.4",
@@ -10071,7 +10374,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.56.3.9.5",
@@ -10114,7 +10418,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "In der Gruppenrichtlinie „Corporate Security Baseline“ (verknüpft mit DC=corp,DC=example,DC=com) ändern. Sollwert: 3."
         },
         {
           "id": "CIS-18.10.56.3.11.1",
@@ -10157,7 +10462,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.56.3.11.2",
@@ -10194,7 +10500,8 @@
             "overridden": [],
             "note": "No Group Policy and no local policy defines this value; it was set directly (script, settings app, netsh, installer)."
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.57.1",
@@ -10230,7 +10537,8 @@
             "overridden": [],
             "note": "No Group Policy and no local policy defines this value; it was set directly (script, settings app, netsh, installer)."
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.58.3",
@@ -10272,7 +10580,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "In der Gruppenrichtlinie „CIS Member Server Hardening“ (verknüpft mit OU=Servers,DC=corp,DC=example,DC=com) ändern. Sollwert: 0."
         },
         {
           "id": "CIS-18.10.75.2.1A",
@@ -10315,7 +10624,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.75.2.1B",
@@ -10358,7 +10668,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.79.2",
@@ -10394,7 +10705,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "Nichts ist konfiguriert: per Richtlinie setzen. Sollwert: 1 or 0."
         },
         {
           "id": "CIS-18.10.80.1",
@@ -10436,7 +10748,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "In der Gruppenrichtlinie „CIS Member Server Hardening“ (verknüpft mit OU=Servers,DC=corp,DC=example,DC=com) ändern. Sollwert: 0."
         },
         {
           "id": "CIS-18.10.80.2",
@@ -10478,7 +10791,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.81.1",
@@ -10521,7 +10835,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.81.2",
@@ -10564,7 +10879,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.88.1.1",
@@ -10607,7 +10923,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "In der Gruppenrichtlinie „Corporate Security Baseline“ (verknüpft mit DC=corp,DC=example,DC=com) ändern. Sollwert: 0."
         },
         {
           "id": "CIS-18.10.88.1.2",
@@ -10650,7 +10967,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.88.1.3",
@@ -10693,7 +11011,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.88.2.1",
@@ -10730,7 +11049,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "Nichts ist konfiguriert: per Richtlinie setzen. Sollwert: 0."
         },
         {
           "id": "CIS-18.10.88.2.3",
@@ -10784,7 +11104,8 @@
             ],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.88.2.4",
@@ -10832,7 +11153,8 @@
             ],
             "note": "'CIS Member Server Hardening' sets 2, but 1 is in force: the value was changed after the policy was applied, or a source that is not read (MDM, a script) wins."
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.91.2.1",
@@ -10875,7 +11197,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.92.1.1",
@@ -10918,7 +11241,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.92.2.1",
@@ -10961,7 +11285,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.92.2.2",
@@ -11004,7 +11329,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.92.4.1",
@@ -11047,7 +11373,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.92.4.2A",
@@ -11090,7 +11417,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.92.4.2B",
@@ -11133,7 +11461,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "In der Gruppenrichtlinie „CIS Member Server Hardening“ (verknüpft mit OU=Servers,DC=corp,DC=example,DC=com) ändern. Sollwert: 180 to 365."
         },
         {
           "id": "CIS-18.10.92.4.3A",
@@ -11176,7 +11505,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-18.10.92.4.3B",
@@ -11219,7 +11549,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-19.5.1.1",
@@ -11256,7 +11587,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-19.7.5.1",
@@ -11293,7 +11625,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-19.7.5.2",
@@ -11330,7 +11663,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-19.7.8.1",
@@ -11361,7 +11695,8 @@
             "overridden": [],
             "note": "No Group Policy and no local policy defines this value; it was set directly (script, settings app, netsh, installer)."
           },
-          "note": null
+          "note": null,
+          "recommendation": "Den Wert zentral per Gruppenrichtlinie vorgeben; die lokale Einstellung wird dann abgelöst. Sollwert: 2."
         },
         {
           "id": "CIS-19.7.8.2",
@@ -11392,7 +11727,8 @@
             "overridden": [],
             "note": "No Group Policy and no local policy defines this value; it was set directly (script, settings app, netsh, installer)."
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-19.7.8.5",
@@ -11423,7 +11759,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "Nichts ist konfiguriert: per Richtlinie setzen. Sollwert: 1."
         },
         {
           "id": "CIS-19.7.26.1",
@@ -11454,7 +11791,8 @@
             "overridden": [],
             "note": "No Group Policy and no local policy defines this value; it was set directly (script, settings app, netsh, installer)."
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-19.7.42.1",
@@ -11496,7 +11834,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.3.1.2",
@@ -11539,7 +11878,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.3.10.1",
@@ -11582,7 +11922,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.3.11.6",
@@ -11625,7 +11966,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-1.1.1",
@@ -11668,7 +12010,8 @@
             "overridden": [],
             "note": null
           },
-          "note": "The computer is a domain member: this is the policy of the local accounts; the domain policy applies to domain accounts."
+          "note": "The computer is a domain member: this is the policy of the local accounts; the domain policy applies to domain accounts.",
+          "recommendation": ""
         },
         {
           "id": "CIS-1.1.2",
@@ -11711,7 +12054,8 @@
             "overridden": [],
             "note": null
           },
-          "note": "The computer is a domain member: this is the policy of the local accounts; the domain policy applies to domain accounts."
+          "note": "The computer is a domain member: this is the policy of the local accounts; the domain policy applies to domain accounts.",
+          "recommendation": ""
         },
         {
           "id": "CIS-1.1.3",
@@ -11754,7 +12098,8 @@
             "overridden": [],
             "note": null
           },
-          "note": "The computer is a domain member: this is the policy of the local accounts; the domain policy applies to domain accounts."
+          "note": "The computer is a domain member: this is the policy of the local accounts; the domain policy applies to domain accounts.",
+          "recommendation": ""
         },
         {
           "id": "CIS-1.1.4",
@@ -11797,7 +12142,8 @@
             "overridden": [],
             "note": null
           },
-          "note": "The computer is a domain member: this is the policy of the local accounts; the domain policy applies to domain accounts."
+          "note": "The computer is a domain member: this is the policy of the local accounts; the domain policy applies to domain accounts.",
+          "recommendation": "In der Gruppenrichtlinie „CIS Member Server Hardening“ (verknüpft mit OU=Servers,DC=corp,DC=example,DC=com) ändern. Sollwert: at least 14."
         },
         {
           "id": "CIS-1.1.5",
@@ -11834,7 +12180,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "Nichts ist konfiguriert: per Richtlinie setzen. Sollwert: 1."
         },
         {
           "id": "CIS-1.1.7",
@@ -11877,7 +12224,8 @@
             "overridden": [],
             "note": null
           },
-          "note": "The computer is a domain member: this is the policy of the local accounts; the domain policy applies to domain accounts."
+          "note": "The computer is a domain member: this is the policy of the local accounts; the domain policy applies to domain accounts.",
+          "recommendation": ""
         },
         {
           "id": "CIS-1.2.1",
@@ -11920,7 +12268,8 @@
             "overridden": [],
             "note": null
           },
-          "note": "The computer is a domain member: this is the policy of the local accounts; the domain policy applies to domain accounts."
+          "note": "The computer is a domain member: this is the policy of the local accounts; the domain policy applies to domain accounts.",
+          "recommendation": ""
         },
         {
           "id": "CIS-1.2.2",
@@ -11963,7 +12312,8 @@
             "overridden": [],
             "note": null
           },
-          "note": "The computer is a domain member: this is the policy of the local accounts; the domain policy applies to domain accounts."
+          "note": "The computer is a domain member: this is the policy of the local accounts; the domain policy applies to domain accounts.",
+          "recommendation": ""
         },
         {
           "id": "CIS-1.2.3",
@@ -12006,7 +12356,8 @@
             "overridden": [],
             "note": null
           },
-          "note": "The computer is a domain member: this is the policy of the local accounts; the domain policy applies to domain accounts."
+          "note": "The computer is a domain member: this is the policy of the local accounts; the domain policy applies to domain accounts.",
+          "recommendation": ""
         },
         {
           "id": "CIS-1.2.4",
@@ -12049,7 +12400,8 @@
             "overridden": [],
             "note": null
           },
-          "note": "The computer is a domain member: this is the policy of the local accounts; the domain policy applies to domain accounts."
+          "note": "The computer is a domain member: this is the policy of the local accounts; the domain policy applies to domain accounts.",
+          "recommendation": ""
         },
         {
           "id": "CIS-2.2.1",
@@ -12092,7 +12444,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "In der lokalen Richtlinie ändern, besser in eine Domänen-GPO übernehmen. Sollwert: no accounts."
         },
         {
           "id": "CIS-2.2.3",
@@ -12129,7 +12482,8 @@
             "overridden": [],
             "note": "The local security policy lists every setting, also those at their Windows default; the Windows default of this setting is not known, so it cannot be told whether somebody set the value."
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.2.4",
@@ -12183,7 +12537,8 @@
             ],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.2.6",
@@ -12220,7 +12575,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "Nichts ist konfiguriert: per Richtlinie setzen. Sollwert: S-1-5-19, S-1-5-20, Administrators."
         },
         {
           "id": "CIS-2.2.8",
@@ -12263,7 +12619,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "In der Gruppenrichtlinie „CIS Member Server Hardening“ (verknüpft mit OU=Servers,DC=corp,DC=example,DC=com) ändern. Sollwert: Administrators."
         },
         {
           "id": "CIS-2.2.10",
@@ -12306,7 +12663,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.2.11",
@@ -12349,7 +12707,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.2.12",
@@ -12392,7 +12751,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.2.13",
@@ -12435,7 +12795,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.2.14",
@@ -12478,7 +12839,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.2.15",
@@ -12521,7 +12883,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "In der Gruppenrichtlinie „CIS Member Server Hardening“ (verknüpft mit OU=Servers,DC=corp,DC=example,DC=com) ändern. Sollwert: no accounts."
         },
         {
           "id": "CIS-2.2.16",
@@ -12564,7 +12927,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.2.17",
@@ -12601,7 +12965,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.2.19",
@@ -12638,7 +13003,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "Nichts ist konfiguriert: per Richtlinie setzen. Sollwert: Administrators."
         },
         {
           "id": "CIS-2.2.19-MS",
@@ -12662,7 +13028,8 @@
             "impact": ""
           },
           "implementation": null,
-          "note": "Not applicable: the condition 'Hyper-V-Feature installed' is not met on this computer."
+          "note": "Not applicable: the condition 'Hyper-V-Feature installed' is not met on this computer.",
+          "recommendation": ""
         },
         {
           "id": "CIS-2.2.20",
@@ -12705,7 +13072,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.2.22",
@@ -12742,7 +13110,8 @@
             "overridden": [],
             "note": "The local security policy lists every setting, also those at their Windows default; the Windows default of this setting is not known, so it cannot be told whether somebody set the value."
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.2.23",
@@ -12785,7 +13154,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.2.24",
@@ -12828,7 +13198,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.2.25",
@@ -12871,7 +13242,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.2.27",
@@ -12908,7 +13280,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "Nichts ist konfiguriert: per Richtlinie setzen. Sollwert: S-1-5-32-546, S-1-5-113."
         },
         {
           "id": "CIS-2.2.29",
@@ -12951,7 +13324,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.2.30",
@@ -12994,7 +13368,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.2.31A",
@@ -13031,7 +13406,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "Nichts ist konfiguriert: per Richtlinie setzen. Sollwert: S-1-5-19, S-1-5-20."
         },
         {
           "id": "CIS-2.2.31B",
@@ -13055,7 +13431,8 @@
             "impact": ""
           },
           "implementation": null,
-          "note": "Not applicable: the condition 'ADFS-ROLE installed' is not met on this computer."
+          "note": "Not applicable: the condition 'ADFS-ROLE installed' is not met on this computer.",
+          "recommendation": ""
         },
         {
           "id": "CIS-2.2.33A",
@@ -13092,7 +13469,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "Nichts ist konfiguriert: per Richtlinie setzen. Sollwert: S-1-5-19, S-1-5-20, Administrators, S-1-5-6."
         },
         {
           "id": "CIS-2.2.33B",
@@ -13116,7 +13494,8 @@
             "impact": ""
           },
           "implementation": null,
-          "note": "Not applicable: the condition 'IIS Role installed' is not met on this computer."
+          "note": "Not applicable: the condition 'IIS Role installed' is not met on this computer.",
+          "recommendation": ""
         },
         {
           "id": "CIS-2.2.34",
@@ -13159,7 +13538,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.2.35",
@@ -13202,7 +13582,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.2.36",
@@ -13239,7 +13620,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.2.39",
@@ -13276,7 +13658,8 @@
             "overridden": [],
             "note": "The local security policy lists every setting, also those at their Windows default; the Windows default of this setting is not known, so it cannot be told whether somebody set the value."
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.2.40",
@@ -13313,7 +13696,8 @@
             "overridden": [],
             "note": "The local security policy lists every setting, also those at their Windows default; the Windows default of this setting is not known, so it cannot be told whether somebody set the value."
           },
-          "note": null
+          "note": null,
+          "recommendation": "Zuerst die Quelle klären (siehe Hinweis), dann den Wert setzen. Sollwert: no accounts."
         },
         {
           "id": "CIS-2.2.41",
@@ -13367,7 +13751,8 @@
             ],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.2.42",
@@ -13415,7 +13800,8 @@
             ],
             "note": "'CIS Member Server Hardening' sets S-1-5-32-544, S-1-5-32-546, but S-1-5-32-544 is in force: the value was changed after the policy was applied, or a source that is not read (MDM, a script) wins."
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.2.43",
@@ -13458,7 +13844,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.2.44",
@@ -13501,7 +13888,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.2.45",
@@ -13544,7 +13932,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.2.46",
@@ -13587,7 +13976,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-2.2.47",
@@ -13630,7 +14020,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "In der Gruppenrichtlinie „CIS Member Server Hardening“ (verknüpft mit OU=Servers,DC=corp,DC=example,DC=com) ändern. Sollwert: Administrators."
         },
         {
           "id": "CIS-2.2.49",
@@ -13673,7 +14064,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-17.1.1",
@@ -13716,7 +14108,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-17.2.1",
@@ -13759,7 +14152,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-17.2.5",
@@ -13802,7 +14196,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-17.2.6",
@@ -13839,7 +14234,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "Nichts ist konfiguriert: per Richtlinie setzen. Sollwert: success and failure."
         },
         {
           "id": "CIS-17.3.1",
@@ -13876,7 +14272,8 @@
             "overridden": [],
             "note": "No Group Policy and no local policy defines this value; it was set directly (script, settings app, netsh, installer)."
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-17.3.2",
@@ -13913,7 +14310,8 @@
             "overridden": [],
             "note": "No Group Policy and no local policy defines this value; it was set directly (script, settings app, netsh, installer)."
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-17.5.1",
@@ -13956,7 +14354,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-17.5.2",
@@ -13999,7 +14398,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-17.5.3",
@@ -14042,7 +14442,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-17.5.4",
@@ -14085,7 +14486,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-17.5.5",
@@ -14128,7 +14530,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-17.5.6",
@@ -14171,7 +14574,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "In der Gruppenrichtlinie „CIS Member Server Hardening“ (verknüpft mit OU=Servers,DC=corp,DC=example,DC=com) ändern. Sollwert: success."
         },
         {
           "id": "CIS-17.6.1",
@@ -14208,7 +14612,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "Nichts ist konfiguriert: per Richtlinie setzen. Sollwert: failure."
         },
         {
           "id": "CIS-17.6.2",
@@ -14251,7 +14656,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-17.6.3",
@@ -14294,7 +14700,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-17.6.4",
@@ -14337,7 +14744,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-17.7.1",
@@ -14380,7 +14788,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-17.7.2",
@@ -14423,7 +14832,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-17.7.3",
@@ -14466,7 +14876,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "In der Gruppenrichtlinie „Corporate Security Baseline“ (verknüpft mit DC=corp,DC=example,DC=com) ändern. Sollwert: success."
         },
         {
           "id": "CIS-17.7.4",
@@ -14509,7 +14920,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-17.7.5",
@@ -14552,7 +14964,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-17.8.1",
@@ -14595,7 +15008,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-17.9.1",
@@ -14632,7 +15046,8 @@
             "overridden": [],
             "note": "No Group Policy and no local policy defines this value; it was set directly (script, settings app, netsh, installer)."
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-17.9.2",
@@ -14669,7 +15084,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "Nichts ist konfiguriert: per Richtlinie setzen. Sollwert: success and failure."
         },
         {
           "id": "CIS-17.9.3",
@@ -14723,7 +15139,8 @@
             ],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         },
         {
           "id": "CIS-17.9.4",
@@ -14766,7 +15183,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": "In der Gruppenrichtlinie „CIS Member Server Hardening“ (verknüpft mit OU=Servers,DC=corp,DC=example,DC=com) ändern. Sollwert: success."
         },
         {
           "id": "CIS-17.9.5",
@@ -14809,7 +15227,8 @@
             "overridden": [],
             "note": null
           },
-          "note": null
+          "note": null,
+          "recommendation": ""
         }
       ]
     }

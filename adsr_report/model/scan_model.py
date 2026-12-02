@@ -10,6 +10,8 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Iterator, Optional, Sequence
 
+from .report_content import ReportContent
+
 
 class CheckOutcome(enum.IntEnum):
     PASS = 0
@@ -304,6 +306,8 @@ class ScanData:
     tool_name: str = ""
     #: metadata.tool.product (layout 3.3): the name of the whole project, for example "r-tec Security Scanner"; "" in an older file.
     tool_product: str = ""
+    #: reportContent (layout 3.4): the texts of the scanner for cover, closing page and method chapter; None in an older file.
+    report_content: Optional[ReportContent] = None
 
     @property
     def tool_label(self) -> str:

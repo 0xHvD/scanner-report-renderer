@@ -3,6 +3,7 @@ Standard library only: python -m unittest discover -s tests -t . The example fil
 in its simulation (data/baseline/*.json of the scanner repository); they are the fixtures of these tests."""
 
 import contextlib
+import dataclasses
 import copy
 import io
 import json
@@ -76,7 +77,7 @@ class ReaderTests(unittest.TestCase):
         self.assertEqual(343, len(data.baseline.results))
         self.assertEqual(343, data.baseline.summary.total)
         self.assertEqual(22, len(data.baseline.areas))
-        self.assertEqual(3, data.layout_minor)
+        self.assertEqual(4, data.layout_minor)
         self.assertTrue(data.has_implementation)
         self.assertEqual(2, len(data.policy.applied_gpos))
         self.assertEqual("CIS Member Server Hardening", data.policy.applied_gpos[0].layer.name)
@@ -195,18 +196,29 @@ class ContentTests(unittest.TestCase):
         self.assertEqual(sum(1 for r in data.baseline.results if r.is_open), sum(len(p.results) for p in packages))
 
     def test_the_recommendation_follows_the_implementation(self):
+        # layout 1.4: the scanner writes the recommendation, the renderer shows it as written
         results = {r.implementation.kind: r for r in self.data.baseline.results if r.is_open and r.implementation is not None and r.implementation.layer is not None}
         gpo = results[Kind.GROUP_POLICY]
-        text = bc.recommendation(gpo, True)
+        self.assertTrue(gpo.recommendation)
+        self.assertEqual(gpo.recommendation, bc.recommendation(gpo, False))
+        # an older file has none: the renderer builds it by how the setting is implemented
+        legacy = dataclasses.replace(gpo, recommendation=None)
+        text = bc.recommendation(legacy, True)
         self.assertIn(gpo.implementation.layer.name, text)
         self.assertIn(gpo.expected, text)
-        self.assertIn("Change it in the Group Policy", bc.recommendation(gpo, False))
+        self.assertEqual(gpo.recommendation, text)
+        english = bc.recommendation(legacy, False)
+        self.assertIn("Change it in the Group Policy", english)
+        if gpo.implementation.layer.link:
+            self.assertIn(" (linked to ", english)
+        self.assertNotIn("verknüpft", english)
         for r in self.data.baseline.results:
             if r.is_open and r.implementation is not None and r.implementation.kind == Kind.DEFAULT:
-                self.assertIn("Richtlinie", bc.recommendation(r, True))
+                self.assertIn("Richtlinie", bc.recommendation(dataclasses.replace(r, recommendation=None), True))
                 break
         met = next(r for r in self.data.baseline.results if r.display == Display.PASS)
         self.assertEqual("", bc.recommendation(met, True))
+        self.assertEqual("", bc.recommendation(dataclasses.replace(met, recommendation=None), True))
 
     def test_the_hints_count_what_is_fragile_and_do_not_touch_the_score(self):
         hints = {h.key: h for h in bc.hints(self.data, True)}

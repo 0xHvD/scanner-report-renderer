@@ -1,6 +1,8 @@
 """Texts and rules that the baseline report, its technical appendix and the baseline dashboard share, so that the three documents say the same:
-the labels of the statuses and of the six kinds of implementation, the recommendation of a setting, the work packages grouped by Group Policy
-object, the hints on how settings are implemented and the method. The management summary is not written here: the scanner writes it into the findings file. The titles, expected and actual values of the settings are
+the labels of the statuses and of the six kinds of implementation, the texts of the scanner (reportContent: cover, closing page, method chapter,
+controls label; the recommendation of a setting), the work packages grouped by Group Policy object and the hints on how settings are implemented.
+From layout 1.4 on the scanner writes its texts into the findings file and the renderer shows them; SCALE, method_notes, id_families and the
+recommendation built here are the texts of the Baseline-Security Scanner before layout 1.4, used only for a file of an older layout. The management summary is not written here: the scanner writes it into the findings file. The titles, expected and actual values of the settings are
 those of the findings file (English, see docs/baseline-findings-contract.md); everything written here follows the language of the file."""
 
 from __future__ import annotations
@@ -9,7 +11,9 @@ import re
 from dataclasses import dataclass, field
 from typing import Optional, Sequence
 
-from ..model import BaselineData, BaselineResult, BaselineStatus, Display, Kind, Severity
+from ..model import (BaselineData, BaselineResult, BaselineStatus, Display, IdentifierRow, Kind, MethodStep, ReportContent, ScaleEntry, Severity,
+                     layout_at_least)
+from .text import plural
 
 # ------------------------------------------------------------------ statuses
 
@@ -128,7 +132,10 @@ def basis_text(basis: str, german: bool) -> str:
 # ------------------------------------------------------------------ recommendation
 
 def recommendation(result: BaselineResult, german: bool) -> str:
-    """What to do about a setting that does not meet the baseline, by how it is implemented. Plain text; "" when nothing has to be done."""
+    """What to do about a setting that does not meet the baseline: the recommendation of the scanner (layout 1.4); for an older file the one
+    the renderer built by how the setting is implemented. Plain text; "" when nothing has to be done."""
+    if result.recommendation is not None:
+        return result.recommendation
     if not result.is_open:
         return ""
     de = german
@@ -139,9 +146,8 @@ def recommendation(result: BaselineResult, german: bool) -> str:
         return (f"{target}; Istwert: {result.actual}." if de else f"{target}; actual: {result.actual}.")
     layer = impl.layer
     if impl.kind == Kind.GROUP_POLICY and layer is not None:
-        where = f" (verknüpft mit {layer.link})" if layer.link else ""
-        return (f"In der Gruppenrichtlinie „{layer.name}“{where} ändern. {target}." if de
-                else f"Change it in the Group Policy “{layer.name}”{where}. {target}.")
+        return (f"In der Gruppenrichtlinie „{layer.name}“{f' (verknüpft mit {layer.link})' if layer.link else ''} ändern. {target}." if de
+                else f"Change it in the Group Policy “{layer.name}”{f' (linked to {layer.link})' if layer.link else ''}. {target}.")
     if impl.kind == Kind.LOCAL_SETTING and impl.overridden:
         first = impl.overridden[0]
         return (f"Ein lokaler Wert übersteuert die Gruppenrichtlinie „{first.layer.name}“ (sie sagt {first.value}). Lokalen Wert entfernen oder die Richtlinie erzwingen. {target}."
@@ -289,7 +295,53 @@ def hints(data: BaselineData, german: bool) -> list[Hint]:
     return out
 
 
-# ------------------------------------------------------------------ method
+# ------------------------------------------------------------------ the texts of the scanner
+
+#: The note of the renderer itself at the end of "Notes on interpretation": (German, English).
+CONFIDENTIAL_NOTE = ("Die Ergebnisse spiegeln den Stand zum Zeitpunkt der Erhebung wider und sind vertraulich zu behandeln.",
+                     "The results reflect the state at the time of collection and are confidential.")
+
+
+def report_content(data: BaselineData, german: bool) -> ReportContent:
+    """The texts of the scanner: reportContent of the file (layout 1.4). A file of layout 1.4 or later without the block gets none (the
+    documents leave those parts out); a file of an older layout gets the texts the renderer showed for it before 1.4."""
+    if data.report_content is not None:
+        return data.report_content
+    if layout_at_least(data.schema_version, 1, 4):
+        return ReportContent()
+    return legacy_report_content(data, german)
+
+
+def legacy_report_content(data: BaselineData, german: bool) -> ReportContent:
+    """The texts of the Baseline-Security Scanner for a file before layout 1.4, as the renderer built them itself."""
+    de = german
+
+    def l(de_text: str, en_text: str) -> str:
+        return de_text if de else en_text
+
+    total = data.baseline.summary.total
+    steps = (
+        MethodStep(l("Vorbereitung", "Preparation"), l("Rechner und Baseline festgelegt, Start mit Administratorrechten", "Computer and baseline chosen, run as administrator")),
+        MethodStep(l("Datenerhebung", "Collection"), l("Nur lesend: Registry, Sicherheits- und Überwachungsrichtlinie, Richtliniendateien", "Read only: registry, security and audit policy, policy files")),
+        MethodStep(l("Analyse", "Analysis"), plural(total, "1 Einstellung der Baseline", "{n} Einstellungen der Baseline") if de
+                   else plural(total, "1 setting of the baseline", "{n} settings of the baseline")),
+        MethodStep(l("Bewertung", "Rating"), l("Nach Schwere gewichtete Konformität, Umsetzung je Einstellung", "Conformity weighted by severity, implementation per setting")),
+        MethodStep(l("Bericht", "Report"), l("Abweichungen, Maßnahmenpakete nach Gruppenrichtlinie, technischer Anhang", "Deviations, work packages by Group Policy object, technical appendix")),
+    )
+    return ReportContent(
+        subject="Windows Security Baseline",
+        claim=l("Wissen, wo Ihr Rechner steht", "Know where your computer stands"),
+        closing=l("Ihre Rechner.", "Your computers."),
+        method_title=l("Durchführung des Baseline-Checks", "How the baseline check is performed"),
+        steps=steps,
+        scale=tuple(ScaleEntry(status, l(de_text, en_text)) for status, de_text, en_text in SCALE),
+        notes=tuple(method_notes(data, de)),
+        identifiers=tuple(IdentifierRow(ids, text) for ids, text in id_families(de)),
+        controls_label="CIS Controls v8.1",
+    )
+
+
+# ------------------------------------------------------------------ method (layout before 1.4)
 
 ROLE_NAMES = {"workstation": ("Arbeitsplatzrechner", "workstation"), "member-server": ("Mitgliedsserver", "member server"),
               "domain-controller": ("Domänencontroller", "domain controller")}
@@ -301,6 +353,7 @@ def role_name(role: str, german: bool) -> str:
 
 
 def method_notes(data: BaselineData, german: bool) -> list[str]:
+    """The notes on interpretation of the scanner before layout 1.4 (the note on confidentiality is the renderer's own, CONFIDENTIAL_NOTE)."""
     de = german
     notes = [
         ("Der Wert in Kraft wird lokal gelesen (Registry, Sicherheitsrichtlinie, Überwachungsrichtlinie) und mit dem Sollwert der Baseline verglichen. Das Werkzeug liest nur und ändert nichts.",
@@ -323,17 +376,17 @@ def method_notes(data: BaselineData, german: bool) -> list[str]:
         out.append(("Rechnername, Domäne und die Namen der Gruppenrichtlinien sind durch feste Bezeichnungen ersetzt (--anonymize)." if de
                     else "The computer name, the domain and the names of the Group Policy objects are replaced by fixed labels (--anonymize)."))
     if data.collection_warnings:
-        out.append((f"{len(data.collection_warnings)} Hinweise der Datenerhebung stehen in der Befund-JSON und unten in diesem Dokument." if de
-                    else f"{len(data.collection_warnings)} collection warnings are in the findings JSON and listed in this document."))
-    out.append(("Die Ergebnisse spiegeln den Stand zum Zeitpunkt der Erhebung wider und sind vertraulich zu behandeln." if de
-                else "The results reflect the state at the time of collection and are confidential."))
+        out.append(plural(len(data.collection_warnings), "1 Hinweis der Datenerhebung steht in der Befund-JSON und unten in diesem Dokument.",
+                          "{n} Hinweise der Datenerhebung stehen in der Befund-JSON und unten in diesem Dokument.") if de
+                   else plural(len(data.collection_warnings), "1 collection warning is in the findings JSON and listed in this document.",
+                               "{n} collection warnings are in the findings JSON and listed in this document."))
     return out
 
 
 def id_families(german: bool) -> list[tuple[str, str]]:
     return [("CIS-x.y.z", "Empfehlung des CIS Benchmarks (Nummer des Benchmarks)" if german else "Recommendation of the CIS Benchmark (number in the benchmark)"),
             ("CISW11-x.y.z", "Empfehlung des CIS Benchmarks für Windows 11" if german else "Recommendation of the CIS Benchmark for Windows 11"),
-            ("MS-…", "Einstellung der Microsoft Security Baseline" if german else "Setting of the Microsoft Security Baseline")]
+            ("GPB-…", "Einstellung der Microsoft Security Baseline" if german else "Setting of the Microsoft Security Baseline")]
 
 
 def security_policy_text(mode: str, german: bool) -> str:

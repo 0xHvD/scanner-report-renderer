@@ -2,15 +2,17 @@
 
 The renderer makes the report, the technical appendix and the dashboard of a **computer** from the findings file of the local Baseline-Security Scanner
 (`Baseline-Security-Scanner`, file name `Baseline-Security-Scanner-<computer>-<time>-Findings.json`). It reads the file and nothing else; the scanner lives in
-its own repository. The authoritative schema is `docs/schema/baseline-findings.schema.json` there; a copy of layout 1.3 is
+its own repository. The authoritative schema is `docs/schema/baseline-findings.schema.json` there; a copy of layout 1.4 is
 [`baseline-findings.schema.json`](baseline-findings.schema.json) next to this page. The renderer recognises the kind of file from its content (`baselines`
 instead of `findings`), so `r-tec-Security-Scanner-Report` takes both kinds of file, also in one call.
 
 * **One baseline per file.** A run of the scanner checks exactly one baseline (the scanner asks in a dialog, the baseline that fits the computer is
   preselected). The file has one entry in `baselines[]`; a file with several is refused with the message to run the scanner again with one baseline.
-* **Layout version:** `metadata.schemaVersion` must be `1.x`. `1.0`, `1.1`, `1.2` and `1.3` are read; another major version is refused. Layout 1.1 adds
+* **Layout version:** `metadata.schemaVersion` must be `1.x`. `1.0`, `1.1`, `1.2`, `1.3` and `1.4` are read; another major version is refused. Layout 1.1 adds
   `results[].implementation`, `metadata.policy`, `byImplementation` and `baselines[].fitsComputer`; layout 1.2 adds `metadata.reportTitle` and
-  `baselines[].managementSummary`; layout 1.3 changes `metadata.tool` to `product` (r-tec Security Scanner), `name` (Baseline-Security Scanner) and `version` (`vMAJOR.MINOR.PATCH`), shown as written. A 1.0 file is read as before: the documents then have no chapter, column or filter for the implementation, and the work
+  `baselines[].managementSummary`; layout 1.3 changes `metadata.tool` to `product` (r-tec Security Scanner), `name` (Baseline-Security Scanner) and `version` (`vMAJOR.MINOR.PATCH`), shown as written; layout 1.4 adds `reportContent` (the texts of the scanner for the cover, the closing page, the method chapter and the
+  label of `controls`, see [`scanner-json-format.md`](scanner-json-format.md), section 2a) and `results[].recommendation` (what to do about the setting, `""` when nothing has to be
+  done). A file of an older layout gets the texts and the recommendations the renderer built before 1.4; a 1.4 file without `reportContent` gets none of those texts. A 1.0 file is read as before: the documents then have no chapter, column or filter for the implementation, and the work
   packages are the areas.
 * **Text and title are the scanner's:** the management summary (`baselines[].managementSummary.text`, graded by the grade: A almost completely, B largely,
   C only partly, D clearly deviates, F does not follow the baseline) and the title of the documents (`metadata.reportTitle`, for example `Baseline Check`) are

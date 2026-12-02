@@ -12,9 +12,11 @@ from .baseline_model import (
     Baseline,
     BaselineData,
     BaselineResult,
+    BaselineStatus,
     BaselineSummary,
     ByImplementation,
     CollectorStat,
+    Display,
     Explanation,
     Implementation,
     LayerRef,
@@ -23,6 +25,7 @@ from .baseline_model import (
     SettingSource,
     Severity,
 )
+from .report_content import parse_report_content
 
 #: The major version of the baseline file layout the renderer understands.
 SUPPORTED_BASELINE_MAJOR_VERSION = 1
@@ -86,6 +89,7 @@ def parse_baseline(root: Any) -> BaselineData:
         report_title=_str(meta, "reportTitle") or _str(tool, "name") or "",
         tool_name=_str(tool, "name") or "",
         tool_product=(_str(tool, "product") or "").strip(),
+        report_content=parse_report_content(root, _SCALE_STATUSES),
     )
 
 
@@ -127,6 +131,13 @@ def _summary(s: dict) -> BaselineSummary:
         by_implementation=_by_impl(s.get("byImplementation")))
 
 
+#: The status names of reportContent.method.scale (the statuses of results[].status) and the display status each one shows.
+_SCALE_STATUSES = {
+    BaselineStatus.COMPLIANT: Display.PASS, BaselineStatus.DEFAULT_COMPLIANT: Display.PASS, BaselineStatus.DEVIATES: Display.FAIL,
+    BaselineStatus.NOT_CONFIGURED: Display.NOT_CONFIGURED, BaselineStatus.ACCEPTED: Display.ACCEPTED, BaselineStatus.MANUAL: Display.MANUAL,
+    BaselineStatus.NOT_ASSESSABLE: Display.NOT_ASSESSABLE, BaselineStatus.NOT_APPLICABLE: Display.NOT_APPLICABLE,
+}
+
 _SEVERITIES = {"high": Severity.HIGH, "medium": Severity.MEDIUM, "low": Severity.LOW}
 
 
@@ -150,6 +161,7 @@ def _result(r: dict) -> BaselineResult:
                                 _str(explanation, "impact") or "") if isinstance(explanation, dict) else None,
         implementation=_implementation(r.get("implementation")),
         note=_str(r, "note") or "",
+        recommendation=r["recommendation"].strip() if isinstance(r.get("recommendation"), str) else None,
     )
 
 
