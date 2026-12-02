@@ -9,6 +9,12 @@ mit den Beispielen unten gegen ihn geprüft (`python -m adsr_report <datei>` erz
 * **Eine Datei = ein Lauf**, UTF-8, Name `<name>-Findings.json`. Die Dokumente heißen `<name>-Report.html`, `-Appendix.html` (de: `-Anhang.html`) und `-Dashboard.html`.
 * **Zwei Dokumentarten**, der Renderer erkennt sie am Inhalt: **A** hat `findings` (Prüfungen mit Ergebnis), **B** hat `baselines` und kein `findings` (ein Rechner gegen
   eine Referenz-Baseline).
+* **Ein Schema für alle Scanner:** [`findings.schema.json`](../adsr_report/resources/findings.schema.json) (JSON Schema 2020-12). Es beschreibt beide Arten
+  (`$defs/findingsDocument` = A, `$defs/baselineDocument` = B), die gemeinsamen Teile (`tool`, `reportTitle`, `managementSummary`, `methodStep`, `identifierRow` …)
+  und die Regeln jedes Scanners, ausgewählt über `metadata.tool.name` (`adSecurityScanner`, `baselineSecurityScanner`: Profilnamen, Dateipräfix, Kennungen).
+  Ein neuer Scanner schreibt eine der beiden Arten und trägt seine Regeln als eigenen Eintrag in `$defs` und `allOf` ein. Der Renderer prüft jede Datei ab
+  Layout 3.4 / 1.4 dagegen und meldet Abweichungen als `[WARN]` mit JSON-Pfad; die Dokumente entstehen trotzdem. `metadata.tool.product` ist in jeder Datei
+  `r-tec Security Scanner`.
 * **Der Scanner liefert alles fertig.** Index, Note, Zähler, Management-Summary-Text, Titel, die Texte des Deckblatts und der Methodik (`reportContent`, Abschnitt 2a) und alle übrigen Texte stehen in der Datei, und zwar in **einer Sprache**
   (`metadata.language`: `en` oder `de`). Der Renderer rechnet und formuliert nichts, er übersetzt nur seine eigenen Beschriftungen und leitet aus
   `outcome` und `assessment` den Anzeigestatus ab.
@@ -26,7 +32,7 @@ mit den Beispielen unten gegen ihn geprüft (`python -m adsr_report <datei>` erz
 | --- | --- | --- |
 | `schemaVersion` | **ja** | `"3.4"` (A) oder `"1.4"` (B) |
 | `tool` | **ja** (A: Objekt muss da sein, `{}` genügt) | wer die Datei schrieb |
-| `tool.product` | empf. | Name der Produktfamilie, z. B. `r-tec Security Scanner`; steht auf dem Deckblatt vor dem Toolnamen |
+| `tool.product` | empf. | Name der Produktfamilie, laut Schema in jeder Datei `r-tec Security Scanner`; steht auf dem Deckblatt vor dem Toolnamen |
 | `tool.name` | empf. | das Tool, z. B. `AD-Security Scanner` |
 | `tool.version` | empf. | `vMAJOR.MINOR.PATCH`, z. B. `v0.9.0`; wird so angezeigt, wie es dasteht (sonst `unknown`) |
 | `reportTitle` | empf. | Titel aller Dokumente (Fenster, Deckblatt, Fuß, Dashboard); ohne ihn A: `profileTitle`, B: `tool.name` |
@@ -39,7 +45,7 @@ mit den Beispielen unten gegen ihn geprüft (`python -m adsr_report <datei>` erz
 "metadata": {
   "schemaVersion": "3.4",
   "reportTitle": "Example Security Check",
-  "tool": { "product": "Example Security Suite", "name": "Example Scanner", "version": "v1.2.0" },
+  "tool": { "product": "r-tec Security Scanner", "name": "Example Scanner", "version": "v1.2.0" },
   "domain": "example.invalid",
   "completedAt": "2026-11-26T09:30:00+00:00",
   "language": "en"
@@ -178,15 +184,16 @@ Der Scanner sollte dieselbe Skala benutzen.
 ```json
 {
   "metadata": { "schemaVersion": "3.4", "reportTitle": "Example Security Check",
-                "tool": { "product": "Example Security Suite", "name": "Example Scanner", "version": "v1.2.0" },
-                "domain": "example.invalid", "completedAt": "2026-11-26T09:30:00+00:00", "language": "en" },
+                "tool": { "product": "r-tec Security Scanner", "name": "Example Scanner", "version": "v1.2.0" },
+                "profile": "standard", "domain": "example.invalid", "checksRun": 2,
+                "startedAt": "2026-11-26T09:00:00+00:00", "completedAt": "2026-11-26T09:30:00+00:00", "language": "en" },
   "managementSummary": { "grade": "D", "text": "One of two checks failed; the exposed admin interface is the most urgent." },
   "posture": { "index": 55, "grade": "D", "coverage": 100 },
   "auditAreas": [{
     "id": "A1", "order": 1, "status": "fail", "index": 55,
     "title": { "de": "Zugriff", "en": "Access" }, "summary": { "de": "Anmeldung und Rechte", "en": "Sign-in and permissions" },
     "checks": 2, "assessed": 2, "passed": 1, "failed": 1, "warnings": 0, "accepted": 0, "notAssessed": 0,
-    "checkIds": ["X-001", "X-002"]
+    "checkIds": ["X-001", "X-002"], "openFindings": ["X-001"], "manualReview": []
   }],
   "actionPlan": { "indexNow": 55, "phases": [{
     "number": 1, "title": "Now", "when": "this week", "indexAfter": 80,
@@ -194,13 +201,14 @@ Der Scanner sollte dieselbe Skala benutzen.
                    "effort": "quick", "failed": 1, "warnings": 0, "objects": 2, "indexBefore": 55, "indexAfter": 80, "findings": ["X-001"] }]
   }] },
   "findings": [
-    { "id": "X-001", "title": "Admin interface reachable from the internet", "category": "Exposure", "auditArea": "A1",
+    { "id": "X-001", "title": "Admin interface reachable from the internet", "category": "Exposure", "auditArea": "A1", "auditAreas": ["A1"],
       "severity": "High", "outcome": "Fail", "assessment": "complete", "postureWeight": 5, "cvssScore": 8.1, "affectedCount": 2,
       "summary": "2 hosts expose /admin.", "riskAndImpact": "Anyone can try to sign in as administrator.",
       "mitigationGuidance": "Restrict /admin to the management network.", "mitigationSteps": "Add an allow list.",
+      "details": ["web01:443", "web02:443"], "data": null,
       "table": { "columns": ["Host", "Port"], "rows": [["web01", "443"], ["web02", "443"]] } },
-    { "id": "X-002", "title": "TLS 1.0 disabled", "category": "Transport", "auditArea": "A1",
-      "severity": "Low", "outcome": "Pass", "assessment": "complete", "summary": "TLS 1.0 and 1.1 are off." }
+    { "id": "X-002", "title": "TLS 1.0 disabled", "category": "Transport", "auditArea": "A1", "auditAreas": ["A1"],
+      "severity": "Low", "outcome": "Pass", "assessment": "complete", "summary": "TLS 1.0 and 1.1 are off.", "details": [], "data": null }
   ]
 }
 ```
@@ -231,15 +239,20 @@ Ein Rechner, **eine** Baseline: `baselines[]` hat genau einen Eintrag, sonst Feh
 ```json
 {
   "metadata": { "schemaVersion": "1.4", "reportTitle": "Baseline Check",
-                "tool": { "product": "Example Security Suite", "name": "Example Baseline Scanner", "version": "v1.2.0" },
+                "tool": { "product": "r-tec Security Scanner", "name": "Example Baseline Scanner", "version": "v1.2.0" },
                 "language": "en", "startedAt": "2026-11-26T09:00:00+00:00", "completedAt": "2026-11-26T09:02:00+00:00",
-                "host": { "name": "PC-0815", "domain": "example.invalid", "joined": true, "role": "workstation" },
-                "os": { "family": "Windows", "caption": "Windows 11 Enterprise", "edition": "Enterprise", "build": "26100", "architecture": "x64" },
-                "level": 1, "elevated": true },
+                "host": { "name": "PC-0815", "domain": "example.invalid", "joined": true, "role": "workstation", "roleSetByUser": false },
+                "os": { "release": "win11", "family": "Windows", "caption": "Windows 11 Enterprise", "edition": "Enterprise", "build": "26100", "architecture": "x64" },
+                "level": 1, "elevated": true, "simulation": false, "anonymized": false, "collectionWarnings": [],
+                "policy": { "readable": true, "domainJoined": true, "securityPolicy": "merged", "complete": true, "mdm": { "enrolled": false },
+                            "appliedGpos": [], "localGpo": { "present": false, "settings": 0 }, "localSecurityPolicy": true } },
   "baselines": [{
     "id": "cis-win11", "name": "CIS Microsoft Windows 11 Enterprise Benchmark", "source": "CIS", "catalogVersion": 1, "level": 1,
-    "summary": { "total": 2, "assessed": 2, "compliant": 1, "deviates": 1, "compliancePercent": 50, "weightedCompliancePercent": 25, "coverage": 100,
-                 "grade": "F", "deviatesBySeverity": { "high": 1, "medium": 0, "low": 0 } },
+    "excluded": { "byLevel": 0, "byRole": 0, "byVersion": 0 },
+    "summary": { "total": 2, "assessed": 2, "compliant": 1, "deviates": 1, "notConfigured": 0, "defaultCompliant": 0, "accepted": 0, "manual": 0,
+                 "notAssessable": 0, "notApplicable": 0, "compliancePercent": 50, "weightedCompliancePercent": 25, "coverage": 100,
+                 "grade": "F", "deviatesBySeverity": { "high": 1, "medium": 0, "low": 0 },
+                 "byImplementation": { "groupPolicy": 0, "localPolicy": 0, "mdm": 0, "localSetting": 2, "default": 0, "unknown": 0 } },
     "managementSummary": { "grade": "F", "text": "The computer does not follow the baseline: one of two settings deviates." },
     "areas": [{ "name": "Account Policies", "assessed": 2, "compliant": 1, "deviates": 1, "compliancePercent": 50 }],
     "results": [
@@ -259,6 +272,8 @@ Ein Rechner, **eine** Baseline: `baselines[]` hat genau einen Eintrag, sonst Feh
 3. Index, Note, `coverage` und die Summen stimmen mit den Befunden überein; der Renderer prüft sie nicht, er zeigt sie.
 4. Alle Texte sind in der Sprache von `metadata.language`; `title` und `summary` der Gebiete tragen `de` und `en`.
 5. `python -m adsr_report <datei>` endet mit Exit-Code 0 und erzeugt Bericht, Anhang und Dashboard. Fehler stehen als `[ERROR] …` auf stderr (Exit-Code 1).
+6. Auf stderr steht kein `[WARN] … departs from the schema of the findings file`: die Datei folgt dem Schema `findings.schema.json` (Abschnitt 1). Die Beispiele oben
+   enthalten alle Pflichtfelder des Schemas; „empf.“ und „nein“ in den Tabellen sagen nur, was der **Renderer** braucht.
 
 ## 6. Was im Renderer bleibt
 
@@ -281,5 +296,6 @@ Dateien älterer Layouts (bis 3.3 / 1.3) haben den Block nicht; für sie nimmt d
 
 ## Weiterführend
 
-[`../Schema.md`](../Schema.md) (alle Felder von Art A mit Defaults), [`baseline-findings-contract.md`](baseline-findings-contract.md) und [`baseline-findings.schema.json`](baseline-findings.schema.json) (Art B, JSON-Schema),
-[`findings-contract.md`](findings-contract.md) (Kurzfassung A), Beispiele in [`../example/`](../example/). Das vollständige Schema von Art A liegt im Scanner-Repository (`docs/schema/findings.schema.json`).
+[`findings.schema.json`](../adsr_report/resources/findings.schema.json) (das eine JSON-Schema beider Arten, Abschnitt 1),
+[`../Schema.md`](../Schema.md) (alle Felder von Art A mit Defaults), [`baseline-findings-contract.md`](baseline-findings-contract.md) (Art B),
+[`findings-contract.md`](findings-contract.md) (Kurzfassung A), Beispiele in [`../example/`](../example/). Das maßgebliche Schema liegt im Scanner-Repository (`docs/schema/findings.schema.json`), der Renderer hat eine Kopie.

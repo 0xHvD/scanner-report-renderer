@@ -6,10 +6,13 @@ import os
 import sys
 from typing import Optional, Sequence
 
-from .model import BaselineData, InvalidDataError, ReportOptions, read_document
+from .model import SCHEMA_FILE, BaselineData, InvalidDataError, ReportOptions, read_document_checked
 from .rendering import BaselineDashboardRenderer, BaselineReportRenderer, DashboardRenderer, ReportPart, ReportRenderer
 
 _PARTS = ("report", "appendix", "dashboard")
+
+#: How many departures from the schema are listed one by one.
+_MAX_LISTED_VIOLATIONS = 20
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
@@ -60,7 +63,8 @@ def _run(args: list[str]) -> int:
 
     options = ReportOptions(customer, author)
     for source in inputs:
-        data = read_document(source)
+        data, violations = read_document_checked(source)
+        _warn_violations(source, violations)
         # the file says which scanner wrote it: the Active Directory scanner or the baseline scanner
         baseline = isinstance(data, BaselineData)
         report_renderer = BaselineReportRenderer() if baseline else ReportRenderer()
@@ -86,6 +90,18 @@ def _run(args: list[str]) -> int:
             print(f"Dashboard written to {path}")
 
     return 0
+
+
+def _warn_violations(source: str, violations: list[str]) -> None:
+    """Lists where the file departs from the schema. The documents are written anyway; what is missing gets the defaults of the reader."""
+    if not violations:
+        return
+    print(f"[WARN] '{source}' departs from the schema of the findings file ({SCHEMA_FILE}) in {len(violations)} place(s); "
+          "the documents are written anyway, with defaults for what is missing:", file=sys.stderr)
+    for violation in violations[:_MAX_LISTED_VIOLATIONS]:
+        print(f"[WARN]   {violation}", file=sys.stderr)
+    if len(violations) > _MAX_LISTED_VIOLATIONS:
+        print(f"[WARN]   ... and {len(violations) - _MAX_LISTED_VIOLATIONS} more", file=sys.stderr)
 
 
 def _usage(message: str) -> int:

@@ -109,8 +109,8 @@ ohne Fremdbibliothek. `--anonymize` wirkt auch auf das Dashboard.
 ## Bericht, Anhang und Dashboard des Baseline-Scanners
 
 Aus der Befund-JSON des lokalen Baseline-Security Scanners (`Baseline-Security-Scanner`, ein Rechner, **eine** Baseline) entstehen dieselben drei Dokumente im selben
-Look. Der Renderer erkennt die Dateiart am Inhalt (`baselines` statt `findings`); ein Aufruf kann beide Dateiarten enthalten. Der Vertrag steht in
-`baseline-findings-contract.md`.
+Look. Der Renderer erkennt die Dateiart am Inhalt (`baselines` statt `findings`, Test `isBaselineDocument` des einen Schemas
+`adsr_report/resources/findings.schema.json`); ein Aufruf kann beide Dateiarten enthalten. Der Vertrag steht in `baseline-findings-contract.md`.
 
 | Kapitel des Berichts | Inhalt |
 | --- | --- |

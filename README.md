@@ -22,6 +22,12 @@ file; the renderer builds neither. The renderer knows nothing but the findings f
 [`docs/findings-contract.md`](docs/findings-contract.md); the baseline file: [`docs/baseline-findings-contract.md`](docs/baseline-findings-contract.md)); the scanners live in their own
 repositories. The documents have the language of the file (`metadata.language`).
 
+Every scanner writes its file by **one JSON schema**, [`adsr_report/resources/findings.schema.json`](adsr_report/resources/findings.schema.json) (a copy of
+`docs/schema/findings.schema.json` of the scanner repository). It holds both kinds of file, the findings document of the AD-Security Scanner (layout 3.x) and the
+baseline document of the Baseline-Security Scanner (layout 1.x), the parts they share, and the rules of each scanner (selected by `metadata.tool.name`). The renderer
+takes the kind of file from the test of the schema (`isBaselineDocument`) and checks every file of layout 3.4 or 1.4 and later against the schema before it writes
+the documents.
+
 ## Usage
 
 Python 3.10 or newer, standard library only (no dependencies):
@@ -42,6 +48,10 @@ Or install it (`pip install .`) and run `r-tec-Security-Scanner-Report`.
 | `--only report,appendix,dashboard` | Write only some documents. |
 
 Exit codes: 0 done, 1 error (for example an unreadable file or an unsupported layout version), 2 invalid command line.
+
+A file of layout 3.4 / 1.4 or later that departs from the schema gets a warning on stderr, `[WARN] '<file>' departs from the schema of the findings file
+(findings.schema.json) in <n> place(s)`, followed by one line per place (`$.findings[2].severity: is 'Severe', expected one of ...`, at most 20). The documents are
+written anyway, with the defaults of the reader for what is missing, and the exit code stays 0. A file of an older layout is not checked: the schema does not describe it.
 
 ## Development
 
@@ -69,15 +79,19 @@ TZ=Europe/Berlin python -m adsr_report example/baseline-win11-en/Baseline-en-Fin
     --customer "Example Ltd" --author "H. van Dorsten"
 ```
 
+The schema `adsr_report/resources/findings.schema.json` is the same file as `docs/schema/findings.schema.json` in the scanner repository; change it there and copy it.
+The validator (`adsr_report/model/findings_schema.py`) knows only the keywords the schema uses and refuses any other (`tests/test_schema.py` checks this): extend it
+before the schema uses a new keyword. The examples of layout 3.4 and 1.4 have to follow the schema.
+
 `tests/fixtures/TESTDATA-layout31-de-Findings.json` is a small synthetic file of layout 3.1 (domain `testdaten.invalid`, simulation) with
 the new fields `assessment`, `collectionNote` and `table`. Some tests run the export library of the dashboard in Node.js; they are skipped
 when `node` is not installed.
 
 ```text
 adsr_report/
-  model/        the models of the findings files (Active Directory scanner, baseline scanner) and their readers
+  model/        the models of the findings files (Active Directory scanner, baseline scanner), their readers and the validator of the schema (findings_schema.py)
   rendering/    report, appendix and dashboard of both kinds of file (layout.py: the pages they share; baseline_*: the baseline documents)
-  resources/    CSS, scripts, fonts, logo and branding.json (company data of the cover and the closing page)
+  resources/    CSS, scripts, fonts, logo, branding.json (company data of the cover and the closing page) and findings.schema.json (the schema of the findings file)
   cli.py        command line
 tests/          unittest tests with small findings files in fixtures/ (synthetic test data)
 example/        example documents built from simulated scanner data

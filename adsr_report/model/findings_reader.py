@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Any, Optional
 
+from . import findings_schema
 from .baseline_model import BaselineData
 from .report_content import layout_at_least, parse_report_content
 from .baseline_reader import InvalidBaselineDataError, is_baseline_document, parse_baseline
@@ -66,9 +67,21 @@ def read(path: str) -> ScanData:
 
 def read_document(path: str) -> "ScanData | BaselineData":
     """Reads a findings file of either scanner: the Active Directory scanner (ScanData) or the local baseline scanner (BaselineData)."""
+    return _read_document(path)[1]
+
+
+def read_document_checked(path: str) -> "tuple[ScanData | BaselineData, list[str]]":
+    """Reads a findings file of either scanner like read_document and checks it against the schema (findings.schema.json). The second
+    value lists where the file departs from the schema; it is empty for a file that follows it and for a layout older than the schema
+    (3.3, 1.3 and before). A departure does not stop the reading: the reader takes defaults for what is missing."""
+    document, data = _read_document(path)
+    return data, findings_schema.document_violations(document)
+
+
+def _read_document(path: str) -> "tuple[Any, ScanData | BaselineData]":
     document = _load(path)
     try:
-        return parse_document(document)
+        return document, parse_document(document)
     except KeyError as ex:
         raise InvalidDataError(f"'{path}' is not a findings file of the r-tec Security Scanner: {ex}") from ex
 

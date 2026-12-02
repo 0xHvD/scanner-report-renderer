@@ -25,6 +25,7 @@ from .baseline_model import (
     SettingSource,
     Severity,
 )
+from . import findings_schema
 from .report_content import parse_report_content
 
 #: The major version of the baseline file layout the renderer understands.
@@ -36,8 +37,9 @@ class InvalidBaselineDataError(Exception):
 
 
 def is_baseline_document(root: Any) -> bool:
-    """A baseline file has `baselines` and no `findings`. The name of the tool is not part of the test: the scanner may carry another name."""
-    return isinstance(root, dict) and isinstance(root.get("baselines"), list) and "findings" not in root
+    """A baseline file has `baselines` and no `findings`: the test isBaselineDocument of the schema (findings.schema.json). The name of the tool
+    is not part of the test: the scanner may carry another name."""
+    return findings_schema.is_baseline_document(root)
 
 
 def parse_baseline(root: Any) -> BaselineData:
