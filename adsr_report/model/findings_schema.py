@@ -1,8 +1,10 @@
-"""The one schema of the findings file of every scanner (resources/findings.schema.json) and a small validator for it.
+"""The schemas of the findings file of every scanner and a small validator for them.
 
-The validator knows the keywords of JSON Schema 2020-12 that the schema uses and nothing more, so that the renderer needs no package
-beyond the standard library. A schema with another keyword is refused (SchemaError): extend the validator before you use a new keyword.
-`format` is an annotation and is not checked."""
+resources/findings.schema.json describes format 4.0, the one layout of every scanner; resources/findings-legacy.schema.json describes the
+layouts before it (AD-Security Scanner 3.x, Baseline-Security Scanner 1.x). Both are copies of the files of the same name in docs/schema of
+the scanner repository. The validator knows the keywords of JSON Schema 2020-12 that the schemas use and nothing more, so that the renderer
+needs no package beyond the standard library. A schema with another keyword is refused (SchemaError): extend the validator before you use
+a new keyword. `format` is an annotation and is not checked."""
 
 from __future__ import annotations
 
@@ -15,15 +17,23 @@ from typing import Any, Iterator
 
 from .report_content import layout_at_least
 
-#: The file of the schema in adsr_report/resources; the same file as docs/schema/findings.schema.json of the scanner repository.
+#: The schema of format 4.0 in adsr_report/resources; the same file as docs/schema/findings.schema.json of the scanner repository.
 SCHEMA_FILE = "findings.schema.json"
 
-_SCHEMA_PATH = Path(__file__).resolve().parent.parent / "resources" / SCHEMA_FILE
+#: The schema of the layouts before 4.0 (3.x, 1.x); the same file as docs/schema/findings-legacy.schema.json of the scanner repository.
+LEGACY_SCHEMA_FILE = "findings-legacy.schema.json"
 
-#: The pointer of the test that tells a baseline document from a findings document.
+SCHEMA_FILES = (SCHEMA_FILE, LEGACY_SCHEMA_FILE)
+
+_RESOURCES = Path(__file__).resolve().parent.parent / "resources"
+
+#: The pointer of the test of the legacy schema that tells a baseline document from a findings document (layouts 3.x and 1.x).
 BASELINE_DOCUMENT = "#/$defs/isBaselineDocument"
 
-#: The first layout of each kind of document that the schema describes; older files are read without a check.
+#: The first major layout of format 4.0: one layout for every scanner, the kind of document in metadata.documentKind.
+FORMAT_4_MAJOR = 4
+
+#: The first layout of each kind of legacy document that the legacy schema describes; older files are read without a check.
 FIRST_FINDINGS_LAYOUT = (3, 4)
 FIRST_BASELINE_LAYOUT = (1, 4)
 
@@ -36,49 +46,83 @@ class SchemaError(Exception):
     """The schema uses a keyword or a reference the validator does not know."""
 
 
-@functools.lru_cache(maxsize=1)
-def schema() -> dict:
-    """The schema as read from the resources of the renderer."""
+@functools.lru_cache(maxsize=None)
+def schema(name: str = SCHEMA_FILE) -> dict:
+    """A schema as read from the resources of the renderer: format 4.0 (SCHEMA_FILE) or the legacy layouts (LEGACY_SCHEMA_FILE)."""
     try:
-        with open(_SCHEMA_PATH, "r", encoding="utf-8-sig") as stream:
+        with open(_RESOURCES / name, "r", encoding="utf-8-sig") as stream:
             return json.load(stream)
     except OSError as ex:
-        raise RuntimeError(f"The schema of the findings file ({SCHEMA_FILE}) is missing from the resources of the renderer.") from ex
+        raise RuntimeError(f"The schema of the findings file ({name}) is missing from the resources of the renderer.") from ex
 
 
-def violations(document: Any, pointer: str = "#") -> list[str]:
-    """Every place where the document departs from the schema (or from the part at `pointer`), as `<JSON path>: <what is wrong>`, in the
-    order of the document; empty when it follows the schema."""
-    root = schema()
+def violations(document: Any, pointer: str = "#", name: str = SCHEMA_FILE) -> list[str]:
+    """Every place where the document departs from the schema `name` (or from its part at `pointer`), as `<JSON path>: <what is wrong>`,
+    in the order of the document; empty when it follows the schema."""
+    root = schema(name)
     found = list(_check(root, _resolve(root, pointer), document, "$"))
     return list(dict.fromkeys(found))
 
 
-def matches(document: Any, pointer: str = "#") -> bool:
-    """True when the document follows the schema (or the part at `pointer`)."""
-    root = schema()
+def matches(document: Any, pointer: str = "#", name: str = SCHEMA_FILE) -> bool:
+    """True when the document follows the schema `name` (or its part at `pointer`)."""
+    root = schema(name)
     return next(_check(root, _resolve(root, pointer), document, "$"), None) is None
 
 
+def major_of(document: Any) -> int | None:
+    """The major number of metadata.schemaVersion, or None when the file has none."""
+    meta = document.get("metadata") if isinstance(document, dict) else None
+    version = meta.get("schemaVersion") if isinstance(meta, dict) else None
+    found = re.match(r"^(\d+)\.", version) if isinstance(version, str) else None
+    return int(found.group(1)) if found else None
+
+
+def schema_file_for(schema_version: str | None) -> str:
+    """The schema that describes a layout: format 4.0 and later, else the legacy schema."""
+    found = re.match(r"^(\d+)\.", schema_version or "")
+    return SCHEMA_FILE if found and int(found.group(1)) >= FORMAT_4_MAJOR else LEGACY_SCHEMA_FILE
+
+
 def is_baseline_document(document: Any) -> bool:
-    """The kind of document by the test of the schema: a baseline document has `baselines` (a list) and no `findings`."""
-    return matches(document, BASELINE_DOCUMENT)
+    """The kind of document. Format 4.0 names it (metadata.documentKind baseline); a legacy file is a baseline document by the test of the
+    legacy schema: it has `baselines` (a list) and no `findings`."""
+    major = major_of(document)
+    if major is not None and major >= FORMAT_4_MAJOR:
+        meta = document.get("metadata")
+        return isinstance(meta, dict) and meta.get("documentKind") == "baseline"
+    return matches(document, BASELINE_DOCUMENT, LEGACY_SCHEMA_FILE)
+
+
+def is_described(document: Any) -> bool:
+    """True when a schema describes the layout of the file: format 4.0 and later, or a legacy layout 3.4 / 1.4 and later."""
+    meta = document.get("metadata") if isinstance(document, dict) else None
+    version = meta.get("schemaVersion") if isinstance(meta, dict) else None
+    if not isinstance(version, str):
+        return False
+    if schema_file_for(version) == SCHEMA_FILE:
+        return True
+    first = FIRST_BASELINE_LAYOUT if is_baseline_document(document) else FIRST_FINDINGS_LAYOUT
+    return layout_at_least(version, *first)
 
 
 def document_violations(document: Any) -> list[str]:
-    """The places where a findings file departs from the schema. A file of a layout older than the schema (3.3, 1.3 and before) is not
-    checked: the schema does not describe it, and the renderer reads it by the rules of its layout."""
-    meta = document.get("metadata") if isinstance(document, dict) else None
-    version = meta.get("schemaVersion") if isinstance(meta, dict) else None
-    first = FIRST_BASELINE_LAYOUT if is_baseline_document(document) else FIRST_FINDINGS_LAYOUT
-    if not isinstance(version, str) or not layout_at_least(version, *first):
+    """The places where a findings file departs from the schema of its layout: format 4.0 and later by SCHEMA_FILE, 3.4 / 1.4 and later
+    by LEGACY_SCHEMA_FILE. A file of a layout older than 3.4 / 1.4 is not checked: no schema describes it, and the renderer reads it by the
+    rules of its layout."""
+    if not is_described(document):
         return []
-    return violations(document)
+    return violations(document, name=schema_file_for(document["metadata"]["schemaVersion"]))
 
 
-def check_schema() -> None:
-    """Raises SchemaError when the schema uses a keyword the validator does not know or a reference that leads nowhere."""
-    root = schema()
+def check_schema(name: str | None = None) -> None:
+    """Raises SchemaError when a schema (both when `name` is None) uses a keyword the validator does not know or a reference that leads
+    nowhere."""
+    if name is None:
+        for each in SCHEMA_FILES:
+            check_schema(each)
+        return
+    root = schema(name)
 
     def walk(node: Any, where: str) -> None:
         if isinstance(node, bool):

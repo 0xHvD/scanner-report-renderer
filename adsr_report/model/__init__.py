@@ -21,7 +21,7 @@ from .baseline_model import (
 from .report_content import AttackPathTexts, GroupNote, Hint, IdentifierRow, MethodStep, ReportContent, ScaleEntry, layout_at_least
 from .baseline_reader import SUPPORTED_BASELINE_MAJOR_VERSION, parse_baseline
 from .findings_reader import SUPPORTED_MAJOR_VERSION, InvalidDataError, parse, parse_document, read, read_document, read_document_checked
-from .findings_schema import SCHEMA_FILE, SchemaError, check_schema, document_violations, is_baseline_document
+from .findings_schema import LEGACY_SCHEMA_FILE, SCHEMA_FILE, SchemaError, check_schema, document_violations, is_baseline_document, schema_file_for
 from .scan_model import (
     ActionPlan,
     Assessment,
@@ -51,7 +51,7 @@ __all__ = [
     "AppliedGpo", "AreaSummary", "Baseline", "BaselineData", "BaselineResult", "BaselineStatus", "BaselineSummary", "ByImplementation", "CollectorStat",
     "Display", "Explanation", "Implementation", "Kind", "LayerRef", "OverriddenValue", "PolicyInfo", "SUPPORTED_BASELINE_MAJOR_VERSION", "SettingSource",
     "Severity", "parse_baseline", "parse_document", "read_document", "read_document_checked",
-    "SCHEMA_FILE", "SchemaError", "check_schema", "document_violations", "is_baseline_document",
+    "LEGACY_SCHEMA_FILE", "SCHEMA_FILE", "SchemaError", "check_schema", "document_violations", "is_baseline_document", "schema_file_for",
     "ActionPlan", "Assessment", "AttackPath", "AttackPathStep", "AuditArea", "AuditAreaResult", "AuditText", "CheckOutcome",
     "CheckSeverity", "DisplayStatus", "Finding", "FindingDefinition", "FindingTable", "InvalidDataError", "Loc", "PlanPackage",
     "PlanPhase", "PostureScore", "PostureScoring", "ReportOptions", "SUPPORTED_MAJOR_VERSION", "ScanData", "ScanProfile",

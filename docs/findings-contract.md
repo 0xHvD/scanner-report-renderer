@@ -4,8 +4,8 @@ This page is about the file of the AD-Security Scanner, Basic or Advanced. The f
 contract: [`baseline-findings-contract.md`](baseline-findings-contract.md); the renderer tells the two apart.
 
 The renderer reads **only** the findings file (`*-Findings.json`) of the AD-Security Scanner, Basic or Advanced. It does not reference any
-scanner code. The authoritative description is the one JSON schema of every scanner, `docs/schema/findings.schema.json` in the scanner repository
-(copy: [`findings.schema.json`](../adsr_report/resources/findings.schema.json); the file of the AD-Security Scanner is `$defs/findingsDocument` with the rules
+scanner code. The authoritative description of layout 3.x is the legacy schema of every scanner, `docs/schema/findings-legacy.schema.json` in the scanner repository
+(copy: [`findings-legacy.schema.json`](../adsr_report/resources/findings-legacy.schema.json); the file of the AD-Security Scanner is `$defs/findingsDocument` with the rules
 `$defs/adSecurityScanner`); this page lists what the renderer uses. The renderer checks a file of layout 3.4 or later against the schema and warns about every
 departure on stderr; the documents are written anyway. The details are in [`Schema.md`](../Schema.md).
 

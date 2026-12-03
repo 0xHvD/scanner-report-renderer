@@ -2,8 +2,8 @@
 
 The renderer makes the report, the technical appendix and the dashboard of a **computer** from the findings file of the local Baseline-Security Scanner
 (`Baseline-Security-Scanner`, file name `Baseline-Security-Scanner-<computer>-<time>-Findings.json`). It reads the file and nothing else; the scanner lives in
-its own repository. The authoritative schema is the one schema of every scanner, `docs/schema/findings.schema.json` there; the renderer has a copy,
-[`findings.schema.json`](../adsr_report/resources/findings.schema.json). The baseline file is `$defs/baselineDocument` with the rules `$defs/baselineSecurityScanner`.
+its own repository. The authoritative schema of layout 1.x is the legacy schema of every scanner, `docs/schema/findings-legacy.schema.json` there; the renderer has a copy,
+[`findings-legacy.schema.json`](../adsr_report/resources/findings-legacy.schema.json). The baseline file is `$defs/baselineDocument` with the rules `$defs/baselineSecurityScanner`.
 The renderer recognises the kind of file from its content by the test of the schema, `$defs/isBaselineDocument` (`baselines` instead of `findings`), so
 `r-tec-Security-Scanner-Report` takes both kinds of file, also in one call. It checks a file of layout 1.4 or later against the schema and warns about every departure
 on stderr; the documents are written anyway.

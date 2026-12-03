@@ -1,68 +1,189 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ad-security-scanner.local/schema/findings.json",
-  "title": "r-tec Security Scanner findings file (AD-Security Scanner layout 3.4, Baseline-Security Scanner layout 1.4)",
-  "description": "The one schema of the findings JSON of every scanner of the r-tec Security Scanner. The findings file is the only interface to the report renderer. It has two kinds of document, told apart by their content (isBaselineDocument): a findings document (findingsDocument: metadata, posture, auditAreas, actionPlan, findings; layout 3.x) and a baseline document (baselineDocument: metadata and baselines, no findings; one computer against one baseline; layout 1.x). On top of the kind, metadata.tool.name selects the rules of one scanner (adSecurityScanner: AD-Security-Scanner.Basic and AD-Security-Scanner.Advanced write findings documents; baselineSecurityScanner: Baseline-Security-Scanner writes baseline documents). A new scanner writes one of the two kinds and adds its own entry to $defs and to allOf. Shared by both kinds: metadata.tool (product, name, version), metadata.reportTitle, language, startedAt, completedAt, collectionWarnings, managementSummary, the core of reportContent (subject, claim, closing, method, profile, badge, mode, filePrefix, areasLead, planLead). The texts are in the language of metadata.language; the report renderer builds no wording, title or name of a scanner of its own. Only the fields a report generator needs are described in detail; further fields (posture.areas, history, tracking, trend, ...) are allowed and keep their meaning. The schema describes layout 3.4 and 1.4; a later minor version only adds optional fields and is read by the same rules. Findings document: layout 3.4 adds reportContent (the kicker and claim of the cover, the closing line, the method chapter, the collective notes, the note under the action plan, the names of the run, the leads and the texts of the attack paths); layout 3.3 changes metadata.tool to product, name and version; layout 3.2 adds metadata.reportTitle and managementSummary; layout 3.1 adds per finding collectionNote, assessment and table (see docs/BASIC-ADVANCED.md). Baseline document: layout 1.4 adds reportContent (the texts of the report specific to the scanner, the labels of the implementation, the work packages and the hints), metadata.profileTitle and baselines[].results[].recommendation; layout 1.3 changes metadata.tool to product, name and version; layout 1.2 adds metadata.reportTitle and baselines[].managementSummary; layout 1.1 adds results[].implementation, metadata.policy and summary.byImplementation (see docs/BASELINE-SCANNER.md). Older layouts are not described here; the report renderer still reads them.",
+  "title": "r-tec Security Scanner findings file, format 4.0",
+  "description": "The one schema of the findings JSON of every scanner of the r-tec Security Scanner, format 4.0. The findings file is the only interface to the report renderer. Every file has the same core: metadata, managementSummary, rating, collection, reportContent, areas, actionPlan, notes and items (the $defs core*). The report renderer shows the cover, the management summary, the rating, the method, the area overview, the action plan, the notes, the manual review items and the lists of entries from the core alone, with one code path. metadata.documentKind selects the kind of document (documentKindFindings: entries of kind check; documentKindBaseline: entries of kind setting). metadata.tool.name selects the rules of one scanner (adSecurityScanner, baselineSecurityScanner): the content of scannerData, of items[].check or items[].setting and the texts of reportContent that only this scanner has. A new scanner adds one entry to $defs and to allOf. All texts are written by the scanner in the language of metadata.language; the report renderer builds no wording about the run. The renderer colours, filters and counts entries only by items[].displayStatus (pass, fail, accepted, manual, notAssessable, notApplicable); items[].status keeps the status of the scanner. A later 4.x only adds optional fields. Files of the layouts 3.x (AD-Security Scanner) and 1.x (Baseline-Security Scanner) are described by findings-legacy.schema.json.",
   "type": "object",
-  "required": ["metadata"],
+  "required": ["metadata", "managementSummary", "rating", "collection", "reportContent", "areas", "actionPlan", "notes", "items", "scannerData"],
   "properties": {
-    "metadata": {
-      "type": "object",
-      "required": ["schemaVersion", "tool"],
-      "properties": {
-        "schemaVersion": { "type": "string", "description": "the layout version MAJOR.MINOR: 3.x for a findings document, 1.x for a baseline document" },
-        "tool": { "$ref": "#/$defs/tool" }
-      }
-    }
+    "metadata": { "$ref": "#/$defs/coreMetadata" },
+    "managementSummary": { "$ref": "#/$defs/managementSummary" },
+    "rating": { "$ref": "#/$defs/coreRating" },
+    "collection": { "$ref": "#/$defs/coreCollection" },
+    "reportContent": { "$ref": "#/$defs/coreReportContent" },
+    "areas": { "type": "array", "description": "the areas of the run, in the order of order", "items": { "$ref": "#/$defs/coreArea" } },
+    "actionPlan": { "$ref": "#/$defs/coreActionPlan" },
+    "notes": { "type": "array", "description": "notes on groups of entries, not rated (AD: the collective notes; baseline: the hints on the implementation); may be empty", "items": { "$ref": "#/$defs/coreNote" } },
+    "items": { "type": "array", "description": "every entry of the run: a check (AD-Security Scanner) or a setting (Baseline-Security Scanner)", "items": { "$ref": "#/$defs/coreItem" } },
+    "scannerData": { "type": "object", "description": "the data of one scanner that has no place in the core; its content is described by the rules of the scanner (metadata.tool.name)" }
   },
   "allOf": [
-    {
-      "if": { "$ref": "#/$defs/isBaselineDocument" },
-      "then": { "$ref": "#/$defs/baselineDocument" },
-      "else": { "$ref": "#/$defs/findingsDocument" }
-    },
-    {
-      "if": { "$ref": "#/$defs/toolIsAdSecurityScanner" },
-      "then": { "$ref": "#/$defs/adSecurityScanner" }
-    },
-    {
-      "if": { "$ref": "#/$defs/toolIsBaselineSecurityScanner" },
-      "then": { "$ref": "#/$defs/baselineSecurityScanner" }
-    }
+    { "if": { "$ref": "#/$defs/isFindingsKind" }, "then": { "$ref": "#/$defs/documentKindFindings" } },
+    { "if": { "$ref": "#/$defs/isBaselineKind" }, "then": { "$ref": "#/$defs/documentKindBaseline" } },
+    { "if": { "$ref": "#/$defs/toolIsAdSecurityScanner" }, "then": { "$ref": "#/$defs/adSecurityScanner" } },
+    { "if": { "$ref": "#/$defs/toolIsBaselineSecurityScanner" }, "then": { "$ref": "#/$defs/baselineSecurityScanner" } }
   ],
   "$defs": {
     "nonEmptyText": { "type": "string", "minLength": 1 },
-    "bilingualText": {
-      "type": "object",
-      "description": "a text in both languages; only the audit areas of a findings document carry both",
-      "required": ["de", "en"],
-      "properties": { "de": { "type": "string" }, "en": { "type": "string" } }
-    },
+    "text": { "type": "string" },
     "dateTime": { "type": "string", "format": "date-time" },
     "language": { "enum": ["en", "de"], "description": "the language of every text of the file" },
     "grade": { "enum": ["A", "B", "C", "D", "F", "N/A"], "description": "A to F, or N/A when too little could be assessed" },
+    "percent": { "type": "integer", "minimum": 0, "maximum": 100 },
+    "nullablePercent": { "type": ["integer", "null"], "minimum": 0, "maximum": 100 },
+    "count": { "type": "integer", "minimum": 0 },
+    "idList": { "type": "array", "items": { "$ref": "#/$defs/nonEmptyText" } },
+    "severity": { "enum": ["Info", "Low", "Medium", "High", "Critical"] },
+    "displayStatus": {
+      "enum": ["pass", "fail", "accepted", "manual", "notAssessable", "notApplicable"],
+      "description": "the status the documents show: pass met; fail not met (AD Fail and Warning, baseline Deviates and NotConfigured); accepted risk accepted; manual to be reviewed by hand; notAssessable the data could not be read; notApplicable the checked component does not exist. There is no warn and no partial: an entry is met or not met"
+    },
     "toolVersion": { "type": "string", "pattern": "^(v[0-9]+\\.[0-9]+\\.[0-9]+|unknown)$", "description": "the version of the project as vMAJOR.MINOR.PATCH" },
     "tool": {
       "type": "object",
-      "description": "who made the file (layout 3.3 / 1.3); the report renderer shows all three and builds none of them",
+      "description": "who made the file; the report renderer shows all three and builds none of them",
       "required": ["product", "name", "version"],
       "properties": {
         "product": { "const": "r-tec Security Scanner", "description": "the name of the whole project, the same in every findings file" },
-        "name": { "type": "string", "minLength": 1, "description": "the tool that made the file: AD-Security Scanner or Baseline-Security Scanner; selects the rules of the scanner (adSecurityScanner, baselineSecurityScanner)" },
+        "name": { "$ref": "#/$defs/nonEmptyText", "description": "the tool that made the file: AD-Security Scanner or Baseline-Security Scanner; selects the rules of the scanner" },
         "version": { "$ref": "#/$defs/toolVersion" }
       }
     },
-    "reportTitle": { "type": "string", "minLength": 1, "description": "the title of the documents (cover, window title, footer, dashboard), for example AD Security Advanced Check; the report renderer writes no title of its own" },
-    "collectionWarnings": { "type": "array", "items": { "type": "string" }, "description": "what could not be read; shown in the report" },
-    "managementSummary": {
+
+    "isFindingsKind": { "required": ["metadata"], "properties": { "metadata": { "required": ["documentKind"], "properties": { "documentKind": { "const": "findings" } } } } },
+    "isBaselineKind": { "required": ["metadata"], "properties": { "metadata": { "required": ["documentKind"], "properties": { "documentKind": { "const": "baseline" } } } } },
+    "toolIsAdSecurityScanner": {
+      "required": ["metadata"],
+      "properties": { "metadata": { "required": ["tool"], "properties": { "tool": { "required": ["name"], "properties": { "name": { "const": "AD-Security Scanner" } } } } } }
+    },
+    "toolIsBaselineSecurityScanner": {
+      "required": ["metadata"],
+      "properties": { "metadata": { "required": ["tool"], "properties": { "tool": { "required": ["name"], "properties": { "name": { "const": "Baseline-Security Scanner" } } } } } }
+    },
+
+    "coreMetadata": {
       "type": "object",
-      "description": "The text of the management summary, written by the scanner in the language of metadata.language and graded by the grade of the rating. One paragraph. The report renderer shows it and builds none of it.",
-      "required": ["grade", "text"],
+      "required": ["schemaVersion", "documentKind", "tool", "reportTitle", "profileTitle", "profile", "language", "startedAt", "completedAt", "simulation", "anonymized", "target"],
       "properties": {
-        "grade": { "$ref": "#/$defs/grade", "description": "the grade that the text describes (findings document: posture.grade; baseline document: summary.grade)" },
-        "text": { "type": "string", "minLength": 1 }
+        "schemaVersion": { "type": "string", "pattern": "^4\\.(0|[1-9][0-9]*)$", "description": "4.0, or a later 4.x that only adds optional fields" },
+        "documentKind": { "enum": ["findings", "baseline"], "description": "the kind of document: findings (entries of kind check) or baseline (entries of kind setting, one computer against one baseline)" },
+        "tool": { "$ref": "#/$defs/tool" },
+        "reportTitle": { "$ref": "#/$defs/nonEmptyText", "description": "the title of the documents (cover, window title, footer, dashboard)" },
+        "profileTitle": { "$ref": "#/$defs/nonEmptyText", "description": "the title of the dashboard" },
+        "profile": { "$ref": "#/$defs/nonEmptyText", "description": "the key of the profile of the run (AD: basic or advanced; baseline: baseline)" },
+        "language": { "$ref": "#/$defs/language" },
+        "startedAt": { "$ref": "#/$defs/dateTime" },
+        "completedAt": { "$ref": "#/$defs/dateTime" },
+        "simulation": { "type": "boolean", "description": "true: the data comes from the simulation (demo data)" },
+        "anonymized": { "type": "boolean", "description": "true: names of accounts, computers and domains are pseudonyms" },
+        "target": { "$ref": "#/$defs/target" }
       }
     },
+    "target": {
+      "type": "object",
+      "description": "what was assessed (cover, dashboard)",
+      "required": ["kind", "name", "displayName"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "enum": ["domain", "host"] },
+        "name": { "$ref": "#/$defs/nonEmptyText", "description": "the domain or the host name; DOMAIN-1 or HOST-1 with --anonymize" },
+        "displayName": { "$ref": "#/$defs/nonEmptyText", "description": "the finished text to show, for example lab.local or SIM-MS01 (corp.example.com); with --anonymize DOMAIN-1 or HOST-1 (DOMAIN-1)" },
+        "domain": { "type": ["string", "null"], "description": "the DNS name of the domain; empty for a host in a workgroup" },
+        "forest": { "type": ["string", "null"], "description": "the DNS name of the forest" }
+      }
+    },
+    "managementSummary": {
+      "type": "object",
+      "description": "The text of the management summary, written by the scanner in the language of metadata.language and graded by rating.grade. One paragraph. The report renderer shows it and builds none of it.",
+      "required": ["grade", "text"],
+      "additionalProperties": false,
+      "properties": {
+        "grade": { "$ref": "#/$defs/grade", "description": "the grade that the text describes, the same as rating.grade" },
+        "text": { "$ref": "#/$defs/nonEmptyText" }
+      }
+    },
+
+    "counts": {
+      "type": "object",
+      "description": "the number of entries by displayStatus (pass + fail + accepted + manual + notAssessable + notApplicable = total) and the number of manual review items of the areas (manualReview, not part of total)",
+      "required": ["total", "pass", "fail", "accepted", "manual", "manualReview", "notAssessable", "notApplicable"],
+      "additionalProperties": false,
+      "properties": {
+        "total": { "$ref": "#/$defs/count" },
+        "pass": { "$ref": "#/$defs/count" },
+        "fail": { "$ref": "#/$defs/count" },
+        "accepted": { "$ref": "#/$defs/count" },
+        "manual": { "$ref": "#/$defs/count", "description": "entries with displayStatus manual" },
+        "manualReview": { "$ref": "#/$defs/count", "description": "manual review items of areas[].manualReview" },
+        "notAssessable": { "$ref": "#/$defs/count" },
+        "notApplicable": { "$ref": "#/$defs/count" }
+      }
+    },
+    "failBySeverity": {
+      "type": "object",
+      "description": "the entries with displayStatus fail by severity",
+      "required": ["critical", "high", "medium", "low", "info"],
+      "additionalProperties": false,
+      "properties": {
+        "critical": { "$ref": "#/$defs/count" },
+        "high": { "$ref": "#/$defs/count" },
+        "medium": { "$ref": "#/$defs/count" },
+        "low": { "$ref": "#/$defs/count" },
+        "info": { "$ref": "#/$defs/count" }
+      }
+    },
+    "coreRating": {
+      "type": "object",
+      "description": "The rating of the run. The scanner computes it by its own model (AD: the posture index; baseline: the weighted conformity); the format changes nothing in the model.",
+      "required": ["score", "scoreLabel", "grade", "coverage", "counts", "failBySeverity"],
+      "properties": {
+        "score": { "$ref": "#/$defs/nullablePercent", "description": "0 to 100; null when nothing could be rated" },
+        "scoreLabel": { "$ref": "#/$defs/nonEmptyText", "description": "the name of the score, for example Sicherheitsindex / Security index or Gewichtete Konformität / Weighted conformity" },
+        "grade": { "$ref": "#/$defs/grade" },
+        "coverage": { "$ref": "#/$defs/percent", "description": "the share of the entries that could be assessed" },
+        "counts": { "$ref": "#/$defs/counts" },
+        "failBySeverity": { "$ref": "#/$defs/failBySeverity" },
+        "secondary": {
+          "type": "array",
+          "description": "further values of the rating to show next to the score (AD: criticalFailures; baseline: compliancePercent)",
+          "items": {
+            "type": "object",
+            "required": ["key", "label", "value"],
+            "additionalProperties": false,
+            "properties": {
+              "key": { "$ref": "#/$defs/nonEmptyText" },
+              "label": { "$ref": "#/$defs/nonEmptyText" },
+              "value": { "type": ["number", "string", "null"] }
+            }
+          }
+        }
+      }
+    },
+
+    "coreCollection": {
+      "type": "object",
+      "description": "what limits the result",
+      "required": ["warnings", "limitations"],
+      "properties": {
+        "warnings": { "type": "array", "description": "what could not be read; shown in the report", "items": { "type": "string" } },
+        "limitations": {
+          "type": "array",
+          "description": "limits of the run as a whole, written by the scanner (AD: simulation, passive mode, partly assessable checks; baseline: simulation, not elevated, incomplete policy sources, a baseline that does not fit the computer); empty when there are none",
+          "items": {
+            "type": "object",
+            "required": ["key", "text"],
+            "additionalProperties": false,
+            "properties": {
+              "key": { "$ref": "#/$defs/nonEmptyText" },
+              "text": { "$ref": "#/$defs/nonEmptyText", "description": "the whole note" },
+              "banner": { "$ref": "#/$defs/nonEmptyText", "description": "a short form for the banner of the dashboard, for example Simulation – Demodaten" },
+              "ids": { "$ref": "#/$defs/idList", "description": "the entries the limitation is about, if it is about single entries" }
+            }
+          }
+        }
+      }
+    },
+
     "methodStep": {
       "type": "object",
       "required": ["title", "text"],
@@ -73,309 +194,374 @@
       "required": ["id", "meaning"],
       "properties": { "id": { "$ref": "#/$defs/nonEmptyText", "description": "the identifier family" }, "meaning": { "$ref": "#/$defs/nonEmptyText" } }
     },
-
-    "isBaselineDocument": {
-      "description": "A baseline document has baselines and no findings; every other file is a findings document. The name of the tool is not part of the test. The report renderer uses this test to choose the reader.",
+    "coreMethod": {
       "type": "object",
-      "required": ["baselines"],
-      "properties": { "baselines": { "type": "array" } },
-      "not": { "required": ["findings"] }
-    },
-    "toolIsAdSecurityScanner": {
-      "required": ["metadata"],
-      "properties": { "metadata": { "required": ["tool"], "properties": { "tool": { "required": ["name"], "properties": { "name": { "const": "AD-Security Scanner" } } } } } }
-    },
-    "toolIsBaselineSecurityScanner": {
-      "required": ["metadata"],
-      "properties": { "metadata": { "required": ["tool"], "properties": { "tool": { "required": ["name"], "properties": { "name": { "const": "Baseline-Security Scanner" } } } } } }
-    },
-
-    "adSecurityScanner": {
-      "description": "The rules of the AD-Security Scanner (AD-Security-Scanner.Basic and AD-Security-Scanner.Advanced) on top of findingsDocument: the names of its profiles and files and the ids of its audit areas.",
-      "required": ["findings"],
-      "not": { "$ref": "#/$defs/isBaselineDocument" },
+      "description": "The method chapter.",
+      "required": ["title", "steps", "scale", "notes", "identifiers", "identifierNotes"],
       "properties": {
-        "metadata": { "properties": { "profile": { "enum": ["basic", "advanced"] } } },
-        "reportContent": {
-          "properties": {
-            "profile": { "enum": ["Basic", "Advanced"], "description": "the name of the profile (cover row Profile, leads)" },
-            "badge": { "enum": ["Basic Check", "Advanced Check"], "description": "the badge of the dashboard sidebar; the renderer upper-cases it" },
-            "filePrefix": { "enum": ["AD-Security-Scanner-Basic", "AD-Security-Scanner-Advanced"], "description": "the file prefix of the scanner, the base of the names of the files exported from the dashboard" }
+        "title": { "$ref": "#/$defs/nonEmptyText", "description": "the heading of the steps" },
+        "steps": { "type": "array", "description": "the five steps in order: preparation, collection, analysis, rating, report", "minItems": 5, "maxItems": 5, "items": { "$ref": "#/$defs/methodStep" } },
+        "scale": {
+          "type": "array",
+          "description": "the rating scale in this order: pass, fail, accepted, manual, notAssessable, notApplicable; a value the scanner never writes is left out. label is the name of the display status (Erfüllt / Met, Nicht erfüllt / Not met, ...), text what it means",
+          "minItems": 1,
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "required": ["status", "label", "text"],
+            "additionalProperties": false,
+            "properties": {
+              "status": { "$ref": "#/$defs/displayStatus" },
+              "label": { "$ref": "#/$defs/nonEmptyText" },
+              "text": { "$ref": "#/$defs/nonEmptyText" }
+            }
           }
         },
-        "auditAreas": {
+        "notes": { "type": "array", "description": "the notes on interpretation; the renderer adds only its own notes on the technical appendix and on confidentiality", "items": { "$ref": "#/$defs/nonEmptyText" } },
+        "identifiers": { "type": "array", "description": "the identifier families with at least one entry in the file", "items": { "$ref": "#/$defs/identifierRow" } },
+        "identifierNotes": { "type": "array", "description": "notes under the identifier table; may be empty", "items": { "$ref": "#/$defs/nonEmptyText" } }
+      }
+    },
+    "coreReportContent": {
+      "type": "object",
+      "description": "The texts of the report, written by the scanner in the language of metadata.language. The report renderer keeps only its user-interface labels (headings, names of key figures, filters, names of severities), the notes on confidentiality and on the appendix, the introduction of the appendix, the legend of the counters and the words of the effort (quick, medium, project).",
+      "required": ["subject", "claim", "closing", "profile", "badge", "mode", "filePrefix", "areasLead", "planLead", "planTitle", "planTeaser", "manualReviewLead", "controlsLabel", "noOpenItems", "unrated", "method", "statusLabels"],
+      "properties": {
+        "subject": { "$ref": "#/$defs/nonEmptyText", "description": "the kicker of the cover" },
+        "claim": { "$ref": "#/$defs/nonEmptyText", "description": "the claim of the cover, without a final period" },
+        "closing": { "$ref": "#/$defs/nonEmptyText", "description": "the closing line of the report" },
+        "profile": { "$ref": "#/$defs/nonEmptyText", "description": "the name of the profile (cover row Profile, leads)" },
+        "badge": { "$ref": "#/$defs/nonEmptyText", "description": "the badge of the dashboard sidebar; the renderer upper-cases it" },
+        "mode": { "$ref": "#/$defs/nonEmptyText", "description": "the mode of the run, for example Simulation, Live or Passiv (LDAP/SYSVOL)" },
+        "filePrefix": { "$ref": "#/$defs/nonEmptyText", "description": "the base of the names of the files exported from the dashboard" },
+        "areasLead": { "$ref": "#/$defs/nonEmptyText", "description": "the lead of the area overview" },
+        "planLead": { "$ref": "#/$defs/nonEmptyText", "description": "the lead of the action plan" },
+        "planTitle": { "$ref": "#/$defs/nonEmptyText", "description": "the title of the action plan" },
+        "planTeaser": { "$ref": "#/$defs/nonEmptyText", "description": "the short title of the work packages" },
+        "manualReviewLead": { "type": "string", "description": "the whole lead of the chapter and view Manual review items (the renderer adds nothing); the chapter is shown only when there is a manual review item or an entry with displayStatus manual" },
+        "controlsLabel": { "$ref": "#/$defs/nonEmptyText", "description": "the name and version of the controls framework of items[].controls, for example CIS Controls v8.1" },
+        "noOpenItems": { "$ref": "#/$defs/nonEmptyText", "description": "the text of an empty list of open entries and of an empty action plan, for example Kein Check ist fehlgeschlagen. / Es gibt keine offenen Einstellungen." },
+        "unrated": {
+          "type": "object",
+          "description": "the text in place of severity and CVSS of an entry that is not rated (notAssessable, notApplicable)",
+          "required": ["label", "tip"],
+          "additionalProperties": false,
+          "properties": {
+            "label": { "$ref": "#/$defs/nonEmptyText", "description": "for example nicht gewertet / not rated" },
+            "tip": { "$ref": "#/$defs/nonEmptyText", "description": "the explanation shown on hover" }
+          }
+        },
+        "method": { "$ref": "#/$defs/coreMethod" },
+        "statusLabels": {
+          "type": "object",
+          "description": "labels of single statuses of the scanner (items[].status) that differ from the label of their display status in method.scale; the renderer shows statusLabels[status], else the label of the scale. May be empty",
+          "additionalProperties": { "$ref": "#/$defs/nonEmptyText" }
+        }
+      }
+    },
+
+    "manualReviewItem": {
+      "type": "object",
+      "description": "what an automated tool cannot decide and the auditor has to confirm",
+      "required": ["id", "title"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/nonEmptyText", "description": "stable id, for example PG03-MR-01" },
+        "title": { "$ref": "#/$defs/nonEmptyText", "description": "the short review item" },
+        "text": { "type": "string", "description": "details: what to review" }
+      }
+    },
+    "coreArea": {
+      "type": "object",
+      "required": ["id", "order", "title", "shortTitle", "summary", "status", "score", "grade", "counts", "itemIds", "openItemIds"],
+      "properties": {
+        "id": { "$ref": "#/$defs/nonEmptyText" },
+        "order": { "type": "integer", "minimum": 1 },
+        "title": { "$ref": "#/$defs/nonEmptyText" },
+        "shortTitle": { "$ref": "#/$defs/nonEmptyText" },
+        "summary": { "type": "string", "description": "what the area covers; may be empty" },
+        "status": { "enum": ["pass", "fail", "notAssessed"], "description": "fail when an entry of the area has displayStatus fail; notAssessed when no entry could be rated" },
+        "score": { "$ref": "#/$defs/nullablePercent" },
+        "grade": { "enum": ["A", "B", "C", "D", "F", "N/A", null] },
+        "counts": { "$ref": "#/$defs/counts" },
+        "itemIds": { "$ref": "#/$defs/idList", "description": "the entries of the area" },
+        "openItemIds": { "$ref": "#/$defs/idList", "description": "the entries of the area with displayStatus fail, worst first" },
+        "manualReview": { "type": "array", "description": "the manual review items of the area (optional)", "items": { "$ref": "#/$defs/manualReviewItem" } }
+      }
+    },
+
+    "coreActionPlan": {
+      "type": "object",
+      "description": "The open entries (displayStatus fail) grouped into work packages and phases, with the score before and after each package.",
+      "required": ["scoreNow", "note", "phases"],
+      "properties": {
+        "scoreNow": { "$ref": "#/$defs/percent", "description": "the score of today, rating.score" },
+        "note": { "type": "string", "description": "the note under the action plan; empty when none is needed" },
+        "phases": {
+          "type": "array",
           "items": {
+            "type": "object",
+            "required": ["number", "title", "when", "scoreAfter", "packages"],
             "properties": {
-              "id": { "type": "string", "pattern": "^PG\\d{2}$" },
-              "profiles": { "type": "array", "items": { "enum": ["basic", "advanced"] } }
+              "number": { "type": "integer", "minimum": 1 },
+              "title": { "$ref": "#/$defs/nonEmptyText" },
+              "when": { "type": "string", "description": "when the phase is due; empty: the renderer shows no time" },
+              "scoreAfter": { "$ref": "#/$defs/percent" },
+              "packages": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["id", "title", "goal", "fail", "objects", "scoreBefore", "scoreAfter", "itemIds"],
+                  "properties": {
+                    "id": { "$ref": "#/$defs/nonEmptyText" },
+                    "title": { "$ref": "#/$defs/nonEmptyText" },
+                    "goal": { "$ref": "#/$defs/nonEmptyText" },
+                    "owner": { "$ref": "#/$defs/nonEmptyText" },
+                    "effort": { "enum": ["quick", "medium", "project"] },
+                    "fail": { "$ref": "#/$defs/count", "description": "entries of the package with displayStatus fail" },
+                    "objects": { "$ref": "#/$defs/count", "description": "the affected objects of the package" },
+                    "scoreBefore": { "$ref": "#/$defs/percent" },
+                    "scoreAfter": { "$ref": "#/$defs/percent" },
+                    "itemIds": { "$ref": "#/$defs/idList" }
+                  }
+                }
+              }
             }
           }
         }
       }
     },
-    "baselineSecurityScanner": {
-      "description": "The rules of the Baseline-Security Scanner (Baseline-Security-Scanner, one computer) on top of baselineDocument: the names of its profile and files.",
-      "$ref": "#/$defs/isBaselineDocument",
+
+    "coreNote": {
+      "type": "object",
+      "required": ["key", "text"],
+      "additionalProperties": false,
       "properties": {
-        "reportContent": {
-          "properties": {
-            "profile": { "const": "Baseline", "description": "the profile of the run (cover row Profile)" },
-            "badge": { "const": "Baseline Check", "description": "the badge of the dashboard sidebar (the renderer upper-cases it)" },
-            "filePrefix": { "const": "Baseline-Security-Scanner", "description": "the base of the names of the files exported from the dashboard" }
-          }
-        }
+        "key": { "$ref": "#/$defs/nonEmptyText" },
+        "ids": { "$ref": "#/$defs/idList", "description": "the entries the note is about" },
+        "count": { "type": "integer", "minimum": 1, "description": "the number of entries the note is about" },
+        "text": { "$ref": "#/$defs/nonEmptyText" }
       }
     },
 
-    "findingsDocument": {
-      "description": "A findings document (layout 3.x): checks with an outcome, rated in audit areas, with an action plan. Written by the AD-Security Scanner, Basic and Advanced.",
+    "coreItem": {
       "type": "object",
-      "required": ["posture", "metadata", "managementSummary", "auditAreas", "actionPlan", "findings"],
+      "required": ["id", "kind", "title", "area", "areas", "severity", "status", "displayStatus", "summary", "description", "recommendation", "controls"],
       "properties": {
-        "managementSummary": {
-          "$ref": "#/$defs/managementSummary",
-          "description": "The text of the management summary. The wording is graded by the grade of the posture: A very good, B good, C mostly protected with gaps, D only partly protected, F insufficient, N/A too little assessed; then what the numbers say (audit areas with unmet requirements, critical findings, the weakest areas, attack paths, checks that could not be fully assessed). One paragraph."
-        },
-        "reportContent": {
-          "type": "object",
-          "description": "The texts of the report that are specific to the scanner, written by the scanner in the language of metadata.language (layout 3.4). The report renderer shows them and builds none of them; for files of layout 3.3 and older it keeps its built-in texts.",
-          "required": ["subject", "claim", "closing", "profile", "badge", "mode", "filePrefix", "areasLead", "planLead", "manualReviewLead", "method", "collectiveNotes", "planNote", "attackPaths"],
+        "id": { "$ref": "#/$defs/nonEmptyText" },
+        "kind": { "enum": ["check", "setting"] },
+        "title": { "$ref": "#/$defs/nonEmptyText" },
+        "area": { "$ref": "#/$defs/nonEmptyText", "description": "the id of the area the entry is shown under" },
+        "areas": { "$ref": "#/$defs/idList", "description": "the ids of every area the entry belongs to" },
+        "severity": { "$ref": "#/$defs/severity" },
+        "status": { "$ref": "#/$defs/nonEmptyText", "description": "the status of the scanner (AD: the outcome; baseline: the status of the setting)" },
+        "displayStatus": { "$ref": "#/$defs/displayStatus" },
+        "summary": { "type": "string" },
+        "description": { "type": "string" },
+        "recommendation": { "type": "string", "description": "what to do" },
+        "controls": { "type": "array", "description": "the safeguards of the framework named in reportContent.controlsLabel", "items": { "$ref": "#/$defs/nonEmptyText" } },
+        "check": { "type": "object", "description": "the data of a check (kind check); described by the rules of the scanner" },
+        "setting": { "type": "object", "description": "the data of a setting (kind setting); described by the rules of the scanner" }
+      },
+      "allOf": [
+        { "if": { "required": ["kind"], "properties": { "kind": { "const": "check" } } }, "then": { "required": ["check"], "not": { "required": ["setting"] } } },
+        { "if": { "required": ["kind"], "properties": { "kind": { "const": "setting" } } }, "then": { "required": ["setting"], "not": { "required": ["check"] } } }
+      ]
+    },
+
+    "documentKindFindings": {
+      "description": "A findings document: checks with a status, rated in areas.",
+      "properties": {
+        "items": { "items": { "properties": { "kind": { "const": "check" } } } }
+      }
+    },
+    "documentKindBaseline": {
+      "description": "A baseline document: one computer against one baseline, one entry per setting.",
+      "properties": {
+        "metadata": { "properties": { "target": { "properties": { "kind": { "const": "host" } } } } },
+        "items": { "items": { "properties": { "kind": { "const": "setting" } } } }
+      }
+    },
+
+    "adSecurityScanner": {
+      "description": "The rules of the AD-Security Scanner (AD-Security-Scanner.Basic and AD-Security-Scanner.Advanced): a findings document of one domain, the audit areas PGnn, the checks, the attack paths.",
+      "properties": {
+        "metadata": {
           "properties": {
-            "subject": { "$ref": "#/$defs/nonEmptyText", "description": "the kicker of the cover: Active Directory Security" },
-            "claim": { "$ref": "#/$defs/nonEmptyText", "description": "the claim of the cover, without a final period: Wissen, wo Ihr Active Directory steht / Know where your Active Directory stands" },
-            "closing": { "$ref": "#/$defs/nonEmptyText", "description": "the closing line of the report: Ihr Active Directory. / Your directory." },
-            "profile": { "$ref": "#/$defs/nonEmptyText", "description": "the name of the profile (cover row Profile, leads)" },
-            "badge": { "$ref": "#/$defs/nonEmptyText", "description": "the badge of the dashboard sidebar; the renderer upper-cases it" },
-            "mode": { "type": "string", "description": "the mode of the run: Simulation when simulated, else Passiv (LDAP/SYSVOL) / Passive (LDAP/SYSVOL) in passive mode, else Live" },
-            "filePrefix": { "$ref": "#/$defs/nonEmptyText", "description": "the file prefix of the scanner, the base of the names of the files exported from the dashboard" },
-            "areasLead": { "type": "string", "description": "the lead of Audit areas at a glance: Der {profile}-Check bewertet {m} Prüfgebiete mit {n} automatisierten Checks. ... / The {profile} check rates {m} audit areas with {n} automated checks. ... (m = number of auditAreas, n = number of findings, singular for 1)" },
-            "planLead": { "type": "string", "description": "the lead of the action plan; ends with the index of today, actionPlan.indexNow" },
-            "manualReviewLead": { "type": "string", "description": "the first sentence of the lead of the manual review items: Konzepte, Prozesse und der installierte Patch-Stand sind im Verzeichnis nicht sichtbar. / Concepts, processes and the installed patch level are not visible in the directory.; the renderer adds the rest" },
+            "documentKind": { "const": "findings" },
+            "profile": { "enum": ["basic", "advanced"] },
+            "target": { "required": ["domain", "forest"], "properties": { "kind": { "const": "domain" } } }
+          }
+        },
+        "collection": { "properties": { "limitations": { "items": { "properties": { "key": { "enum": ["simulation", "passiveMode", "partialAssessment"] } } } } } },
+        "reportContent": {
+          "required": ["attackPaths", "assessmentNotes"],
+          "properties": {
+            "profile": { "enum": ["Basic", "Advanced"] },
+            "badge": { "enum": ["Basic Check", "Advanced Check"] },
+            "filePrefix": { "enum": ["AD-Security-Scanner-Basic", "AD-Security-Scanner-Advanced"] },
+            "statusLabels": {
+              "additionalProperties": false,
+              "properties": {
+                "Pass": { "$ref": "#/$defs/nonEmptyText" }, "Warning": { "$ref": "#/$defs/nonEmptyText" }, "Fail": { "$ref": "#/$defs/nonEmptyText" },
+                "NotApplicable": { "$ref": "#/$defs/nonEmptyText" }, "Error": { "$ref": "#/$defs/nonEmptyText" }, "Accepted": { "$ref": "#/$defs/nonEmptyText" }
+              }
+            },
+            "assessmentNotes": {
+              "type": "object",
+              "description": "the notes on the collection of a single check by check.assessment, shown next to its status; not a rating",
+              "required": ["partial"],
+              "properties": { "partial": { "$ref": "#/$defs/nonEmptyText", "description": "nur teilweise bewertbar / partially assessable" } }
+            },
             "attackPaths": {
               "type": "object",
               "description": "The texts of the attack paths to Tier 0, written for both profiles (the analysis PC-PATH-001 runs in the Advanced profile only).",
               "required": ["title", "lead", "target", "broadEntry", "none", "notRun"],
               "properties": {
-                "title": { "type": "string", "description": "Angriffspfade zu Tier 0 / Attack paths to Tier 0; the renderer appends the number of paths" },
-                "lead": { "type": "string", "description": "what the attack paths show" },
-                "target": { "type": "string", "description": "the name of a step that reaches Tier 0: Tier 0" },
-                "broadEntry": { "type": "string", "description": "the name of a broad entry: jedes Konto der Domäne / every account of the domain" },
-                "none": { "type": "string", "description": "the text when the analysis found no path" },
-                "notRun": { "type": "string", "description": "the text when the analysis was not run (Basic profile)" }
+                "title": { "$ref": "#/$defs/nonEmptyText", "description": "Angriffspfade zu Tier 0 / Attack paths to Tier 0; the renderer appends the number of paths" },
+                "lead": { "type": "string" },
+                "target": { "$ref": "#/$defs/nonEmptyText", "description": "the name of a step that reaches Tier 0" },
+                "broadEntry": { "$ref": "#/$defs/nonEmptyText", "description": "the name of a broad entry" },
+                "none": { "$ref": "#/$defs/nonEmptyText", "description": "the text when the analysis found no path" },
+                "notRun": { "$ref": "#/$defs/nonEmptyText", "description": "the text when the analysis was not run (Basic profile)" }
               }
-            },
-            "method": {
+            }
+          }
+        },
+        "areas": {
+          "items": {
+            "required": ["profiles", "manualReview"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^PG[0-9]{2}$" },
+              "profiles": { "type": "array", "items": { "enum": ["basic", "advanced"] } },
+              "manualReview": { "items": { "properties": { "id": { "type": "string", "pattern": "^PG[0-9]{2}-MR-[0-9]{2}$" } } } }
+            }
+          }
+        },
+        "notes": {
+          "items": {
+            "required": ["ids"],
+            "properties": {
+              "key": { "const": "collective", "description": "one note per group of two or more checks of a collective family (PC-GPB-3xx, CIS Windows 11) that are not assessable with the same summary" },
+              "ids": { "minItems": 2 }
+            }
+          }
+        },
+        "items": { "items": { "$ref": "#/$defs/adItem" } },
+        "scannerData": { "$ref": "#/$defs/adScannerData" }
+      }
+    },
+    "adItem": {
+      "description": "A check of the AD-Security Scanner. displayStatus follows check.assessment first (notPresent: notApplicable; notReadable: notAssessable), then status (Pass: pass; Fail and Warning: fail; Accepted: accepted; Error and NotApplicable: notAssessable). A check with assessment partial is pass or fail; reportContent.assessmentNotes.partial says that it was only partly assessable.",
+      "required": ["check"],
+      "properties": {
+        "area": { "type": "string", "pattern": "^PG[0-9]{2}$" },
+        "areas": { "items": { "pattern": "^PG[0-9]{2}$" } },
+        "status": { "enum": ["Pass", "Warning", "Fail", "NotApplicable", "Error", "Accepted"] },
+        "displayStatus": { "enum": ["pass", "fail", "accepted", "notAssessable", "notApplicable"] },
+        "controls": { "items": { "pattern": "^[0-9]+\\.[0-9]+ \\S", "description": "safeguard and title of the CIS Controls, for example 5.4 Restrict administrator privileges to dedicated administrator accounts" } },
+        "check": { "$ref": "#/$defs/adCheck" }
+      },
+      "allOf": [
+        {
+          "if": { "required": ["check"], "properties": { "check": { "required": ["assessment"], "properties": { "assessment": { "const": "notPresent" } } } } },
+          "then": { "properties": { "displayStatus": { "const": "notApplicable" } } }
+        },
+        {
+          "if": { "required": ["check"], "properties": { "check": { "required": ["assessment"], "properties": { "assessment": { "const": "notReadable" } } } } },
+          "then": { "properties": { "displayStatus": { "const": "notAssessable" } } }
+        },
+        {
+          "if": { "required": ["check"], "properties": { "check": { "required": ["assessment"], "properties": { "assessment": { "enum": ["complete", "partial"] } } } } },
+          "then": {
+            "allOf": [
+              { "if": { "required": ["status"], "properties": { "status": { "const": "Pass" } } }, "then": { "properties": { "displayStatus": { "const": "pass" } } } },
+              { "if": { "required": ["status"], "properties": { "status": { "enum": ["Fail", "Warning"] } } }, "then": { "properties": { "displayStatus": { "const": "fail" } } } },
+              { "if": { "required": ["status"], "properties": { "status": { "const": "Accepted" } } }, "then": { "properties": { "displayStatus": { "const": "accepted" } } } },
+              { "if": { "required": ["status"], "properties": { "status": { "enum": ["Error", "NotApplicable"] } } }, "then": { "properties": { "displayStatus": { "const": "notAssessable" } } } }
+            ]
+          }
+        }
+      ]
+    },
+    "adCheck": {
+      "type": "object",
+      "required": ["category", "assessment", "riskAndImpact", "collectionNote", "details", "table", "mitreAttackTechniques", "cvssScore", "cvssVector", "riskScore", "affectedCount", "postureWeight", "cisControls", "tracking", "trend", "acceptedRisk", "data"],
+      "properties": {
+        "category": { "type": "string" },
+        "riskArea": { "type": ["string", "null"], "description": "the risk area of the action plan (scannerData.posture.areas[].id); 3.x: findings[].area" },
+        "package": { "type": ["string", "null"], "description": "the id of the work package of the check" },
+        "tier": { "type": ["integer", "null"] },
+        "assessment": {
+          "enum": ["complete", "partial", "notReadable", "notPresent"],
+          "description": "how far the check could be assessed: complete; partial (parts could not be assessed, the result covers the assessed part only); notReadable (the data could not be read or was not collected); notPresent (the checked component does not exist)"
+        },
+        "riskAndImpact": { "type": "string", "description": "risk of the finding; empty when the check has no risk text of its own" },
+        "collectionNote": { "type": "string", "description": "how the data was collected and assessed; empty when there is none; never the risk" },
+        "details": { "type": "array", "items": { "type": "string" } },
+        "table": {
+          "type": ["object", "null"],
+          "description": "the affected objects as a table, in the language of the file; null when the check lists its objects only in details",
+          "required": ["columns", "rows"],
+          "properties": {
+            "columns": { "type": "array", "items": { "type": "string" } },
+            "rows": { "type": "array", "items": { "type": "array", "items": { "type": "string" } } }
+          }
+        },
+        "mitreAttackTechniques": { "type": "array", "items": { "type": "string" } },
+        "cvssScore": { "type": "number" },
+        "cvssVector": { "type": ["string", "null"] },
+        "riskScore": { "type": "integer" },
+        "affectedCount": { "type": "integer" },
+        "postureWeight": { "type": "number", "description": "the weight of the check in the posture index" },
+        "cisControls": {
+          "type": "array",
+          "description": "the CIS Controls safeguards of the check as structure; items[].controls has the same as text",
+          "items": {
+            "type": "object",
+            "required": ["safeguard", "control", "title"],
+            "properties": { "safeguard": { "$ref": "#/$defs/nonEmptyText" }, "control": { "type": "integer" }, "title": { "$ref": "#/$defs/nonEmptyText" } }
+          }
+        },
+        "tracking": {
+          "type": "object",
+          "description": "the status of the finding from the tracking file (3.x: findings[].status and findings[].tracking)",
+          "required": ["status"],
+          "properties": {
+            "status": { "enum": ["open", "planned", "thirdParty", "accepted", null], "description": "null for a check that is neither failed, warned nor accepted" },
+            "owner": { "type": ["string", "null"] },
+            "due": { "type": ["string", "null"] },
+            "ticket": { "type": ["string", "null"] },
+            "note": { "type": ["string", "null"] }
+          }
+        },
+        "trend": { "type": ["object", "null"], "description": "the course of the finding over the runs of the timeline; null without history" },
+        "acceptedRisk": {
+          "type": ["object", "null"],
+          "properties": {
+            "reason": { "type": "string" },
+            "owner": { "type": ["string", "null"] },
+            "approvedBy": { "type": ["string", "null"] },
+            "expires": { "type": ["string", "null"] },
+            "originalOutcome": { "enum": ["Fail", "Warning"] }
+          }
+        },
+        "extendedDescription": { "type": "string" },
+        "detectionGuidance": { "type": "string" },
+        "validationSteps": { "type": "string" },
+        "mitigationGuidance": { "type": "string" },
+        "tierImpact": { "type": "string" },
+        "technicalBackground": { "type": "string" },
+        "referenceUrl": { "type": ["string", "null"] },
+        "referenceSource": { "type": ["string", "null"] },
+        "additionalReferences": { "type": "array" },
+        "data": {
+          "type": ["object", "null"],
+          "properties": {
+            "attackPaths": { "type": "array", "items": { "$ref": "#/$defs/attackPath" } },
+            "graph": {
               "type": "object",
-              "description": "The method chapter.",
-              "required": ["title", "steps", "scale", "notes", "identifiers", "identifierNotes"],
-              "properties": {
-                "title": { "type": "string", "description": "the heading of the steps: Durchführung des AD-Security-Checks / How the AD security check is performed" },
-                "steps": {
-                  "type": "array",
-                  "description": "the five steps in order: preparation, collection, analysis (number of findings and audit areas of the file), rating (the attack paths to Tier 0 are named only when the run contains PC-PATH-001), report",
-                  "minItems": 5, "maxItems": 5,
-                  "items": { "$ref": "#/$defs/methodStep" }
-                },
-                "scale": {
-                  "type": "array",
-                  "description": "the rating scale in this order: pass, warn, fail, accepted, partial, notAssessable, notApplicable",
-                  "items": {
-                    "type": "object",
-                    "required": ["status", "text"],
-                    "properties": {
-                      "status": { "enum": ["pass", "warn", "fail", "accepted", "partial", "notAssessable", "notApplicable"], "description": "the display status of a finding" },
-                      "text": { "type": "string", "description": "what the status means" }
-                    }
-                  }
-                },
-                "notes": {
-                  "type": "array",
-                  "description": "the notes on interpretation: the index and the grades, not assessable and not applicable checks, unrated severity, manual review items, then the passive mode (only in passive mode) and the number of collection warnings (only when there are any). The renderer adds its own notes on the technical appendix and on confidentiality.",
-                  "items": { "type": "string" }
-                },
-                "identifiers": {
-                  "type": "array",
-                  "description": "the rows of the identifier table, only the families that have at least one check in findings[]: AEnnn, PC-xxx-nnn, PC-GPB-1xx / 2xx / 3xx, CP-AD-nnn, the older identifiers (ACCnnn, PAnnn, VAnnn, DCnnn, INFnnn), PKI-ESCnn",
-                  "items": { "$ref": "#/$defs/identifierRow" }
-                },
-                "identifierNotes": {
-                  "type": "array",
-                  "description": "notes under the identifier table: the note on the two baselines for domain controllers when the run has checks of both PC-GPB-1xx and PC-GPB-2xx; otherwise empty",
-                  "items": { "type": "string" }
-                }
-              }
-            },
-            "collectiveNotes": {
-              "type": "array",
-              "description": "One note per group of two or more checks of a collective family (PC-GPB-3xx, CIS Windows 11) that are shown as not assessable (assessment notReadable, or complete with the outcome Error or NotApplicable) with the same summary as written in findings[].summary; in the order of the first finding of each group; may be empty.",
-              "items": {
-                "type": "object",
-                "required": ["ids", "text"],
-                "properties": {
-                  "ids": { "type": "array", "items": { "type": "string" }, "minItems": 2, "description": "the ids of the group in natural order" },
-                  "text": { "type": "string", "description": "for example: Note: The checks PC-GPB-301 to PC-GPB-308 (CIS Windows 11) could not be assessed: <summary>." }
-                }
-              }
-            },
-            "planNote": {
-              "type": "string",
-              "description": "the note under the action plan why a work package can show no change of the index; the example (49 → 49) is the indexAfter of the first package of actionPlan whose indexBefore equals its indexAfter and is left out when every package changes the index; empty when the plan has no packages"
-            }
-          }
-        },
-        "posture": {
-          "type": "object",
-          "required": ["index", "grade"],
-          "properties": {
-            "index": { "type": ["integer", "null"], "minimum": 0, "maximum": 100 },
-            "grade": { "$ref": "#/$defs/grade" },
-            "criticalFailures": { "type": "integer" },
-            "coverage": { "type": "integer", "description": "percentage of the checks that could be assessed" }
-          }
-        },
-        "metadata": {
-          "type": "object",
-          "required": ["schemaVersion", "tool", "reportTitle", "profile", "domain", "startedAt", "completedAt", "checksRun"],
-          "properties": {
-            "schemaVersion": { "type": "string", "pattern": "^3\\.([4-9]|[1-9][0-9]+)$", "description": "3.4, or a later 3.x that only adds optional fields" },
-            "reportTitle": { "$ref": "#/$defs/reportTitle" },
-            "tool": { "$ref": "#/$defs/tool" },
-            "profile": { "type": "string", "description": "the profile of the run (AD-Security Scanner: basic or advanced)" },
-            "profileTitle": { "type": ["string", "null"] },
-            "auditAreaCatalogVersion": { "type": "integer" },
-            "checksRun": { "type": "integer" },
-            "domain": { "type": "string" },
-            "forest": { "type": ["string", "null"] },
-            "scope": { "type": ["string", "null"] },
-            "startedAt": { "$ref": "#/$defs/dateTime" },
-            "completedAt": { "$ref": "#/$defs/dateTime" },
-            "passiveMode": { "type": "boolean" },
-            "anonymized": { "type": "boolean" },
-            "simulation": { "type": "boolean" },
-            "language": { "$ref": "#/$defs/language" },
-            "collectionWarnings": { "$ref": "#/$defs/collectionWarnings" }
-          }
-        },
-        "auditAreas": {
-          "type": "array",
-          "description": "One entry per audit area (Prüfgebiet) of the profile, in order.",
-          "items": {
-            "type": "object",
-            "required": ["id", "order", "title", "summary", "status", "checks", "checkIds", "openFindings", "manualReview"],
-            "properties": {
-              "id": { "type": "string" },
-              "order": { "type": "integer" },
-              "title": { "$ref": "#/$defs/bilingualText" },
-              "shortTitle": { "$ref": "#/$defs/bilingualText" },
-              "summary": { "$ref": "#/$defs/bilingualText" },
-              "profiles": { "type": "array", "items": { "type": "string" } },
-              "status": { "enum": ["pass", "warning", "fail", "notAssessed"] },
-              "index": { "type": ["integer", "null"], "minimum": 0, "maximum": 100 },
-              "grade": { "type": ["string", "null"] },
-              "checks": { "type": "integer" },
-              "assessed": { "type": "integer" },
-              "passed": { "type": "integer" },
-              "failed": { "type": "integer" },
-              "warnings": { "type": "integer" },
-              "accepted": { "type": "integer" },
-              "notAssessed": { "type": "integer" },
-              "checkIds": { "type": "array", "items": { "type": "string" } },
-              "openFindings": { "type": "array", "items": { "type": "string" }, "description": "ids of the failed and warning checks, worst first" },
-              "manualReview": { "type": "array", "items": { "$ref": "#/$defs/bilingualText" } }
-            }
-          }
-        },
-        "actionPlan": {
-          "type": "object",
-          "description": "Open findings grouped into work packages and phases, with the index after each package.",
-          "required": ["indexNow", "phases"],
-          "properties": {
-            "indexNow": { "type": "integer" },
-            "phases": {
-              "type": "array",
-              "items": {
-                "type": "object",
-                "required": ["number", "title", "when", "indexAfter", "packages"],
-                "properties": {
-                  "number": { "type": "integer" },
-                  "title": { "type": "string" },
-                  "when": { "type": "string" },
-                  "indexAfter": { "type": "integer" },
-                  "packages": {
-                    "type": "array",
-                    "items": {
-                      "type": "object",
-                      "required": ["id", "title", "goal", "owner", "effort", "failed", "warnings", "objects", "indexBefore", "indexAfter", "findings"],
-                      "properties": {
-                        "id": { "type": "string" },
-                        "title": { "type": "string" },
-                        "goal": { "type": "string" },
-                        "owner": { "type": "string" },
-                        "effort": { "enum": ["quick", "medium", "project"] },
-                        "failed": { "type": "integer" },
-                        "warnings": { "type": "integer" },
-                        "objects": { "type": "integer" },
-                        "indexBefore": { "type": "integer" },
-                        "indexAfter": { "type": "integer" },
-                        "findings": { "type": "array", "items": { "type": "string" } }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "findings": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "required": ["id", "title", "severity", "outcome", "auditArea", "auditAreas", "summary", "details", "data"],
-            "properties": {
-              "id": { "type": "string" },
-              "title": { "type": "string" },
-              "category": { "type": "string" },
-              "auditArea": { "type": ["string", "null"], "description": "the area the finding is shown under in this run" },
-              "auditAreas": { "type": "array", "items": { "type": "string" } },
-              "severity": { "enum": ["Info", "Low", "Medium", "High", "Critical"] },
-              "outcome": { "enum": ["Pass", "Warning", "Fail", "NotApplicable", "Error", "Accepted"] },
-              "status": { "type": ["string", "null"] },
-              "riskScore": { "type": "integer" },
-              "affectedCount": { "type": "integer" },
-              "cvssScore": { "type": "number" },
-              "cvssVector": { "type": ["string", "null"] },
-              "mitreAttackTechniques": { "type": "array", "items": { "type": "string" } },
-              "cisControls": { "type": "array" },
-              "summary": { "type": "string" },
-              "description": { "type": "string" },
-              "details": { "type": "array", "items": { "type": "string" } },
-              "riskAndImpact": { "type": "string", "description": "risk of the finding; empty when the check has no risk text of its own (the report then falls back to the description)" },
-              "collectionNote": { "type": "string", "description": "how the data was collected and assessed (Hinweis zur Erhebung); empty when there is none. It is never the risk" },
-              "assessment": {
-                "enum": ["complete", "partial", "notReadable", "notPresent"],
-                "description": "how far the check could be assessed: complete; partial (parts could not be assessed, the result covers the assessed part only); notReadable (the data could not be read or was not collected: not assessable); notPresent (the checked component does not exist: not applicable)"
-              },
-              "table": {
-                "type": ["object", "null"],
-                "description": "the affected objects as a table, in the language of the file; null when the check lists its objects only in details",
-                "required": ["columns", "rows"],
-                "properties": {
-                  "columns": { "type": "array", "items": { "type": "string" } },
-                  "rows": { "type": "array", "items": { "type": "array", "items": { "type": "string" } } }
-                }
-              },
-              "mitigationSteps": { "type": "string" },
-              "mitigationGuidance": { "type": "string" },
-              "data": {
-                "type": ["object", "null"],
-                "properties": {
-                  "attackPaths": { "type": "array", "items": { "$ref": "#/$defs/attackPath" } },
-                  "graph": {
-                    "type": "object",
-                    "properties": { "nodes": { "type": "integer" }, "edges": { "type": "integer" }, "tierZeroPrincipals": { "type": "integer" } }
-                  }
-                }
-              }
+              "properties": { "nodes": { "type": "integer" }, "edges": { "type": "integer" }, "tierZeroPrincipals": { "type": "integer" } }
             }
           }
         }
@@ -406,311 +592,286 @@
         }
       }
     },
-
-    "baselineDocument": {
-      "description": "A baseline document (layout 1.x): one computer against one baseline. Written by the Baseline-Security Scanner. Texts of the explanations follow metadata.language; titles, expected and actual values are in English.",
+    "adScannerData": {
       "type": "object",
-      "required": ["metadata", "baselines"],
+      "description": "The data of the AD-Security Scanner without a place in the core (3.x: parts of metadata and posture, and history).",
+      "required": ["passiveMode", "scope", "checksRun", "auditAreaCatalogVersion", "cisControlsVersion", "posture", "history"],
       "properties": {
-        "metadata": {
+        "passiveMode": { "type": "boolean" },
+        "scope": { "type": ["string", "null"] },
+        "checksRun": { "type": "integer" },
+        "auditAreaCatalogVersion": { "type": "integer" },
+        "cisControlsVersion": { "type": ["string", "null"] },
+        "exceptionsFile": { "type": ["string", "null"] },
+        "trackingFile": { "type": ["string", "null"] },
+        "historyRuns": { "type": ["integer", "null"], "description": "the number of earlier runs of the timeline; null without --history" },
+        "totalFindings": { "type": "integer" },
+        "averageRiskScore": { "type": "number" },
+        "posture": {
           "type": "object",
-          "required": ["schemaVersion", "tool", "reportTitle", "startedAt", "completedAt", "language", "host", "os", "level", "elevated", "simulation", "anonymized", "collectionWarnings", "policy"],
+          "description": "the parts of the posture index that the core rating does not carry",
+          "required": ["rawIndex", "ceilingApplied", "scoringModel", "areas", "categories"],
           "properties": {
-            "schemaVersion": { "type": "string", "pattern": "^1\\.([4-9]|[1-9][0-9]+)$", "description": "1.4, or a later 1.x that only adds optional fields" },
-            "reportTitle": { "$ref": "#/$defs/reportTitle" },
-            "profileTitle": { "type": "string", "minLength": 1, "description": "Layout 1.4: the title of the dashboard with the name of the baseline, in the language of the file: de Baseline-Check · {name}, en Baseline check · {name}" },
-            "tool": { "$ref": "#/$defs/tool" },
-            "startedAt": { "$ref": "#/$defs/dateTime" },
-            "completedAt": { "$ref": "#/$defs/dateTime" },
-            "language": { "$ref": "#/$defs/language" },
-            "host": {
-              "type": "object",
-              "required": ["name", "domain", "joined", "role", "roleSetByUser"],
-              "properties": {
-                "name": { "type": "string", "description": "host name, or HOST-1 with --anonymize" },
-                "domain": { "type": "string", "description": "DNS name of the domain, empty for a workgroup; DOMAIN-1 with --anonymize" },
-                "joined": { "type": "boolean" },
-                "role": { "enum": ["workstation", "member-server", "domain-controller"] },
-                "roleSetByUser": { "type": "boolean", "description": "true when --role overrode the detected role" }
-              }
-            },
-            "os": {
-              "type": "object",
-              "required": ["release", "family", "caption", "edition", "build", "architecture"],
-              "properties": {
-                "release": { "enum": ["win10", "win11", "server2019", "server2022", "server2025", null] },
-                "family": { "type": "string" },
-                "caption": { "type": "string" },
-                "edition": { "type": "string" },
-                "build": { "type": "string", "description": "build number and update revision, for example 20348.2527" },
-                "architecture": { "type": "string" },
-                "windows11Release": { "type": ["string", "null"], "description": "22H2 to 25H2 on Windows 11, otherwise null" }
-              }
-            },
-            "level": { "enum": [1, 2], "description": "CIS level of the run" },
-            "elevated": { "type": "boolean", "description": "false: the scanner did not run as administrator and could not read everything" },
-            "simulation": { "type": "boolean" },
-            "anonymized": { "type": "boolean" },
-            "exceptionsFile": { "type": ["string", "null"] },
-            "installedRoles": { "type": "array", "items": { "enum": ["iis", "hyper-v", "adfs", "wins", "ca"] } },
-            "collectionWarnings": { "$ref": "#/$defs/collectionWarnings", "description": "what could not be read, and catalogs that are missing for this computer" },
-            "policy": {
-              "type": "object",
-              "description": "where the values on the computer come from: the sources the scanner could read for the attribution of each setting",
-              "required": ["readable", "domainJoined", "securityPolicy", "complete", "mdm", "appliedGpos", "localGpo", "localSecurityPolicy"],
-              "properties": {
-                "readable": { "type": "boolean", "description": "false: the sources could not be read at all; every implementation is unknown (or default for a missing value)" },
-                "problem": { "type": ["string", "null"] },
-                "domainJoined": { "type": "boolean" },
-                "securityPolicy": { "enum": ["merged", "localOnly", "unavailable"], "description": "merged: domain and local security policy (secedit /mergedpolicy); localOnly: values of a domain policy may be missing" },
-                "complete": { "type": "boolean", "description": "false: a Group Policy object could not be read; settings that no source claims are then reported as unknown instead of as a local setting" },
-                "mdm": {
-                  "type": "object",
-                  "required": ["enrolled"],
-                  "properties": { "enrolled": { "type": "boolean" }, "provider": { "type": ["string", "null"], "description": "ProviderID of the enrollment, for example MS DM Server for Intune" } }
-                },
-                "appliedGpos": {
-                  "type": "array",
-                  "description": "the Group Policy objects applied to the computer, strongest first",
-                  "items": { "type": "object", "properties": { "layer": { "$ref": "#/$defs/layer" }, "settings": { "type": "integer", "description": "number of registry, security and audit settings the object defines" } } }
-                },
-                "localGpo": { "type": "object", "properties": { "present": { "type": "boolean" }, "settings": { "type": "integer" } } },
-                "localSecurityPolicy": { "type": "boolean", "description": "whether the local security policy was read as a source" }
-              }
-            },
-            "collectors": {
-              "type": "array",
-              "items": {
-                "type": "object",
-                "required": ["collector", "read", "notFound", "failed"],
-                "properties": { "collector": { "type": "string" }, "read": { "type": "integer" }, "notFound": { "type": "integer" }, "failed": { "type": "integer" } }
-              }
-            }
+            "rawIndex": { "type": ["integer", "null"] },
+            "ceilingApplied": { "type": ["integer", "null"], "description": "the ceiling of the index set by critical findings; null when none applies" },
+            "scoringModel": { "type": "integer", "description": "the version of the scoring model; read by --history to compare runs" },
+            "areas": { "type": "array", "description": "the risk areas of the action plan with their index" },
+            "categories": { "type": "array", "description": "the categories of the checks with their index" }
           }
         },
-        "reportContent": {
-          "type": "object",
-          "description": "Layout 1.4: the texts of the report that are specific to the scanner, written by the scanner in the language of metadata.language. The report renderer shows them and builds none of them; for files of layout 1.3 and older it keeps its own texts. Written always from layout 1.4 on.",
-          "required": ["subject", "claim", "closing", "method", "controlsLabel", "profile", "badge", "mode", "filePrefix", "areasLead", "planLead", "baselineLabel", "planTitle", "planTeaser",
-            "implementationLead", "incompleteSourcesNote", "defaultCompliantLabel", "implementationKinds", "basis", "roles", "securityPolicy", "excludedReasons", "packages", "hints"],
+        "history": { "type": ["object", "null"], "description": "the timeline over earlier runs (--history); null without" }
+      }
+    },
+
+    "baselineSecurityScanner": {
+      "description": "The rules of the Baseline-Security Scanner (Baseline-Security-Scanner): a baseline document of one computer against one baseline.",
+      "properties": {
+        "metadata": {
           "properties": {
-            "subject": { "$ref": "#/$defs/nonEmptyText", "description": "the kicker of the cover: Windows Security Baseline" },
-            "claim": { "$ref": "#/$defs/nonEmptyText", "description": "the claim of the cover, without the final period (the renderer adds it in the accent colour)" },
-            "closing": { "$ref": "#/$defs/nonEmptyText", "description": "the last line of the closing page" },
-            "method": {
-              "type": "object",
-              "description": "the method chapter",
-              "required": ["title", "steps", "scale", "notes", "identifiers", "identifierNotes"],
+            "documentKind": { "const": "baseline" },
+            "profile": { "const": "baseline" },
+            "target": { "required": ["domain"], "properties": { "kind": { "const": "host" } } }
+          }
+        },
+        "rating": {
+          "properties": {
+            "failBySeverity": { "properties": { "critical": { "const": 0 }, "info": { "const": 0 } }, "description": "a setting is High, Medium or Low; NotConfigured counts as fail" }
+          }
+        },
+        "collection": { "properties": { "limitations": { "items": { "properties": { "key": { "enum": ["simulation", "notElevated", "policySourcesIncomplete", "baselineDoesNotFit"] } } } } } },
+        "reportContent": {
+          "required": ["baselineLabel", "implementationLead", "implementationKinds", "basis", "roles", "securityPolicy", "excludedReasons"],
+          "properties": {
+            "profile": { "const": "Baseline" },
+            "badge": { "const": "Baseline Check" },
+            "filePrefix": { "const": "Baseline-Security-Scanner" },
+            "statusLabels": {
+              "required": ["Compliant", "DefaultCompliant", "Deviates", "NotConfigured"],
+              "additionalProperties": false,
               "properties": {
-                "title": { "$ref": "#/$defs/nonEmptyText", "description": "the subheading of the chapter" },
-                "steps": {
-                  "type": "array",
-                  "description": "the five steps of the check: preparation, collection, analysis (the number of settings of the baseline, summary.total), rating, report",
-                  "items": { "$ref": "#/$defs/methodStep" }
-                },
-                "scale": {
-                  "type": "array",
-                  "description": "the rating scale in the order of the method page; status is the status of the results",
-                  "items": {
-                    "type": "object",
-                    "required": ["status", "text"],
-                    "properties": {
-                      "status": { "enum": ["Compliant", "Deviates", "NotConfigured", "Accepted", "Manual", "NotAssessable", "NotApplicable"] },
-                      "text": { "$ref": "#/$defs/nonEmptyText" }
-                    }
-                  }
-                },
-                "notes": {
-                  "type": "array",
-                  "description": "the notes on interpretation: five fixed notes, then the settings not listed (when excluded counts any), the anonymization (with --anonymize) and the number of collection warnings (when there are any). The note on confidentiality is added by the renderer",
-                  "items": { "$ref": "#/$defs/nonEmptyText" }
-                },
-                "identifiers": {
-                  "type": "array",
-                  "description": "the families of the setting ids (CIS-x.y.z, CISW11-x.y.z, GPB-… for the Microsoft Security Baseline); only the families with at least one result in the file",
-                  "items": { "$ref": "#/$defs/identifierRow" }
-                },
-                "identifierNotes": { "type": "array", "description": "notes below the table of the identifiers; empty for this scanner", "items": { "$ref": "#/$defs/nonEmptyText" } }
+                "Compliant": { "$ref": "#/$defs/nonEmptyText" }, "DefaultCompliant": { "$ref": "#/$defs/nonEmptyText" },
+                "Deviates": { "$ref": "#/$defs/nonEmptyText" }, "NotConfigured": { "$ref": "#/$defs/nonEmptyText" },
+                "Accepted": { "$ref": "#/$defs/nonEmptyText" }, "Manual": { "$ref": "#/$defs/nonEmptyText" },
+                "NotAssessable": { "$ref": "#/$defs/nonEmptyText" }, "NotApplicable": { "$ref": "#/$defs/nonEmptyText" }
               }
             },
-            "controlsLabel": { "$ref": "#/$defs/nonEmptyText", "description": "the name and version of the controls framework of results[].controls: CIS Controls v8.1" },
-            "profile": { "$ref": "#/$defs/nonEmptyText", "description": "the profile of the run (cover row Profile)" },
-            "badge": { "$ref": "#/$defs/nonEmptyText", "description": "the badge of the dashboard sidebar (the renderer upper-cases it)" },
-            "mode": { "$ref": "#/$defs/nonEmptyText", "description": "Simulation or Live, then · Administrator / · ohne Administratorrechte (en · administrator / · not elevated)" },
-            "filePrefix": { "$ref": "#/$defs/nonEmptyText", "description": "the base of the names of the files exported from the dashboard" },
-            "areasLead": { "$ref": "#/$defs/nonEmptyText", "description": "the lead of the chapter Areas at a glance: the name of the baseline, summary.total and the number of areas[]" },
-            "planLead": { "$ref": "#/$defs/nonEmptyText", "description": "the lead of the action plan (the open settings grouped by where they have to be changed)" },
-            "baselineLabel": { "$ref": "#/$defs/nonEmptyText", "description": "the name of the baseline, for a CIS baseline (id starting with cis) followed by · Stufe {level} / · Level {level}" },
-            "planTitle": { "$ref": "#/$defs/nonEmptyText", "description": "the title of the action plan" },
-            "planTeaser": { "$ref": "#/$defs/nonEmptyText", "description": "the short title of the work packages" },
+            "baselineLabel": { "$ref": "#/$defs/nonEmptyText", "description": "the name of the baseline, for a CIS baseline followed by · Stufe {level} / · Level {level}" },
             "implementationLead": { "$ref": "#/$defs/nonEmptyText", "description": "the lead of the chapter on the implementation" },
-            "incompleteSourcesNote": { "$ref": "#/$defs/nonEmptyText", "description": "the warning when not all policy sources could be read (metadata.policy.readable or complete false); the renderer appends metadata.policy.problem" },
-            "defaultCompliantLabel": { "$ref": "#/$defs/nonEmptyText", "description": "the status label of a result DefaultCompliant" },
             "implementationKinds": {
               "type": "object",
-              "description": "the label and the explanation of each value of implementation.kind",
+              "description": "the label and the explanation of each value of setting.implementation.kind",
               "required": ["GroupPolicy", "LocalPolicy", "Mdm", "LocalSetting", "Default", "Unknown"],
               "additionalProperties": { "type": "object", "required": ["label", "text"], "properties": { "label": { "$ref": "#/$defs/nonEmptyText" }, "text": { "$ref": "#/$defs/nonEmptyText" } } }
             },
-            "basis": { "type": "object", "description": "the text of each known value of implementation.basis", "additionalProperties": { "$ref": "#/$defs/nonEmptyText" } },
+            "basis": { "type": "object", "description": "the text of each known value of setting.implementation.basis", "additionalProperties": { "$ref": "#/$defs/nonEmptyText" } },
             "roles": {
               "type": "object",
-              "description": "the name of each value of metadata.host.role",
+              "description": "the name of each value of scannerData.host.role",
               "required": ["workstation", "member-server", "domain-controller"],
               "additionalProperties": { "$ref": "#/$defs/nonEmptyText" }
             },
             "securityPolicy": {
               "type": "object",
-              "description": "the text of each value of metadata.policy.securityPolicy",
+              "description": "the text of each value of scannerData.policy.securityPolicy",
               "required": ["merged", "localOnly", "unavailable"],
               "additionalProperties": { "$ref": "#/$defs/nonEmptyText" }
             },
             "excludedReasons": {
               "type": "object",
-              "description": "the words after the counts of baselines[].excluded",
+              "description": "the words after the counts of scannerData.baseline.excluded",
               "required": ["byLevel", "byRole", "byVersion"],
               "properties": { "byLevel": { "$ref": "#/$defs/nonEmptyText" }, "byRole": { "$ref": "#/$defs/nonEmptyText" }, "byVersion": { "$ref": "#/$defs/nonEmptyText" } }
-            },
-            "packages": {
-              "type": "object",
-              "description": "the groups of the work packages in the order of the action plan: gpo and override (title empty: the renderer names the package after the Group Policy object), LocalPolicy, Mdm, LocalSetting, Default, Unknown, area (title empty: the name of the area)",
-              "required": ["gpo", "override", "LocalPolicy", "Mdm", "LocalSetting", "Default", "Unknown", "area"],
-              "additionalProperties": { "type": "object", "required": ["title", "goal"], "properties": { "title": { "type": "string" }, "goal": { "$ref": "#/$defs/nonEmptyText" } } }
-            },
-            "hints": {
-              "type": "array",
-              "description": "notes on how the settings are implemented, from the results of this file, in this order and only with a count above 0: default-only, local-only, mdm-inferred, overridden, unknown. Not rated, never part of the score",
-              "items": {
-                "type": "object",
-                "required": ["key", "count", "text"],
-                "properties": {
-                  "key": { "enum": ["default-only", "local-only", "mdm-inferred", "overridden", "unknown"] },
-                  "count": { "type": "integer", "minimum": 1 },
-                  "text": { "$ref": "#/$defs/nonEmptyText" }
-                }
-              }
             }
           }
         },
-        "baselines": {
+        "areas": {
+          "items": {
+            "required": ["byImplementation"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "description": "a slug of the English name of the area" },
+              "byImplementation": { "$ref": "#/$defs/byImplementation" }
+            }
+          }
+        },
+        "actionPlan": {
+          "properties": {
+            "phases": { "items": { "properties": { "when": { "const": "", "description": "the baseline plan gives no time" } } } }
+          }
+        },
+        "notes": {
+          "items": {
+            "required": ["count"],
+            "properties": { "key": { "enum": ["default-only", "local-only", "mdm-inferred", "overridden", "unknown"], "description": "notes on how the settings are implemented, in this order and only with a count above 0; not rated" } }
+          }
+        },
+        "items": { "items": { "$ref": "#/$defs/baselineItem" } },
+        "scannerData": { "$ref": "#/$defs/baselineScannerData" }
+      }
+    },
+    "baselineItem": {
+      "description": "A setting of the baseline. Title, expected and actual value are in English. displayStatus follows status: Compliant and DefaultCompliant pass; Deviates and NotConfigured fail; Accepted accepted; Manual manual; NotAssessable notAssessable; NotApplicable notApplicable.",
+      "required": ["setting"],
+      "properties": {
+        "areas": { "maxItems": 1 },
+        "severity": { "enum": ["High", "Medium", "Low"] },
+        "status": { "enum": ["Compliant", "Deviates", "NotConfigured", "DefaultCompliant", "NotAssessable", "Accepted", "Manual", "NotApplicable"] },
+        "setting": { "$ref": "#/$defs/baselineSetting" }
+      },
+      "allOf": [
+        { "if": { "required": ["status"], "properties": { "status": { "enum": ["Compliant", "DefaultCompliant"] } } }, "then": { "properties": { "displayStatus": { "const": "pass" } } } },
+        { "if": { "required": ["status"], "properties": { "status": { "enum": ["Deviates", "NotConfigured"] } } }, "then": { "properties": { "displayStatus": { "const": "fail" } } } },
+        { "if": { "required": ["status"], "properties": { "status": { "const": "Accepted" } } }, "then": { "properties": { "displayStatus": { "const": "accepted" } } } },
+        { "if": { "required": ["status"], "properties": { "status": { "const": "Manual" } } }, "then": { "properties": { "displayStatus": { "const": "manual" } } } },
+        { "if": { "required": ["status"], "properties": { "status": { "const": "NotAssessable" } } }, "then": { "properties": { "displayStatus": { "const": "notAssessable" } } } },
+        { "if": { "required": ["status"], "properties": { "status": { "const": "NotApplicable" } } }, "then": { "properties": { "displayStatus": { "const": "notApplicable" } } } }
+      ]
+    },
+    "baselineSetting": {
+      "type": "object",
+      "required": ["expected", "actual", "cisId", "profile", "source", "explanation", "implementation", "note"],
+      "properties": {
+        "expected": { "type": "string" },
+        "actual": { "type": "string" },
+        "cisId": { "type": ["string", "null"] },
+        "profile": { "type": ["string", "null"], "description": "CIS profile: L1, L2, BL (BitLocker), NG (Next Generation Windows Security)" },
+        "source": {
+          "type": ["object", "null"],
+          "properties": {
+            "collector": { "enum": ["registry", "secedit", "auditpol"] },
+            "path": { "type": "string" },
+            "name": { "type": "string" },
+            "type": { "type": ["string", "null"] },
+            "note": { "type": ["string", "null"] }
+          }
+        },
+        "explanation": {
+          "type": ["object", "null"],
+          "properties": { "title": { "type": "string" }, "description": { "type": "string" }, "why": { "type": "string" }, "impact": { "type": "string" } }
+        },
+        "implementation": {
+          "type": ["object", "null"],
+          "description": "how the setting is implemented: who is responsible for the value in force. Independent of status and score. null for settings that are not assessed (Manual, NotApplicable)",
+          "required": ["kind", "confidence", "basis", "overridden"],
+          "properties": {
+            "kind": { "enum": ["GroupPolicy", "LocalPolicy", "Mdm", "LocalSetting", "Default", "Unknown"] },
+            "confidence": { "enum": ["confirmed", "inferred"] },
+            "basis": { "type": "string" },
+            "layer": { "$ref": "#/$defs/layer" },
+            "overridden": {
+              "type": "array",
+              "items": { "type": "object", "properties": { "layer": { "$ref": "#/$defs/layer" }, "value": { "type": "string" } } }
+            },
+            "note": { "type": ["string", "null"] }
+          }
+        },
+        "note": { "type": ["string", "null"] }
+      }
+    },
+    "baselineScannerData": {
+      "type": "object",
+      "description": "The data of the Baseline-Security Scanner without a place in the core (1.x: metadata, baselines[0] without managementSummary, areas and results).",
+      "required": ["baseline", "summary", "host", "os", "level", "elevated", "policy", "installedRoles", "exceptionsFile", "collectors"],
+      "properties": {
+        "baseline": {
+          "type": "object",
+          "required": ["id", "name", "source", "catalogVersion", "level", "fitsComputer", "excluded"],
+          "properties": {
+            "id": { "$ref": "#/$defs/nonEmptyText" },
+            "name": { "$ref": "#/$defs/nonEmptyText" },
+            "source": { "type": "string" },
+            "catalogVersion": { "type": "integer" },
+            "level": { "enum": [1, 2] },
+            "fitsComputer": { "type": "boolean", "description": "false: the baseline is written for another system or role; see collection.limitations" },
+            "excluded": {
+              "type": "object",
+              "description": "settings of the catalog that do not apply and are therefore not listed in items",
+              "required": ["byLevel", "byRole", "byVersion"],
+              "properties": { "byLevel": { "$ref": "#/$defs/count" }, "byRole": { "$ref": "#/$defs/count" }, "byVersion": { "$ref": "#/$defs/count" } }
+            }
+          }
+        },
+        "summary": {
+          "type": "object",
+          "description": "the counts by the status of the scanner (1.x: baselines[0].summary without the values that moved to rating)",
+          "required": ["total", "assessed", "compliant", "deviates", "notConfigured", "defaultCompliant", "accepted", "manual", "notAssessable", "notApplicable", "compliancePercent", "deviatesBySeverity", "byImplementation"],
+          "properties": {
+            "total": { "$ref": "#/$defs/count" },
+            "assessed": { "$ref": "#/$defs/count" },
+            "compliant": { "$ref": "#/$defs/count" },
+            "deviates": { "$ref": "#/$defs/count" },
+            "notConfigured": { "$ref": "#/$defs/count" },
+            "defaultCompliant": { "$ref": "#/$defs/count" },
+            "accepted": { "$ref": "#/$defs/count" },
+            "manual": { "$ref": "#/$defs/count" },
+            "notAssessable": { "$ref": "#/$defs/count" },
+            "notApplicable": { "$ref": "#/$defs/count" },
+            "compliancePercent": { "$ref": "#/$defs/percent" },
+            "deviatesBySeverity": {
+              "type": "object",
+              "description": "only Deviates, as in 1.x; rating.failBySeverity counts NotConfigured as well",
+              "required": ["high", "medium", "low"],
+              "properties": { "high": { "$ref": "#/$defs/count" }, "medium": { "$ref": "#/$defs/count" }, "low": { "$ref": "#/$defs/count" } }
+            },
+            "byImplementation": { "$ref": "#/$defs/byImplementation" }
+          }
+        },
+        "host": {
+          "type": "object",
+          "required": ["name", "domain", "joined", "role", "roleSetByUser"],
+          "properties": {
+            "name": { "type": "string", "description": "host name, or HOST-1 with --anonymize" },
+            "domain": { "type": "string", "description": "DNS name of the domain, empty for a workgroup; DOMAIN-1 with --anonymize" },
+            "joined": { "type": "boolean" },
+            "role": { "enum": ["workstation", "member-server", "domain-controller"] },
+            "roleSetByUser": { "type": "boolean" }
+          }
+        },
+        "os": {
+          "type": "object",
+          "required": ["release", "family", "caption", "edition", "build", "architecture"],
+          "properties": {
+            "release": { "enum": ["win10", "win11", "server2019", "server2022", "server2025", null] },
+            "family": { "type": "string" },
+            "caption": { "type": "string" },
+            "edition": { "type": "string" },
+            "build": { "type": "string" },
+            "architecture": { "type": "string" },
+            "windows11Release": { "type": ["string", "null"] }
+          }
+        },
+        "level": { "enum": [1, 2], "description": "CIS level of the run" },
+        "elevated": { "type": "boolean", "description": "false: the scanner did not run as administrator; see collection.limitations" },
+        "installedRoles": { "type": "array", "items": { "enum": ["iis", "hyper-v", "adfs", "wins", "ca"] } },
+        "exceptionsFile": { "type": ["string", "null"] },
+        "policy": {
+          "type": "object",
+          "description": "where the values on the computer come from",
+          "required": ["readable", "domainJoined", "securityPolicy", "complete", "mdm", "appliedGpos", "localGpo", "localSecurityPolicy"],
+          "properties": {
+            "readable": { "type": "boolean" },
+            "problem": { "type": ["string", "null"] },
+            "domainJoined": { "type": "boolean" },
+            "securityPolicy": { "enum": ["merged", "localOnly", "unavailable"] },
+            "complete": { "type": "boolean" },
+            "mdm": {
+              "type": "object",
+              "required": ["enrolled"],
+              "properties": { "enrolled": { "type": "boolean" }, "provider": { "type": ["string", "null"] } }
+            },
+            "appliedGpos": {
+              "type": "array",
+              "items": { "type": "object", "properties": { "layer": { "$ref": "#/$defs/layer" }, "settings": { "type": "integer" } } }
+            },
+            "localGpo": { "type": "object", "properties": { "present": { "type": "boolean" }, "settings": { "type": "integer" } } },
+            "localSecurityPolicy": { "type": "boolean" }
+          }
+        },
+        "collectors": {
           "type": "array",
-          "description": "The baseline that was assessed. A run checks one baseline, so the list has exactly one entry (the list stays for compatibility).",
-          "minItems": 1,
-          "maxItems": 1,
           "items": {
             "type": "object",
-            "required": ["id", "name", "source", "catalogVersion", "level", "excluded", "summary", "managementSummary", "areas", "results"],
-            "properties": {
-              "id": { "type": "string" },
-              "managementSummary": {
-                "$ref": "#/$defs/managementSummary",
-                "description": "The text of the management summary, graded by the grade: A the computer meets the baseline almost completely, B largely, C only partly, D clearly deviates, F does not follow it, N/A too little could be read. Then the numbers (conformity, deviations, settings not configured), how the settings are implemented, the urgency by grade (B in routine operations, C promptly, D in the short term, F immediately) and what limits the result (a baseline that does not fit, no administrator rights, incomplete policy sources). One paragraph."
-              },
-              "fitsComputer": { "type": "boolean", "description": "false: the baseline was chosen although it is written for another system or role (see collectionWarnings); its results may be misleading" },
-              "name": { "type": "string" },
-              "source": { "type": "string" },
-              "catalogVersion": { "type": "integer" },
-              "level": { "enum": [1, 2] },
-              "excluded": {
-                "type": "object",
-                "description": "settings of the catalog that do not apply and are therefore not listed in results",
-                "required": ["byLevel", "byRole", "byVersion"],
-                "properties": { "byLevel": { "type": "integer" }, "byRole": { "type": "integer" }, "byVersion": { "type": "integer" } }
-              },
-              "summary": {
-                "type": "object",
-                "required": ["total", "assessed", "compliant", "deviates", "notConfigured", "defaultCompliant", "accepted", "manual", "notAssessable", "notApplicable",
-                  "compliancePercent", "weightedCompliancePercent", "coverage", "grade", "deviatesBySeverity", "byImplementation"],
-                "properties": {
-                  "total": { "type": "integer" },
-                  "assessed": { "type": "integer", "description": "settings with a definite answer: compliant, defaultCompliant, deviates, notConfigured" },
-                  "compliant": { "type": "integer" },
-                  "deviates": { "type": "integer" },
-                  "notConfigured": { "type": "integer" },
-                  "defaultCompliant": { "type": "integer" },
-                  "accepted": { "type": "integer", "description": "accepted risks; not part of the score" },
-                  "manual": { "type": "integer" },
-                  "notAssessable": { "type": "integer" },
-                  "notApplicable": { "type": "integer" },
-                  "compliancePercent": { "type": "integer", "minimum": 0, "maximum": 100, "description": "(compliant + defaultCompliant) of assessed" },
-                  "weightedCompliancePercent": { "type": "integer", "minimum": 0, "maximum": 100, "description": "the same, with high 3, medium 2, low 1; the grade is derived from it" },
-                  "coverage": { "type": "integer", "minimum": 0, "maximum": 100, "description": "share of the settings that could be read" },
-                  "grade": { "$ref": "#/$defs/grade", "description": "N/A when fewer than 50 percent could be read" },
-                  "deviatesBySeverity": {
-                    "type": "object",
-                    "required": ["high", "medium", "low"],
-                    "properties": { "high": { "type": "integer" }, "medium": { "type": "integer" }, "low": { "type": "integer" } }
-                  },
-                  "byImplementation": { "$ref": "#/$defs/byImplementation" }
-                }
-              },
-              "areas": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "required": ["name", "assessed", "compliant", "deviates", "compliancePercent"],
-                  "properties": { "name": { "type": "string" }, "assessed": { "type": "integer" }, "compliant": { "type": "integer" }, "deviates": { "type": "integer" }, "compliancePercent": { "type": "integer" }, "byImplementation": { "$ref": "#/$defs/byImplementation" } }
-                }
-              },
-              "results": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "required": ["id", "area", "title", "severity", "status", "expected", "actual", "controls"],
-                  "properties": {
-                    "id": { "type": "string" },
-                    "cisId": { "type": ["string", "null"] },
-                    "profile": { "type": ["string", "null"], "description": "CIS profile: L1, L2, BL (BitLocker), NG (Next Generation Windows Security)" },
-                    "area": { "type": "string" },
-                    "title": { "type": "string" },
-                    "severity": { "enum": ["High", "Medium", "Low"] },
-                    "status": { "enum": ["Compliant", "Deviates", "NotConfigured", "DefaultCompliant", "NotAssessable", "Accepted", "Manual", "NotApplicable"] },
-                    "expected": { "type": "string" },
-                    "actual": { "type": "string" },
-                    "source": {
-                      "type": ["object", "null"],
-                      "properties": {
-                        "collector": { "enum": ["registry", "secedit", "auditpol"] },
-                        "path": { "type": "string" },
-                        "name": { "type": "string" },
-                        "type": { "type": ["string", "null"] },
-                        "note": { "type": ["string", "null"] }
-                      }
-                    },
-                    "controls": { "type": "array", "items": { "type": "string" }, "description": "CIS Controls v8.1 safeguards" },
-                    "explanation": {
-                      "type": ["object", "null"],
-                      "properties": { "title": { "type": "string" }, "description": { "type": "string" }, "why": { "type": "string" }, "impact": { "type": "string" } }
-                    },
-                    "implementation": {
-                      "type": ["object", "null"],
-                      "description": "how the setting is implemented: who is responsible for the value in force. Independent of status and score. null for settings that are not assessed (Manual, NotApplicable)",
-                      "required": ["kind", "confidence", "basis", "overridden"],
-                      "properties": {
-                        "kind": {
-                          "enum": ["GroupPolicy", "LocalPolicy", "Mdm", "LocalSetting", "Default", "Unknown"],
-                          "description": "GroupPolicy: a domain GPO sets the value; LocalPolicy: the local Group Policy or the local security policy; Mdm: the computer is managed by MDM and no other policy sets the value; LocalSetting: the value exists, but no policy claims it (or it differs from the policy); Default: nothing is configured; Unknown: the source could not be determined"
-                        },
-                        "confidence": { "enum": ["confirmed", "inferred"], "description": "confirmed: found in the files of the policy; inferred: follows from the absence of any other source" },
-                        "basis": { "type": "string", "description": "what the decision rests on, for example policy-cache, local-gpo, local-security-policy, no-policy-claims, differs-from-policy, mdm-enrollment, windows-default, not-set, policy-sources-incomplete, policy-sources-not-readable, value-not-readable" },
-                        "layer": { "$ref": "#/$defs/layer", "description": "the source that sets the value in force (GroupPolicy, LocalPolicy)" },
-                        "overridden": {
-                          "type": "array",
-                          "description": "sources that define another value for the setting than the one in force",
-                          "items": { "type": "object", "properties": { "layer": { "$ref": "#/$defs/layer" }, "value": { "type": "string" } } }
-                        },
-                        "note": { "type": ["string", "null"] }
-                      }
-                    },
-                    "note": { "type": ["string", "null"] },
-                    "recommendation": {
-                      "type": "string",
-                      "description": "Layout 1.4: what to do about the setting, by how it is implemented (Group Policy object and its link, a local value that overrides a policy, local setting, local policy, MDM, nothing configured, unknown source), in the language of metadata.language and with the expected value. Built from the values as written to this file (masked with --anonymize: GPO-<n>, no link). Empty when the status is not Deviates or NotConfigured. Written always from layout 1.4 on"
-                    }
-                  }
-                }
-              }
-            }
+            "required": ["collector", "read", "notFound", "failed"],
+            "properties": { "collector": { "type": "string" }, "read": { "type": "integer" }, "notFound": { "type": "integer" }, "failed": { "type": "integer" } }
           }
         }
       }
@@ -720,12 +881,12 @@
       "description": "number of settings by how they are implemented; informational, never part of the score",
       "required": ["groupPolicy", "localPolicy", "mdm", "localSetting", "default", "unknown"],
       "properties": {
-        "groupPolicy": { "type": "integer" },
-        "localPolicy": { "type": "integer" },
-        "mdm": { "type": "integer" },
-        "localSetting": { "type": "integer" },
-        "default": { "type": "integer" },
-        "unknown": { "type": "integer" }
+        "groupPolicy": { "$ref": "#/$defs/count" },
+        "localPolicy": { "$ref": "#/$defs/count" },
+        "mdm": { "$ref": "#/$defs/count" },
+        "localSetting": { "$ref": "#/$defs/count" },
+        "default": { "$ref": "#/$defs/count" },
+        "unknown": { "$ref": "#/$defs/count" }
       }
     },
     "layer": {
@@ -734,9 +895,9 @@
       "properties": {
         "kind": { "enum": ["domain-gpo", "local-gpo", "local-security-policy"] },
         "name": { "type": "string" },
-        "id": { "type": ["string", "null"], "description": "GUID of the Group Policy object with braces" },
-        "link": { "type": ["string", "null"], "description": "where the Group Policy object is linked (distinguished name or site), when the computer knows it" },
-        "precedence": { "type": "integer", "minimum": 1, "description": "1 is the highest precedence" }
+        "id": { "type": ["string", "null"] },
+        "link": { "type": ["string", "null"] },
+        "precedence": { "type": "integer", "minimum": 1 }
       }
     }
   }

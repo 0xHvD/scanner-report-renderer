@@ -9,7 +9,7 @@ mit den Beispielen unten gegen ihn geprüft (`python -m adsr_report <datei>` erz
 * **Eine Datei = ein Lauf**, UTF-8, Name `<name>-Findings.json`. Die Dokumente heißen `<name>-Report.html`, `-Appendix.html` (de: `-Anhang.html`) und `-Dashboard.html`.
 * **Zwei Dokumentarten**, der Renderer erkennt sie am Inhalt: **A** hat `findings` (Prüfungen mit Ergebnis), **B** hat `baselines` und kein `findings` (ein Rechner gegen
   eine Referenz-Baseline).
-* **Ein Schema für alle Scanner:** [`findings.schema.json`](../adsr_report/resources/findings.schema.json) (JSON Schema 2020-12). Es beschreibt beide Arten
+* **Ein Schema für alle Scanner:** [`findings-legacy.schema.json`](../adsr_report/resources/findings-legacy.schema.json) (JSON Schema 2020-12). Es beschreibt beide Arten
   (`$defs/findingsDocument` = A, `$defs/baselineDocument` = B), die gemeinsamen Teile (`tool`, `reportTitle`, `managementSummary`, `methodStep`, `identifierRow` …)
   und die Regeln jedes Scanners, ausgewählt über `metadata.tool.name` (`adSecurityScanner`, `baselineSecurityScanner`: Profilnamen, Dateipräfix, Kennungen).
   Ein neuer Scanner schreibt eine der beiden Arten und trägt seine Regeln als eigenen Eintrag in `$defs` und `allOf` ein. Der Renderer prüft jede Datei ab
@@ -272,7 +272,7 @@ Ein Rechner, **eine** Baseline: `baselines[]` hat genau einen Eintrag, sonst Feh
 3. Index, Note, `coverage` und die Summen stimmen mit den Befunden überein; der Renderer prüft sie nicht, er zeigt sie.
 4. Alle Texte sind in der Sprache von `metadata.language`; `title` und `summary` der Gebiete tragen `de` und `en`.
 5. `python -m adsr_report <datei>` endet mit Exit-Code 0 und erzeugt Bericht, Anhang und Dashboard. Fehler stehen als `[ERROR] …` auf stderr (Exit-Code 1).
-6. Auf stderr steht kein `[WARN] … departs from the schema of the findings file`: die Datei folgt dem Schema `findings.schema.json` (Abschnitt 1). Die Beispiele oben
+6. Auf stderr steht kein `[WARN] … departs from the schema of the findings file`: die Datei folgt dem Schema `findings-legacy.schema.json` (Abschnitt 1). Die Beispiele oben
    enthalten alle Pflichtfelder des Schemas; „empf.“ und „nein“ in den Tabellen sagen nur, was der **Renderer** braucht.
 
 ## 6. Was im Renderer bleibt
@@ -296,6 +296,6 @@ Dateien älterer Layouts (bis 3.3 / 1.3) haben den Block nicht; für sie nimmt d
 
 ## Weiterführend
 
-[`findings.schema.json`](../adsr_report/resources/findings.schema.json) (das eine JSON-Schema beider Arten, Abschnitt 1),
+[`findings-legacy.schema.json`](../adsr_report/resources/findings-legacy.schema.json) (das eine JSON-Schema beider Arten, Abschnitt 1),
 [`../Schema.md`](../Schema.md) (alle Felder von Art A mit Defaults), [`baseline-findings-contract.md`](baseline-findings-contract.md) (Art B),
-[`findings-contract.md`](findings-contract.md) (Kurzfassung A), Beispiele in [`../example/`](../example/). Das maßgebliche Schema liegt im Scanner-Repository (`docs/schema/findings.schema.json`), der Renderer hat eine Kopie.
+[`findings-contract.md`](findings-contract.md) (Kurzfassung A), Beispiele in [`../example/`](../example/). Das maßgebliche Schema liegt im Scanner-Repository (`docs/schema/findings-legacy.schema.json`), der Renderer hat eine Kopie. Das künftige Format 4.0 für alle Scanner beschreibt [`findings.schema.json`](../adsr_report/resources/findings.schema.json); diese Seite wird mit Phase 4 darauf umgestellt.
