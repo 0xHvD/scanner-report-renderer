@@ -27,7 +27,8 @@ BASELINE_DE = EXAMPLES / "baseline-member-de" / "Baseline-de-Findings.json"
 BASELINE_EN = EXAMPLES / "baseline-win11-en" / "Baseline-en-Findings.json"
 CURRENT = (ADVANCED_DE, BASIC_EN, BASELINE_DE, BASELINE_EN)
 OLDER = sorted((ROOT / "tests" / "fixtures").glob("*-Findings.json"))
-# documents of format 4.0 made by hand from the examples of layout 3.4 and 1.4 (shortened), until the scanners write format 4.0
+# documents of format 4.0 made by hand from the examples of layout 3.4 and 1.4 (shortened), and the cases shared with the validator of the scanner
+# tests: a byte-for-byte copy of docs/schema/examples of the scanner repository
 FORMAT_4 = ROOT / "tests" / "fixtures" / "format-4.0"
 AD_4 = FORMAT_4 / "ad-advanced-en.json"
 BASELINE_4 = FORMAT_4 / "baseline-member-de.json"
@@ -324,6 +325,71 @@ class Format4Tests(unittest.TestCase):
         found = fs.violations(self.ad)
         self.assertIn("$.metadata.documentKind: is 'findings', expected 'baseline'", found)
         self.assertIn("$.metadata.profile: is 'advanced', expected 'baseline'", found)
+
+
+class ValidatorCaseTests(unittest.TestCase):
+    """The validator against the cases it shares with the C# validator of the scanner tests (tests/ADSecurityScanner.Schema.Tests of the scanner
+    repository). tests/fixtures/format-4.0 is a byte-for-byte copy of docs/schema/examples of the scanner repository: copy the folder again when
+    the cases change there. Each case gives whether the value is valid and the JSON paths of the violations, so the two validators cannot drift
+    apart unnoticed."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.cases = load(FORMAT_4 / "validator-cases.json")
+
+    @staticmethod
+    def paths(violations: list[str]) -> list[str]:
+        return list(dict.fromkeys(v.split(": ", 1)[0] for v in violations))
+
+    @staticmethod
+    def apply(document: dict, edits: list[dict]) -> dict:
+        document = copy.deepcopy(document)
+        for edit in edits:
+            parts = [p.replace("~1", "/").replace("~0", "~") for p in edit["pointer"].split("/")[1:]]
+            node = document
+            for part in parts[:-1]:
+                node = node[int(part)] if isinstance(node, list) else node[part]
+            last = int(parts[-1]) if isinstance(node, list) else parts[-1]
+            if edit.get("remove"):
+                del node[last]
+            else:
+                node[last] = edit["value"]
+        return document
+
+    def test_every_keyword_case_gives_the_expected_result(self) -> None:
+        for case in self.cases["keywords"]:
+            with self.subTest(case["name"]):
+                found = fs.violations_of(case["schema"], case["data"])
+                self.assertEqual(case["valid"], not found)
+                self.assertEqual(case["paths"], self.paths(found))
+
+    def test_every_refused_schema_is_refused(self) -> None:
+        for case in self.cases["refused"]:
+            with self.subTest(case["name"]), self.assertRaises(fs.SchemaError):
+                fs.check_schema_of(case["schema"])
+
+    def test_every_document_case_gives_the_expected_result(self) -> None:
+        for case in self.cases["documents"]:
+            with self.subTest(case["name"]):
+                found = fs.violations(self.apply(load(FORMAT_4 / case["base"]), case["edits"]))
+                self.assertEqual(case["valid"], not found)
+                self.assertEqual(case["paths"], self.paths(found))
+
+    def test_every_keyword_of_the_validator_has_a_case(self) -> None:
+        used: set[str] = set()
+
+        def collect(node: object) -> None:
+            if isinstance(node, dict):
+                used.update(node)
+                for value in node.values():
+                    collect(value)
+            elif isinstance(node, list):
+                for value in node:
+                    collect(value)
+
+        for case in self.cases["keywords"]:
+            collect(case["schema"])
+        self.assertEqual(set(), fs._KEYWORDS - used)
 
 
 class ValidateCommandTests(unittest.TestCase):

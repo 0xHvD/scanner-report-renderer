@@ -295,7 +295,7 @@
       "description": "The open entries (displayStatus fail) grouped into work packages and phases, with the score before and after each package.",
       "required": ["scoreNow", "note", "phases"],
       "properties": {
-        "scoreNow": { "$ref": "#/$defs/percent", "description": "the score of today, rating.score" },
+        "scoreNow": { "$ref": "#/$defs/nullablePercent", "description": "the score of today, rating.score; null when nothing could be rated: the renderer then shows – and no course of the score" },
         "note": { "type": "string", "description": "the note under the action plan; empty when none is needed" },
         "phases": {
           "type": "array",
@@ -306,7 +306,7 @@
               "number": { "type": "integer", "minimum": 1 },
               "title": { "$ref": "#/$defs/nonEmptyText" },
               "when": { "type": "string", "description": "when the phase is due; empty: the renderer shows no time" },
-              "scoreAfter": { "$ref": "#/$defs/percent" },
+              "scoreAfter": { "$ref": "#/$defs/nullablePercent", "description": "the score after the packages up to the end of this phase; null when rating.score is null" },
               "packages": {
                 "type": "array",
                 "items": {
@@ -320,8 +320,8 @@
                     "effort": { "enum": ["quick", "medium", "project"] },
                     "fail": { "$ref": "#/$defs/count", "description": "entries of the package with displayStatus fail" },
                     "objects": { "$ref": "#/$defs/count", "description": "the affected objects of the package" },
-                    "scoreBefore": { "$ref": "#/$defs/percent" },
-                    "scoreAfter": { "$ref": "#/$defs/percent" },
+                    "scoreBefore": { "$ref": "#/$defs/nullablePercent", "description": "the score before the package; null when rating.score is null" },
+                    "scoreAfter": { "$ref": "#/$defs/nullablePercent", "description": "the score after the package and every package before it; null when rating.score is null" },
                     "itemIds": { "$ref": "#/$defs/idList" }
                   }
                 }

@@ -59,7 +59,12 @@ def schema(name: str = SCHEMA_FILE) -> dict:
 def violations(document: Any, pointer: str = "#", name: str = SCHEMA_FILE) -> list[str]:
     """Every place where the document departs from the schema `name` (or from its part at `pointer`), as `<JSON path>: <what is wrong>`,
     in the order of the document; empty when it follows the schema."""
-    root = schema(name)
+    return violations_of(schema(name), document, pointer)
+
+
+def violations_of(root: dict, document: Any, pointer: str = "#") -> list[str]:
+    """Like violations(), against a schema given as a dict: the shared validator cases (tests/fixtures/format-4.0/validator-cases.json) use
+    small schemas of their own."""
     found = list(_check(root, _resolve(root, pointer), document, "$"))
     return list(dict.fromkeys(found))
 
@@ -122,7 +127,11 @@ def check_schema(name: str | None = None) -> None:
         for each in SCHEMA_FILES:
             check_schema(each)
         return
-    root = schema(name)
+    check_schema_of(schema(name))
+
+
+def check_schema_of(root: dict) -> None:
+    """Like check_schema(), for a schema given as a dict."""
 
     def walk(node: Any, where: str) -> None:
         if isinstance(node, bool):
