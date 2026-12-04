@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "adsr-report"
+version = "1.1.0"
+description = "Report, technical appendix and dashboard from the findings file of the r-tec Security Scanner: of the AD-Security Scanner (Active Directory) and of the Baseline-Security Scanner (local computer)"
+requires-python = ">=3.10"
+license = { text = "Proprietary" }
+authors = [{ name = "Henri van Dorsten" }]
+dependencies = []
+
+[project.scripts]
+r-tec-Security-Scanner-Report = "adsr_report.cli:main"
+
+[tool.setuptools]
+packages = ["adsr_report", "adsr_report.model", "adsr_report.rendering"]
+
+[tool.setuptools.package-data]
+adsr_report = ["resources/*"]
+

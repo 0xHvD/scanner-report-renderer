@@ -1,0 +1,2141 @@
+{
+  "managementSummary": {
+    "grade": "F",
+    "text": "Die Active-Directory-Umgebung ist unzureichend abgesichert. Es bestehen Schwachstellen, über die ein Angreifer mit einem gewöhnlichen Benutzerkonto die Kontrolle über die Domäne erlangen kann. 13 von 13 Prüfgebieten enthalten nicht erfüllte Anforderungen, darunter 2 kritische. Am schwächsten bewertet: Dienstkonten (0) und Delegierungen (0). Die Angriffspfadanalyse zeigt 2 Pfade zu Tier 0, 2 davon sind für jedes Konto der Domäne erreichbar."
+  },
+ "posture": {
+  "index": 12,
+  "rawIndex": 12,
+  "grade": "F",
+  "criticalFailures": 32,
+  "ceilingApplied": 49,
+  "coverage": 99,
+  "scoringModel": 1,
+  "areas": [
+   {
+    "id": "privileged",
+    "title": "Privileged accounts and Tier 0",
+    "index": 8,
+    "assessed": 50,
+    "failed": 40,
+    "warnings": 10,
+    "packages": 5
+   },
+   {
+    "id": "authentication",
+    "title": "Kerberos and authentication",
+    "index": 10,
+    "assessed": 36,
+    "failed": 29,
+    "warnings": 7,
+    "packages": 4
+   },
+   {
+    "id": "pki",
+    "title": "Certificates (PKI)",
+    "index": 18,
+    "assessed": 16,
+    "failed": 11,
+    "warnings": 4,
+    "packages": 2
+   },
+   {
+    "id": "policies",
+    "title": "Policies and hardening",
+    "index": 19,
+    "assessed": 41,
+    "failed": 23,
+    "warnings": 18,
+    "packages": 6
+   },
+   {
+    "id": "operations",
+    "title": "Operations and logging",
+    "index": 14,
+    "assessed": 16,
+    "failed": 10,
+    "warnings": 6,
+    "packages": 3
+   }
+  ],
+  "categories": [
+   {
+    "category": "Logging",
+    "index": 0,
+    "assessed": 5,
+    "failed": 5,
+    "warnings": 0
+   },
+   {
+    "category": "Trusts",
+    "index": 0,
+    "assessed": 4,
+    "failed": 4,
+    "warnings": 0
+   },
+   {
+    "category": "Infrastructure Security",
+    "index": 8,
+    "assessed": 11,
+    "failed": 9,
+    "warnings": 2
+   },
+   {
+    "category": "Privileged Access",
+    "index": 10,
+    "assessed": 32,
+    "failed": 24,
+    "warnings": 8
+   },
+   {
+    "category": "Group Policy",
+    "index": 11,
+    "assessed": 41,
+    "failed": 29,
+    "warnings": 12
+   },
+   {
+    "category": "Account Security",
+    "index": 12,
+    "assessed": 22,
+    "failed": 17,
+    "warnings": 5
+   },
+   {
+    "category": "Operations",
+    "index": 17,
+    "assessed": 13,
+    "failed": 7,
+    "warnings": 6
+   },
+   {
+    "category": "Domain Configuration",
+    "index": 19,
+    "assessed": 14,
+    "failed": 8,
+    "warnings": 6
+   },
+   {
+    "category": "PKI",
+    "index": 20,
+    "assessed": 14,
+    "failed": 9,
+    "warnings": 4
+   },
+   {
+    "category": "Vulnerability Assessment",
+    "index": 25,
+    "assessed": 2,
+    "failed": 1,
+    "warnings": 1
+   },
+   {
+    "category": "Domain Controller Health",
+    "index": 50,
+    "assessed": 1,
+    "failed": 0,
+    "warnings": 1
+   }
+  ]
+ },
+ "metadata": {
+  "schemaVersion": "3.0",
+  "reportTitle": "AD Security Advanced Check",
+  "tool": {
+   "name": "AD-Security-Scanner",
+   "version": "1.0.0"
+  },
+  "profile": "advanced",
+  "profileTitle": "Advanced AD Security Check",
+  "auditAreaCatalogVersion": 1,
+  "checksRun": 161,
+  "domain": "lab.local",
+  "forest": "lab.local",
+  "scope": "Advanced AD Security Check: 161 of 161 checks, 13 audit areas",
+  "cisControlsVersion": "v8.1",
+  "startedAt": "2026-11-18T20:28:55.9765312+00:00",
+  "completedAt": "2026-11-18T20:28:56.7506374+00:00",
+  "collectionWarnings": [],
+  "passiveMode": false,
+  "anonymized": false,
+  "language": "de",
+  "simulation": true,
+  "exceptionsFile": null,
+  "trackingFile": null,
+  "historyRuns": null,
+  "totalFindings": 158,
+  "averageRiskScore": 67.6024844720497
+ },
+ "auditAreas": [
+  {
+   "id": "PG01",
+   "order": 1,
+   "title": {
+    "de": "Domänen-, Gesamtstruktur- und Vertrauenskonfiguration",
+    "en": "Domain, forest and trust configuration"
+   },
+   "shortTitle": {
+    "de": "Domäne & Trusts",
+    "en": "Domain & trusts"
+   },
+   "summary": {
+    "de": "Funktionsebenen sowie Art und Absicherung bestehender Vertrauensstellungen",
+    "en": "Functional levels as well as type and hardening of existing trusts"
+   },
+   "profiles": [
+    "basic",
+    "advanced"
+   ],
+   "status": "fail",
+   "index": 15,
+   "grade": "F",
+   "checks": 14,
+   "assessed": 14,
+   "passed": 0,
+   "failed": 9,
+   "warnings": 5,
+   "accepted": 0,
+   "notAssessed": 0,
+   "checkIds": [
+    "PC-KRB-003",
+    "CP-AD-071",
+    "CP-AD-073",
+    "PC-ANON-001",
+    "PC-OPS-002",
+    "CP-AD-083",
+    "PC-TRUST-001",
+    "PC-TRUST-002",
+    "PC-TRUST-004",
+    "PC-TRUST-003",
+    "PC-KRB-005",
+    "CP-AD-115",
+    "PC-KRB-101",
+    "PC-DOM-101"
+   ],
+   "openFindings": [
+    "PC-OPS-002",
+    "PC-TRUST-004",
+    "CP-AD-071",
+    "PC-KRB-003",
+    "PC-TRUST-001",
+    "PC-TRUST-002",
+    "PC-TRUST-003",
+    "CP-AD-073",
+    "PC-ANON-001",
+    "CP-AD-083",
+    "PC-KRB-005",
+    "CP-AD-115",
+    "PC-DOM-101",
+    "PC-KRB-101"
+   ],
+   "manualReview": [
+    {
+     "de": "Fachliche Notwendigkeit jeder Vertrauensstellung mit dem Verantwortlichen der Gegenseite bestätigen.",
+     "en": "Confirm the business need of every trust with the owner of the other side."
+    },
+    {
+     "de": "Prüfen, ob eine Anhebung der Funktionsebene durch Altsysteme blockiert wird, und einen Termin festlegen.",
+     "en": "Check whether legacy systems block raising the functional level and agree a date."
+    }
+   ]
+  },
+  {
+   "id": "PG02",
+   "order": 2,
+   "title": {
+    "de": "Kennwort-, Konto- und Fine Grained Password Policies",
+    "en": "Password, account and fine-grained password policies"
+   },
+   "shortTitle": {
+    "de": "Kennwortrichtlinien",
+    "en": "Password policies"
+   },
+   "summary": {
+    "de": "Richtlinien zu Kennwortqualität und Kontosperrung einschließlich abgestufter Richtlinien für besondere Kontengruppen",
+    "en": "Policies for password quality and account lockout including fine-grained policies for special groups of accounts"
+   },
+   "profiles": [
+    "basic",
+    "advanced"
+   ],
+   "status": "fail",
+   "index": 8,
+   "grade": "F",
+   "checks": 15,
+   "assessed": 15,
+   "passed": 0,
+   "failed": 13,
+   "warnings": 2,
+   "accepted": 0,
+   "notAssessed": 0,
+   "checkIds": [
+    "ACC002",
+    "ACC003",
+    "AE002",
+    "PC-ACC-006",
+    "PC-ACC-008",
+    "GPO003",
+    "AE007",
+    "PC-ACC-004",
+    "CP-AD-087",
+    "PC-PTC-002",
+    "CP-AD-120",
+    "PC-PA-101",
+    "CP-AD-129",
+    "CP-AD-130",
+    "PC-PWD-101"
+   ],
+   "openFindings": [
+    "AE007",
+    "PC-ACC-004",
+    "PC-PTC-002",
+    "ACC002",
+    "CP-AD-087",
+    "CP-AD-129",
+    "CP-AD-130",
+    "GPO003",
+    "PC-ACC-006",
+    "PC-ACC-008",
+    "PC-PA-101",
+    "CP-AD-120",
+    "PC-PWD-101",
+    "ACC003",
+    "AE002"
+   ],
+   "manualReview": [
+    {
+     "de": "Abgleich der technischen Kennwortrichtlinie mit der schriftlichen Kennwort- bzw. Passwortrichtlinie des Unternehmens.",
+     "en": "Compare the technical password policy with the written password policy of the organisation."
+    },
+    {
+     "de": "Klären, ob eine Prüfung gegen kompromittierte Kennwörter (z. B. Entra Password Protection on-premises) eingesetzt wird.",
+     "en": "Clarify whether passwords are checked against breached passwords (for example Entra Password Protection on-premises)."
+    }
+   ]
+  },
+  {
+   "id": "PG03",
+   "order": 3,
+   "title": {
+    "de": "Privilegierte Konten, Gruppen und administrative Kontentrennung",
+    "en": "Privileged accounts, groups and separation of administrative accounts"
+   },
+   "shortTitle": {
+    "de": "Privilegierte Konten",
+    "en": "Privileged accounts"
+   },
+   "summary": {
+    "de": "Mitgliedschaften und Verschachtelung hochprivilegierter Gruppen sowie Trennung administrativer und persönlicher Konten",
+    "en": "Membership and nesting of highly privileged groups as well as separation of administrative and personal accounts"
+   },
+   "profiles": [
+    "basic",
+    "advanced"
+   ],
+   "status": "fail",
+   "index": 12,
+   "grade": "F",
+   "checks": 22,
+   "assessed": 22,
+   "passed": 0,
+   "failed": 16,
+   "warnings": 6,
+   "accepted": 0,
+   "notAssessed": 0,
+   "checkIds": [
+    "PA001",
+    "AE006",
+    "PC-PA-006",
+    "CP-AD-063",
+    "CP-AD-053",
+    "AE099",
+    "CP-AD-079",
+    "CP-AD-074",
+    "CP-AD-055",
+    "CP-AD-056",
+    "CP-AD-111",
+    "CP-AD-112",
+    "CP-AD-113",
+    "CP-AD-114",
+    "CP-AD-117",
+    "PC-PA-101",
+    "PC-PA-104",
+    "PC-PA-102",
+    "CP-AD-070",
+    "CP-AD-077",
+    "CP-AD-131",
+    "PC-PA-105"
+   ],
+   "openFindings": [
+    "AE099",
+    "CP-AD-070",
+    "CP-AD-074",
+    "CP-AD-079",
+    "CP-AD-053",
+    "CP-AD-055",
+    "CP-AD-056",
+    "CP-AD-063",
+    "CP-AD-077",
+    "CP-AD-112",
+    "CP-AD-114",
+    "CP-AD-117",
+    "PA001",
+    "PC-PA-101",
+    "PC-PA-105",
+    "PC-PA-006",
+    "AE006",
+    "CP-AD-111",
+    "CP-AD-131",
+    "PC-PA-104",
+    "CP-AD-113",
+    "PC-PA-102"
+   ],
+   "manualReview": [
+    {
+     "de": "Jedes Mitglied hochprivilegierter Gruppen einer namentlich bekannten Person und einer dokumentierten Aufgabe zuordnen.",
+     "en": "Assign every member of the highly privileged groups to a named person and a documented task."
+    },
+    {
+     "de": "Prozess für Beantragung, Genehmigung und regelmäßige Rezertifizierung privilegierter Berechtigungen nachweisen lassen.",
+     "en": "Have the process for requesting, approving and regularly recertifying privileged access demonstrated."
+    }
+   ]
+  },
+  {
+   "id": "PG04",
+   "order": 4,
+   "title": {
+    "de": "Inaktive und veraltete Benutzer- und Computerkonten",
+    "en": "Inactive and stale user and computer accounts"
+   },
+   "shortTitle": {
+    "de": "Inaktive Konten",
+    "en": "Stale accounts"
+   },
+   "summary": {
+    "de": "Identifikation nicht mehr genutzter Konten als Angriffsfläche",
+    "en": "Identification of accounts no longer in use as attack surface"
+   },
+   "profiles": [
+    "basic",
+    "advanced"
+   ],
+   "status": "fail",
+   "index": 20,
+   "grade": "F",
+   "checks": 7,
+   "assessed": 7,
+   "passed": 0,
+   "failed": 4,
+   "warnings": 3,
+   "accepted": 0,
+   "notAssessed": 0,
+   "checkIds": [
+    "ACC001",
+    "PC-ACC-007",
+    "PC-OPS-008",
+    "CP-AD-056",
+    "CP-AD-109",
+    "CP-AD-110",
+    "CP-AD-122"
+   ],
+   "openFindings": [
+    "CP-AD-056",
+    "CP-AD-110",
+    "PC-OPS-008",
+    "PC-ACC-007",
+    "ACC001",
+    "CP-AD-109",
+    "CP-AD-122"
+   ],
+   "manualReview": [
+    {
+     "de": "Joiner-Mover-Leaver-Prozess und die Kopplung an das HR-System nachweisen lassen.",
+     "en": "Have the joiner-mover-leaver process and its link to the HR system demonstrated."
+    }
+   ]
+  },
+  {
+   "id": "PG05",
+   "order": 5,
+   "title": {
+    "de": "Dienstkonten, Service Principal Names und gMSA",
+    "en": "Service accounts, service principal names and gMSA"
+   },
+   "shortTitle": {
+    "de": "Dienstkonten",
+    "en": "Service accounts"
+   },
+   "summary": {
+    "de": "Absicherung von Dienstkonten, Kerberoasting-relevante SPNs und Einsatz verwalteter Dienstkonten",
+    "en": "Hardening of service accounts, SPNs relevant to kerberoasting and use of managed service accounts"
+   },
+   "profiles": [
+    "basic",
+    "advanced"
+   ],
+   "status": "fail",
+   "index": 0,
+   "grade": "F",
+   "checks": 5,
+   "assessed": 5,
+   "passed": 0,
+   "failed": 5,
+   "warnings": 0,
+   "accepted": 0,
+   "notAssessed": 0,
+   "checkIds": [
+    "AE001",
+    "AE093",
+    "CP-AD-057",
+    "PC-OPS-006",
+    "CP-AD-126"
+   ],
+   "openFindings": [
+    "AE001",
+    "AE093",
+    "CP-AD-057",
+    "CP-AD-126",
+    "PC-OPS-006"
+   ],
+   "manualReview": [
+    {
+     "de": "Für jedes Dienstkonto mit SPN einen Verantwortlichen und die Anwendung dokumentieren lassen und prüfen, ob eine Umstellung auf gMSA möglich ist.",
+     "en": "Have an owner and the application documented for every service account with an SPN and check whether it can move to a gMSA."
+    }
+   ]
+  },
+  {
+   "id": "PG06",
+   "order": 6,
+   "title": {
+    "de": "Absicherung, Support- und Patch-Stand der Domänencontroller",
+    "en": "Hardening, support and patch level of the domain controllers"
+   },
+   "shortTitle": {
+    "de": "Domänencontroller",
+    "en": "Domain controllers"
+   },
+   "summary": {
+    "de": "Betriebssystem- und Update-Stand sowie Grundhärtung der Domänencontroller",
+    "en": "Operating system and update level as well as baseline hardening of the domain controllers"
+   },
+   "profiles": [
+    "basic",
+    "advanced"
+   ],
+   "status": "fail",
+   "index": 9,
+   "grade": "F",
+   "checks": 26,
+   "assessed": 26,
+   "passed": 0,
+   "failed": 21,
+   "warnings": 5,
+   "accepted": 0,
+   "notAssessed": 0,
+   "checkIds": [
+    "DC001",
+    "PC-GPO-003",
+    "PC-INF-004",
+    "PC-INF-002",
+    "PC-INF-003",
+    "PC-PTC-001",
+    "INF001",
+    "VA003",
+    "PC-OPS-002",
+    "AE008",
+    "AE092",
+    "CP-AD-089",
+    "CP-AD-068",
+    "CP-AD-076",
+    "PC-OPS-003",
+    "PC-OPS-005",
+    "PC-GPB-101",
+    "PC-GPB-102",
+    "PC-GPB-103",
+    "PC-GPB-104",
+    "PC-NLG-101",
+    "PC-DNS-101",
+    "AE097",
+    "PC-ADCS-002",
+    "CP-AD-059",
+    "CP-AD-075"
+   ],
+   "openFindings": [
+    "AE008",
+    "INF001",
+    "PC-INF-002",
+    "PC-INF-003",
+    "PC-INF-004",
+    "PC-OPS-002",
+    "PC-PTC-001",
+    "VA003",
+    "CP-AD-068",
+    "PC-ADCS-002",
+    "PC-OPS-003",
+    "AE097",
+    "CP-AD-059",
+    "CP-AD-075",
+    "CP-AD-076",
+    "CP-AD-089",
+    "PC-GPB-101",
+    "PC-GPB-102",
+    "PC-GPB-103",
+    "PC-GPO-003",
+    "PC-OPS-005",
+    "PC-NLG-101",
+    "AE092",
+    "DC001",
+    "PC-DNS-101",
+    "PC-GPB-104"
+   ],
+   "manualReview": [
+    {
+     "de": "Installierte Updates der Domänencontroller mit dem aktuellen Patchday abgleichen (WSUS/Intune/ConfigMgr-Bericht), da der Verzeichnisdienst keinen Patch-Stand enthält.",
+     "en": "Compare the installed updates of the domain controllers with the current patch day (WSUS/Intune/ConfigMgr report): the directory holds no patch level."
+    },
+    {
+     "de": "Prüfen, dass auf Domänencontrollern keine fremden Rollen und Anwendungen (Dateiserver, Druckserver, Agenten Dritter) betrieben werden.",
+     "en": "Check that domain controllers run no other roles and applications (file server, print server, third-party agents)."
+    }
+   ]
+  },
+  {
+   "id": "PG07",
+   "order": 7,
+   "title": {
+    "de": "Kerberos-Delegierungen",
+    "en": "Kerberos delegation"
+   },
+   "shortTitle": {
+    "de": "Delegierungen",
+    "en": "Delegation"
+   },
+   "summary": {
+    "de": "Unconstrained, constrained und resource based Delegierungen und deren Missbrauchspotenzial",
+    "en": "Unconstrained, constrained and resource-based delegation and its potential for abuse"
+   },
+   "profiles": [
+    "advanced"
+   ],
+   "status": "fail",
+   "index": 0,
+   "grade": "F",
+   "checks": 4,
+   "assessed": 4,
+   "passed": 0,
+   "failed": 4,
+   "warnings": 0,
+   "accepted": 0,
+   "notAssessed": 0,
+   "checkIds": [
+    "AE003",
+    "AE004",
+    "CP-AD-053",
+    "CP-AD-116"
+   ],
+   "openFindings": [
+    "AE004",
+    "AE003",
+    "CP-AD-053",
+    "CP-AD-116"
+   ],
+   "manualReview": [
+    {
+     "de": "Für jede Delegierung den fachlichen Zweck und die Zieldienste bestätigen lassen.",
+     "en": "Have the purpose and the target services of every delegation confirmed."
+    }
+   ]
+  },
+  {
+   "id": "PG08",
+   "order": 8,
+   "title": {
+    "de": "Berechtigungen auf kritischen AD-Objekten",
+    "en": "Permissions on critical AD objects"
+   },
+   "shortTitle": {
+    "de": "Objekt-ACLs",
+    "en": "Object ACLs"
+   },
+   "summary": {
+    "de": "Berechtigungsstrukturen (ACLs) auf sicherheitskritischen Objekten einschließlich replikationsrelevanter Rechte (u. a. DCSync)",
+    "en": "Permission structures (ACLs) on security-critical objects including replication rights (DCSync among others)"
+   },
+   "profiles": [
+    "advanced"
+   ],
+   "status": "fail",
+   "index": 6,
+   "grade": "F",
+   "checks": 10,
+   "assessed": 9,
+   "passed": 0,
+   "failed": 8,
+   "warnings": 1,
+   "accepted": 0,
+   "notAssessed": 1,
+   "checkIds": [
+    "AE005",
+    "CP-AD-081",
+    "CP-AD-054",
+    "AE009",
+    "CP-AD-062",
+    "CP-AD-118",
+    "CP-AD-078",
+    "CP-AD-126",
+    "CP-AD-127",
+    "CP-AD-128"
+   ],
+   "openFindings": [
+    "AE009",
+    "CP-AD-054",
+    "CP-AD-062",
+    "CP-AD-078",
+    "CP-AD-081",
+    "CP-AD-118",
+    "CP-AD-126",
+    "CP-AD-128",
+    "AE005"
+   ],
+   "manualReview": [
+    {
+     "de": "Delegierte Berechtigungen gegen ein dokumentiertes Delegationsmodell abgleichen.",
+     "en": "Compare delegated permissions with a documented delegation model."
+    }
+   ]
+  },
+  {
+   "id": "PG09",
+   "order": 9,
+   "title": {
+    "de": "Gruppenrichtlinien",
+    "en": "Group Policy"
+   },
+   "shortTitle": {
+    "de": "Gruppenrichtlinien",
+    "en": "Group Policy"
+   },
+   "summary": {
+    "de": "Berechtigungen auf Gruppenrichtlinienobjekten, sicherheitskritische Einstellungen und hinterlegte Anmeldedaten",
+    "en": "Permissions on Group Policy objects, security-critical settings and stored credentials"
+   },
+   "profiles": [
+    "advanced"
+   ],
+   "status": "fail",
+   "index": 11,
+   "grade": "F",
+   "checks": 36,
+   "assessed": 36,
+   "passed": 0,
+   "failed": 25,
+   "warnings": 11,
+   "accepted": 0,
+   "notAssessed": 0,
+   "checkIds": [
+    "PC-GPO-001",
+    "PC-GPO-002",
+    "PC-GPO-005",
+    "PC-GPO-006",
+    "PC-OPS-007",
+    "CP-AD-086",
+    "CP-AD-067",
+    "CP-AD-085",
+    "CP-AD-069",
+    "CP-AD-101",
+    "CP-AD-102",
+    "CP-AD-103",
+    "CP-AD-104",
+    "CP-AD-105",
+    "CP-AD-106",
+    "CP-AD-107",
+    "PC-GPB-201",
+    "PC-GPB-202",
+    "PC-GPB-203",
+    "PC-GPB-204",
+    "PC-GPB-205",
+    "PC-GPB-206",
+    "PC-GPB-207",
+    "PC-GPB-208",
+    "PC-GPB-301",
+    "PC-GPB-302",
+    "PC-GPB-303",
+    "PC-GPB-304",
+    "PC-GPB-305",
+    "PC-GPB-306",
+    "PC-GPB-307",
+    "PC-GPB-308",
+    "CP-AD-132",
+    "CP-AD-133",
+    "CP-AD-134",
+    "CP-AD-135"
+   ],
+   "openFindings": [
+    "CP-AD-069",
+    "CP-AD-086",
+    "PC-GPO-001",
+    "PC-GPO-002",
+    "PC-GPO-005",
+    "CP-AD-067",
+    "CP-AD-085",
+    "CP-AD-102",
+    "CP-AD-105",
+    "CP-AD-106",
+    "CP-AD-107",
+    "CP-AD-134",
+    "CP-AD-101",
+    "CP-AD-104",
+    "CP-AD-132",
+    "CP-AD-135",
+    "PC-GPB-201",
+    "PC-GPB-203",
+    "PC-GPB-206",
+    "PC-GPB-207",
+    "PC-GPB-301",
+    "PC-GPB-303",
+    "PC-GPB-306",
+    "PC-GPB-307",
+    "PC-GPO-006",
+    "PC-OPS-007",
+    "CP-AD-103",
+    "PC-GPB-202",
+    "PC-GPB-208",
+    "PC-GPB-302",
+    "PC-GPB-308",
+    "CP-AD-133",
+    "PC-GPB-204",
+    "PC-GPB-205",
+    "PC-GPB-304",
+    "PC-GPB-305"
+   ],
+   "manualReview": [
+    {
+     "de": "Änderungsprozess für Gruppenrichtlinien (Freigabe, Test, Dokumentation) nachweisen lassen.",
+     "en": "Have the change process for Group Policy (approval, test, documentation) demonstrated."
+    }
+   ]
+  },
+  {
+   "id": "PG10",
+   "order": 10,
+   "title": {
+    "de": "Active Directory Certificate Services (sofern vorhanden)",
+    "en": "Active Directory Certificate Services (if present)"
+   },
+   "shortTitle": {
+    "de": "AD CS",
+    "en": "AD CS"
+   },
+   "summary": {
+    "de": "Zertifikatvorlagen sowie Registrierungs- und CA-Berechtigungen",
+    "en": "Certificate templates as well as enrollment and CA permissions"
+   },
+   "profiles": [
+    "advanced"
+   ],
+   "status": "fail",
+   "index": 20,
+   "grade": "F",
+   "checks": 14,
+   "assessed": 14,
+   "passed": 1,
+   "failed": 9,
+   "warnings": 4,
+   "accepted": 0,
+   "notAssessed": 0,
+   "checkIds": [
+    "CP-AD-121",
+    "CP-AD-061",
+    "AE010",
+    "PC-ADCS-001",
+    "CP-AD-123",
+    "CP-AD-124",
+    "CP-AD-125",
+    "CP-AD-084",
+    "PKI-ESC10",
+    "PKI-ESC12",
+    "PKI-ESC13",
+    "PKI-ESC14",
+    "PKI-ESC15",
+    "PKI-ESC16"
+   ],
+   "openFindings": [
+    "CP-AD-061",
+    "CP-AD-123",
+    "CP-AD-124",
+    "CP-AD-121",
+    "CP-AD-125",
+    "PKI-ESC13",
+    "PKI-ESC14",
+    "PKI-ESC15",
+    "PKI-ESC16",
+    "AE010",
+    "PC-ADCS-001",
+    "CP-AD-084",
+    "PKI-ESC10"
+   ],
+   "manualReview": [
+    {
+     "de": "Betriebs- und Notfallkonzept der PKI (Offline-Root, Schlüsselsicherung, CRL-Verfügbarkeit) prüfen.",
+     "en": "Review the operating and emergency concept of the PKI (offline root, key backup, CRL availability)."
+    }
+   ]
+  },
+  {
+   "id": "PG11",
+   "order": 11,
+   "title": {
+    "de": "Administrationsmodell und Tiering",
+    "en": "Administration model and tiering"
+   },
+   "shortTitle": {
+    "de": "Tiering",
+    "en": "Tiering"
+   },
+   "summary": {
+    "de": "Trennung administrativer Ebenen und Absicherung privilegierter Administrationspfade",
+    "en": "Separation of administrative tiers and protection of privileged administration paths"
+   },
+   "profiles": [
+    "advanced"
+   ],
+   "status": "fail",
+   "index": 20,
+   "grade": "F",
+   "checks": 6,
+   "assessed": 6,
+   "passed": 0,
+   "failed": 3,
+   "warnings": 3,
+   "accepted": 0,
+   "notAssessed": 0,
+   "checkIds": [
+    "PC-GPO-004",
+    "PC-PA-005",
+    "AE007",
+    "CP-AD-082",
+    "CP-AD-108",
+    "PC-PA-103"
+   ],
+   "openFindings": [
+    "AE007",
+    "PC-GPO-004",
+    "CP-AD-082",
+    "CP-AD-108",
+    "PC-PA-005",
+    "PC-PA-103"
+   ],
+   "manualReview": [
+    {
+     "de": "Vorhandensein und Nutzung von Privileged Access Workstations (PAW) bzw. Jump-Hosts für Tier-0-Administration prüfen.",
+     "en": "Check that privileged access workstations (PAW) or jump hosts exist and are used for Tier 0 administration."
+    },
+    {
+     "de": "Schriftliches Tiering- bzw. Administrationskonzept einsehen und mit den technischen Befunden abgleichen.",
+     "en": "Read the written tiering or administration concept and compare it with the technical findings."
+    }
+   ]
+  },
+  {
+   "id": "PG12",
+   "order": 12,
+   "title": {
+    "de": "Wiederherstellbarkeit und Schutz kritischer AD Komponenten",
+    "en": "Recoverability and protection of critical AD components"
+   },
+   "shortTitle": {
+    "de": "Wiederherstellung",
+    "en": "Recoverability"
+   },
+   "summary": {
+    "de": "Sicherungs- und Wiederanlaufkonzept für Domänencontroller und den AD Datenbestand",
+    "en": "Backup and recovery concept for domain controllers and the AD data"
+   },
+   "profiles": [
+    "advanced"
+   ],
+   "status": "fail",
+   "index": 41,
+   "grade": "F",
+   "checks": 8,
+   "assessed": 7,
+   "passed": 0,
+   "failed": 1,
+   "warnings": 6,
+   "accepted": 0,
+   "notAssessed": 1,
+   "checkIds": [
+    "DC001",
+    "PC-OPS-001",
+    "CP-AD-080",
+    "CP-AD-051",
+    "CP-AD-119",
+    "PC-DOM-102",
+    "PC-OPS-102",
+    "PC-OPS-101"
+   ],
+   "openFindings": [
+    "PC-OPS-001",
+    "CP-AD-051",
+    "DC001",
+    "CP-AD-119",
+    "PC-DOM-102",
+    "PC-OPS-101",
+    "PC-OPS-102"
+   ],
+   "manualReview": [
+    {
+     "de": "Schriftliches Wiederanlaufkonzept (Forest Recovery) und das Protokoll des letzten Wiederherstellungstests einsehen.",
+     "en": "Read the written recovery concept (forest recovery) and the record of the last restore test."
+    },
+    {
+     "de": "Prüfen, dass Sicherungen der Domänencontroller offline bzw. unveränderlich und getrennt von der Domäne aufbewahrt werden.",
+     "en": "Check that domain controller backups are kept offline or immutable and separate from the domain."
+    }
+   ]
+  },
+  {
+   "id": "PG13",
+   "order": 13,
+   "title": {
+    "de": "Angriffspfadanalyse",
+    "en": "Attack path analysis"
+   },
+   "shortTitle": {
+    "de": "Angriffspfade",
+    "en": "Attack paths"
+   },
+   "summary": {
+    "de": "Werkzeuggestützte Auswertung verketteter Berechtigungen bis hin zu hochprivilegierten Zugriffen",
+    "en": "Tool-based analysis of chained permissions up to highly privileged access"
+   },
+   "profiles": [
+    "advanced"
+   ],
+   "status": "fail",
+   "index": 0,
+   "grade": "F",
+   "checks": 1,
+   "assessed": 1,
+   "passed": 0,
+   "failed": 1,
+   "warnings": 0,
+   "accepted": 0,
+   "notAssessed": 0,
+   "checkIds": [
+    "PC-PATH-001"
+   ],
+   "openFindings": [
+    "PC-PATH-001"
+   ],
+   "manualReview": [
+    {
+     "de": "Für eine vollständige Graphanalyse (Sitzungen, lokale Administratoren auf Mitgliedsservern) ergänzend BloodHound/SharpHound mit Sitzungs- und Local-Admin-Sammlung einsetzen.",
+     "en": "For a complete graph analysis (sessions, local administrators on member servers) additionally run BloodHound/SharpHound with session and local admin collection."
+    }
+   ]
+  }
+ ],
+ "actionPlan": {
+  "indexNow": 12,
+  "phases": [
+   {
+    "number": 1,
+    "title": "Sofort: Wege zur Domänenübernahme schließen",
+    "when": "diese Woche",
+    "indexAfter": 41,
+    "packages": [
+     {
+      "id": "secrets",
+      "title": "Gespeicherte Kennwörter entfernen",
+      "goal": "Kennwörter in Gruppenrichtlinien-Einstellungen, Verzeichnisattributen und vorab angelegten Konten kann jeder Domänenbenutzer lesen oder erraten. Entfernen, die Kennwörter ändern und nicht mehr dort ablegen.",
+      "owner": "Team Active Directory und Gruppenrichtlinien",
+      "effort": "quick",
+      "failed": 5,
+      "warnings": 0,
+      "objects": 9,
+      "indexBefore": 12,
+      "indexAfter": 16,
+      "findings": [
+       "CP-AD-069",
+       "PC-ACC-004",
+       "PC-PTC-002",
+       "CP-AD-130",
+       "CP-AD-129"
+      ]
+     },
+     {
+      "id": "sysvol",
+      "title": "SYSVOL und Gruppenrichtlinien-Inhalte absichern",
+      "goal": "Wer in SYSVOL, ein GPO oder ein von einem GPO ausgeführtes Skript schreiben darf, führt Code auf jedem Computer aus, den das GPO erreicht. Schreibrechte für alle außer den Administratoren entfernen.",
+      "owner": "Team Gruppenrichtlinien",
+      "effort": "quick",
+      "failed": 3,
+      "warnings": 0,
+      "objects": 8,
+      "indexBefore": 16,
+      "indexAfter": 19,
+      "findings": [
+       "CP-AD-086",
+       "PC-GPO-001",
+       "CP-AD-134"
+      ]
+     },
+     {
+      "id": "tier0-acl",
+      "title": "Unerwartete Kontrolle über Tier-0-Objekte entfernen",
+      "goal": "Berechtigungen auf Domänenstamm, AdminSDHolder, Domänencontrollern, OUs und Schlüsselcontainern sind der kürzeste Weg zum Domänenadministrator. Jeden Eintrag entfernen, der kein Administrator oder Systemkonto ist, und die Vererbung korrigieren, die ihn zurückbrachte.",
+      "owner": "Team Active Directory",
+      "effort": "medium",
+      "failed": 10,
+      "warnings": 1,
+      "objects": 41,
+      "indexBefore": 19,
+      "indexAfter": 27,
+      "findings": [
+       "CP-AD-078",
+       "AE009",
+       "CP-AD-054",
+       "CP-AD-062",
+       "CP-AD-081",
+       "PC-PATH-001",
+       "CP-AD-118",
+       "CP-AD-128",
+       "CP-AD-126",
+       "CP-AD-114",
+       "AE006"
+      ]
+     },
+     {
+      "id": "pki-templates",
+      "title": "Angriffswege über die Zertifikatsdienste schließen (ESC)",
+      "goal": "Eine verwundbare Vorlage oder Zertifizierungsstelle erlaubt es einem normalen Benutzer, ein Zertifikat als Domänenadministrator zu beantragen. Vorlagen, CA-Flags und Registrierungsrechte korrigieren.",
+      "owner": "PKI-Team",
+      "effort": "medium",
+      "failed": 8,
+      "warnings": 3,
+      "objects": 18,
+      "indexBefore": 27,
+      "indexAfter": 34,
+      "findings": [
+       "CP-AD-061",
+       "CP-AD-124",
+       "CP-AD-123",
+       "CP-AD-125",
+       "PKI-ESC13",
+       "PKI-ESC15",
+       "PKI-ESC16",
+       "PKI-ESC14",
+       "AE010",
+       "PC-ADCS-001",
+       "PKI-ESC10"
+      ]
+     },
+     {
+      "id": "admin-membership",
+      "title": "Mitglieder privilegierter Gruppen reduzieren",
+      "goal": "Jedes zusätzliche Mitglied von Domänen-Admins, Operatorgruppen oder verschachtelten Gruppen ist ein Konto, dessen Diebstahl die Domäne ausliefert. Veraltete, deaktivierte, verschachtelte und täglich genutzte Konten entfernen und die Gruppen standardmäßig leer halten.",
+      "owner": "Team Active Directory",
+      "effort": "quick",
+      "failed": 8,
+      "warnings": 5,
+      "objects": 40,
+      "indexBefore": 34,
+      "indexAfter": 41,
+      "findings": [
+       "AE099",
+       "CP-AD-074",
+       "CP-AD-079",
+       "CP-AD-056",
+       "CP-AD-055",
+       "PA001",
+       "CP-AD-117",
+       "PC-PA-006",
+       "CP-AD-131",
+       "CP-AD-111",
+       "PC-PA-104",
+       "CP-AD-113",
+       "PC-PA-102"
+      ]
+     }
+    ]
+   },
+   {
+    "number": 2,
+    "title": "Als Nächstes: Angriffsfläche verkleinern",
+    "when": "kommende Wochen",
+    "indexAfter": 69,
+    "packages": [
+     {
+      "id": "admin-accounts",
+      "title": "Die Administratorkonten selbst schützen",
+      "goal": "Privilegierte Konten in Protected Users aufnehmen, als nicht delegierbar markieren, mit langen wechselnden Kennwörtern oder Smartcards absichern und die Anmeldeorte beschränken.",
+      "owner": "Team Active Directory",
+      "effort": "medium",
+      "failed": 9,
+      "warnings": 3,
+      "objects": 70,
+      "indexBefore": 41,
+      "indexAfter": 48,
+      "findings": [
+       "CP-AD-070",
+       "CP-AD-112",
+       "CP-AD-082",
+       "CP-AD-077",
+       "PC-PA-105",
+       "CP-AD-053",
+       "CP-AD-063",
+       "CP-AD-087",
+       "PC-PA-101",
+       "CP-AD-108",
+       "PC-PA-005",
+       "PC-PA-103"
+      ]
+     },
+     {
+      "id": "kerberos",
+      "title": "Kerberos-Delegierung und angreifbare Dienstkonten",
+      "goal": "Dienstkonten mit schwachen Kennwörtern, alter Verschlüsselung oder breiter Delegierung lassen sich offline knacken oder missbrauchen. Auf gruppenverwaltete Dienstkonten umstellen, AES aktivieren, Delegierung eingrenzen und das krbtgt-Kennwort rotieren.",
+      "owner": "Team Active Directory",
+      "effort": "medium",
+      "failed": 7,
+      "warnings": 2,
+      "objects": 19,
+      "indexBefore": 48,
+      "indexAfter": 49,
+      "findings": [
+       "AE004",
+       "CP-AD-116",
+       "AE001",
+       "AE003",
+       "CP-AD-057",
+       "PC-KRB-003",
+       "AE093",
+       "AE005",
+       "AE002"
+      ]
+     },
+     {
+      "id": "trusts",
+      "title": "Vertrauensstellungen und Migrationsreste absichern",
+      "goal": "Eine schwache Vertrauensstellung oder ein übrig gebliebener sIDHistory-Eintrag erlaubt es einem Angreifer aus einer anderen Domäne, hier als Administrator aufzutreten. SID-Filterung aktivieren, ungenutzte Vertrauensstellungen entfernen und alte SIDs bereinigen.",
+      "owner": "Team Active Directory",
+      "effort": "medium",
+      "failed": 4,
+      "warnings": 1,
+      "objects": 11,
+      "indexBefore": 49,
+      "indexAfter": 49,
+      "findings": [
+       "PC-TRUST-004",
+       "PC-TRUST-001",
+       "PC-TRUST-002",
+       "PC-TRUST-003",
+       "CP-AD-083"
+      ]
+     },
+     {
+      "id": "legacy-protocols",
+      "title": "Veraltete Protokolle abschalten",
+      "goal": "Unsigniertes LDAP und SMB, NTLM, LLMNR und anonymer Zugriff machen Relay- und Credential-Diebstahl-Angriffe möglich. Zuerst überwachen, dann Signierung erzwingen und NTLM einschränken.",
+      "owner": "Server- und Netzwerkteam",
+      "effort": "project",
+      "failed": 10,
+      "warnings": 3,
+      "objects": 41,
+      "indexBefore": 49,
+      "indexAfter": 49,
+      "findings": [
+       "VA003",
+       "PC-GPO-005",
+       "PC-INF-002",
+       "PC-INF-003",
+       "AE008",
+       "INF001",
+       "PC-INF-004",
+       "CP-AD-104",
+       "CP-AD-089",
+       "PC-ANON-001",
+       "PC-NLG-101",
+       "AE092",
+       "PC-DNS-101"
+      ]
+     },
+     {
+      "id": "local-admin",
+      "title": "Lokale Administratoren und Anmeldebeschränkungen",
+      "goal": "Gemeinsame lokale Administratorkennwörter und breite Anmelderechte lassen von einem kompromittierten Computer zum nächsten springen. LAPS einführen, breite Gruppen aus den lokalen Administratoren entfernen und die Remoteanmeldung beschränken.",
+      "owner": "Team Gruppenrichtlinien und Windows",
+      "effort": "medium",
+      "failed": 9,
+      "warnings": 0,
+      "objects": 28,
+      "indexBefore": 49,
+      "indexAfter": 69,
+      "findings": [
+       "PC-GPO-004",
+       "AE007",
+       "PC-GPO-002",
+       "PC-PTC-001",
+       "CP-AD-106",
+       "CP-AD-107",
+       "CP-AD-102",
+       "CP-AD-105",
+       "PC-GPO-006"
+      ]
+     }
+    ]
+   },
+   {
+    "number": 3,
+    "title": "Danach: härten, betreiben, aufräumen",
+    "when": "dieses Quartal",
+    "indexAfter": 100,
+    "packages": [
+     {
+      "id": "pki-keys",
+      "title": "CA-Schlüssel, Zertifikate und TLS",
+      "goal": "CA-Signaturschlüssel in Hardware schützen, schwache oder ablaufende CA- und Domänencontroller-Zertifikate erneuern und alte TLS-Versionen abschalten.",
+      "owner": "PKI-Team",
+      "effort": "project",
+      "failed": 3,
+      "warnings": 1,
+      "objects": 11,
+      "indexBefore": 69,
+      "indexAfter": 69,
+      "findings": [
+       "CP-AD-121",
+       "PC-ADCS-002",
+       "AE097",
+       "CP-AD-084"
+      ]
+     },
+     {
+      "id": "password-policy",
+      "title": "Kennwort- und Kontenhygiene",
+      "goal": "Kennwort- und Sperrrichtlinie der Domäne stärken und Konten bereinigen, deren Kennwort nie abläuft, die kein Kennwort brauchen oder nicht genutzt werden.",
+      "owner": "Team Active Directory",
+      "effort": "quick",
+      "failed": 7,
+      "warnings": 2,
+      "objects": 34,
+      "indexBefore": 69,
+      "indexAfter": 69,
+      "findings": [
+       "ACC002",
+       "GPO003",
+       "PC-ACC-006",
+       "PC-ACC-008",
+       "CP-AD-120",
+       "PC-PWD-101",
+       "PC-ACC-007",
+       "ACC003",
+       "ACC001"
+      ]
+     },
+     {
+      "id": "domain-settings",
+      "title": "Domänenweite Einstellungen",
+      "goal": "Kleine Schalter mit großer Wirkung: MachineAccountQuota, Standardcontainer, Kerberos-Ticketlebensdauer und -Armoring, Zeitsynchronisierung, Papierkorb und Tombstone-Lebensdauer.",
+      "owner": "Team Active Directory",
+      "effort": "quick",
+      "failed": 3,
+      "warnings": 6,
+      "objects": 19,
+      "indexBefore": 69,
+      "indexAfter": 69,
+      "findings": [
+       "CP-AD-071",
+       "CP-AD-076",
+       "CP-AD-073",
+       "PC-KRB-005",
+       "CP-AD-051",
+       "PC-KRB-101",
+       "PC-DOM-101",
+       "CP-AD-115",
+       "PC-DOM-102"
+      ]
+     },
+     {
+      "id": "endpoint-hardening",
+      "title": "Clients und Server per Richtlinie härten",
+      "goal": "LSASS schützen, PowerShell-Remoting, Windows Installer und Skript-Engines einschränken, Angriffsflächenreduzierung und Befehlszeilenprotokollierung aktivieren.",
+      "owner": "Team Gruppenrichtlinien und Windows",
+      "effort": "medium",
+      "failed": 4,
+      "warnings": 2,
+      "objects": 15,
+      "indexBefore": 69,
+      "indexAfter": 69,
+      "findings": [
+       "CP-AD-068",
+       "CP-AD-067",
+       "CP-AD-085",
+       "CP-AD-101",
+       "PC-OPS-007",
+       "CP-AD-103"
+      ]
+     },
+     {
+      "id": "logging",
+      "title": "Angriffe sichtbar machen: Überwachung und Protokollierung",
+      "goal": "Ohne Überwachungsrichtlinie und Änderungsüberwachung auf Tier-0-Objekten und DNS hinterlässt ein Angriff auf das Verzeichnis keine erkennbare Spur. Die Überwachungskategorien aktivieren und die Ereignisse weiterleiten.",
+      "owner": "Security Operations",
+      "effort": "medium",
+      "failed": 4,
+      "warnings": 0,
+      "objects": 17,
+      "indexBefore": 69,
+      "indexAfter": 69,
+      "findings": [
+       "CP-AD-075",
+       "CP-AD-059",
+       "PC-GPO-003",
+       "PC-OPS-005"
+      ]
+     },
+     {
+      "id": "legacy-systems",
+      "title": "Nicht unterstützte und ungenutzte Systeme ablösen",
+      "goal": "Nicht unterstützte Betriebssysteme, fehlende Patches und ungenutzte Computer- oder Domänencontrollerkonten sind die am leichtesten auffindbaren Einstiegspunkte. Aktualisieren oder abschalten, danach die Konten löschen.",
+      "owner": "Serverteam",
+      "effort": "project",
+      "failed": 4,
+      "warnings": 3,
+      "objects": 21,
+      "indexBefore": 69,
+      "indexAfter": 90,
+      "findings": [
+       "PC-OPS-002",
+       "PC-OPS-003",
+       "PC-OPS-008",
+       "CP-AD-110",
+       "CP-AD-109",
+       "CP-AD-122",
+       "PC-OPS-101"
+      ]
+     },
+     {
+      "id": "ad-operations",
+      "title": "Wiederherstellung und Verzeichnisbetrieb",
+      "goal": "Den Wiederherstellungsplan für die Gesamtstruktur testen, jeden Standort sichern, die Replikation gesund halten und doppelte Objekte entfernen.",
+      "owner": "Team Active Directory",
+      "effort": "medium",
+      "failed": 2,
+      "warnings": 3,
+      "objects": 10,
+      "indexBefore": 90,
+      "indexAfter": 92,
+      "findings": [
+       "PC-OPS-006",
+       "PC-OPS-001",
+       "DC001",
+       "CP-AD-119",
+       "PC-OPS-102"
+      ]
+     },
+     {
+      "id": "gpo-hygiene",
+      "title": "Gruppenrichtlinien-Hygiene und -Abdeckung",
+      "goal": "Sicherstellen, dass jedes System von Richtlinien erreicht wird: Computer aus dem Standardcontainer verschieben, gefilterte oder nicht lesbare GPOs reparieren und defekte oder ungenutzte löschen.",
+      "owner": "Team Gruppenrichtlinien",
+      "effort": "medium",
+      "failed": 2,
+      "warnings": 1,
+      "objects": 22,
+      "indexBefore": 92,
+      "indexAfter": 93,
+      "findings": [
+       "CP-AD-135",
+       "CP-AD-132",
+       "CP-AD-133"
+      ]
+     },
+     {
+      "id": "baseline-servers",
+      "title": "Sicherheits-Baseline für Domänencontroller und Server ausrollen",
+      "goal": "Diese Befunde sind eine Aufgabe: die Baseline-GPOs von Microsoft und CIS importieren, in einer Pilot-OU testen und verknüpfen. Die einzelnen Abweichungen verschwinden dann gemeinsam.",
+      "owner": "Team Gruppenrichtlinien",
+      "effort": "project",
+      "failed": 7,
+      "warnings": 5,
+      "objects": 557,
+      "indexBefore": 93,
+      "indexAfter": 97,
+      "findings": [
+       "PC-GPB-103",
+       "PC-GPB-101",
+       "PC-GPB-201",
+       "PC-GPB-203",
+       "PC-GPB-206",
+       "PC-GPB-207",
+       "PC-GPB-102",
+       "PC-GPB-202",
+       "PC-GPB-208",
+       "PC-GPB-104",
+       "PC-GPB-204",
+       "PC-GPB-205"
+      ]
+     },
+     {
+      "id": "baseline-clients",
+      "title": "Sicherheits-Baseline für Windows-11-Clients ausrollen",
+      "goal": "Die CIS-Windows-11-Baseline-GPOs importieren, mit einer Pilotgruppe von Clients testen und mit den Client-OUs verknüpfen.",
+      "owner": "Team Gruppenrichtlinien und Windows",
+      "effort": "project",
+      "failed": 4,
+      "warnings": 4,
+      "objects": 565,
+      "indexBefore": 97,
+      "indexAfter": 100,
+      "findings": [
+       "PC-GPB-301",
+       "PC-GPB-303",
+       "PC-GPB-306",
+       "PC-GPB-307",
+       "PC-GPB-302",
+       "PC-GPB-308",
+       "PC-GPB-304",
+       "PC-GPB-305"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "history": null,
+ "findings": [
+  {
+   "id": "ACC002",
+   "title": "Kennwort läuft nie ab",
+   "category": "Account Security",
+   "auditArea": "PG02",
+   "auditAreas": [
+    "PG02"
+   ],
+   "area": "authentication",
+   "package": "password-policy",
+   "tier": 0,
+   "severity": "High",
+   "outcome": "Fail",
+   "status": "open",
+   "tracking": null,
+   "trend": null,
+   "acceptedRisk": null,
+   "riskScore": 75,
+   "postureWeight": 8.2,
+   "affectedCount": 13,
+   "cvssScore": 8.2,
+   "cvssVector": "AV:N/AC:H/PR:L/UI:N/S:C/C:H/I:H/A:N",
+   "mitreAttackTechniques": [],
+   "cisControls": [
+    {
+     "safeguard": "5.2",
+     "control": 5,
+     "title": "Use unique passwords"
+    }
+   ],
+   "summary": "13 aktivierte Konten erlauben Kennwörter, die nie ablaufen.",
+   "description": "Erkennt Konten, bei denen das Flag „Kennwort läuft nie ab“ gesetzt ist.",
+   "extendedDescription": "Konten mit „Kennwort läuft nie ab“ tragen das Flag `DONT_EXPIRE_PASSWORD` in `userAccountControl`. Das ist bei älteren Dienstkonten, Identitäten geplanter Aufgaben und aus Bequemlichkeit bei administrativen Konten üblich. In modernen Bedrohungsmodellen erhöht eine unbegrenzte Kennwortlebensdauer das Risiko deutlich, weil:\n- Kennwörter eher wiederverwendet, geteilt oder in Skripten/Konfigurationsdateien abgelegt werden.\n- jede Kompromittierung von Anmeldeinformationen eine **langlebige Persistenz** bietet, bis sie entdeckt und rotiert wird.\n- langlebige Kennwörter überproportional für das Offline-Knacken angegriffen werden (z. B. wenn Hashes erlangt wurden).\n\n**Moderne Ausnutzungsmuster**\n- **Zugriff auf Anmeldeinformationen → Persistenz:** Angreifer, die das Kennwort oder den NT-Hash erlangen, behalten den Zugriff unbegrenzt.\n- **Kontomanipulation:** Angreifer können das Flag setzen, um kompromittierten Zugriff zu erhalten und Rotationsrichtlinien zu umgehen.",
+   "detectionGuidance": "**Erforderliche Datenquellen**\n- LDAP: `userAccountControl`, `pwdLastSet`, `msDS-UserPasswordExpiryTimeComputed` (optional), `servicePrincipalName`, `memberOf`, `adminCount`\n- Optional: Sicherheitsereignisprotokolle auf DCs zu Kontoänderungen (z. B. Ereignis-ID 4738 „Ein Benutzerkonto wurde geändert“)\n\n**LDAP-Filter**\n- `DONT_EXPIRE_PASSWORD` gesetzt:\n  - `(objectCategory=person)(objectClass=user)(userAccountControl:1.2.840.113556.1.4.803:=65536)`\n\n**PowerShell**\n```powershell\n# Users with \"Password never expires\"\nGet-ADUser -LDAPFilter \"(userAccountControl:1.2.840.113556.1.4.803:=65536)\" `\n  -Properties userAccountControl,pwdLastSet,servicePrincipalName,memberOf,adminCount |\n  Select-Object Name,SamAccountName,Enabled,pwdLastSet,servicePrincipalName,adminCount\n\n# Prioritize service accounts (have SPN) and privileged accounts (adminCount=1 or Tier0 group membership)\n```\n\n**Hinweise zur Erkennung**\n- Einige „Break-Glass“-Konten sind möglicherweise absichtlich so konfiguriert; sie müssen selten, streng kontrolliert (wo möglich mit MFA) und überwacht sein.\n- Verwaltete Dienstkonten (gMSA) sind zu bevorzugen, weil sie sich automatisch rotieren; gMSA nicht mit statischen Kennwörtern gleichsetzen, die nie ablaufen.",
+   "riskAndImpact": "- **Tier 0:** Eine nie ablaufende Tier-0-Anmeldeinformation ist ein sehr wahrscheinlicher Weg zur vollständigen Kompromittierung von Domäne/Gesamtstruktur.\n- **Tier 1:** Ermöglicht dauerhaften Zugriff auf den Serverbestand; führt häufig zu Credential Dumping und Eskalationspfaden.\n- **Tier 2:** Ermöglicht Persistenz in der Benutzerpopulation und vergrößert den Schadensradius bei Phishing und Password Spraying.",
+   "validationSteps": "- Die LDAP-/PowerShell-Abfrage erneut ausführen; der sichere Zustand ist:\n  - Keine menschlichen Konten der Tier-Ebenen 0/1 haben `DONT_EXPIRE_PASSWORD` gesetzt.\n  - Statische Dienstkonten wurden, wo machbar, auf gMSA/MSA umgestellt.\n  - Verbleibende Ausnahmen sind dokumentiert, in einem Tresor abgelegt und mit Änderungsüberwachung überwacht.",
+   "mitigationGuidance": "**Schrittweise Behebung**\n1. **Konten mit dem Flag einordnen**:\n   - Menschliche Administratorkonten (Tier 0/1) – höchste Priorität.\n   - Dienstkonten mit SPNs.\n   - Anwendungs-/Dienstidentitäten ohne SPNs.\n2. **Dienstkonten möglichst auf verwaltete Identitäten umstellen**:\n   - Für Windows-Dienste, geplante Aufgaben und IIS-Anwendungspools: auf **gMSA** (bevorzugt) oder eigenständige MSA umstellen, wo möglich.\n3. **Für Konten, die Benutzerkonten bleiben müssen (Ausnahme)**:\n   - Starke, zufällige Kennwörter mit hoher Entropie erzwingen (bei nicht menschlichen Konten in der Regel Länge ≥ 30 Zeichen).\n   - Geheimnisse in einem freigegebenen Tresor ablegen und den Abruf auf passende Tier-Administratoren beschränken.\n   - Wo angebracht „Konto ist vertraulich und kann nicht delegiert werden“ setzen.\n4. **Das Flag entfernen** (`DONT_EXPIRE_PASSWORD`) und an die Kennwortrichtlinie angleichen:\n   - Bei Richtlinien mit Ablauf: ein passendes maximales Alter für menschliche Konten festlegen; für nicht menschliche Konten gMSA bevorzugen.\n5. **Reihenfolge der Rotation**:\n   - Für jeden Dienst: Änderung in einer Nicht-Produktivumgebung testen, ausrollen und die Anmeldeinformationen erst nach erfolgreicher Umstellung rotieren.\n6. **Überwachung**:\n   - Überwachung für Kontoänderungen aktivieren und beim Hinzufügen/Entfernen von `DONT_EXPIRE_PASSWORD` alarmieren.\n\n**Rückbau**\n- Kommt es zu Dienststörungen, die Dienstidentität (vorübergehend) zurücksetzen, die bisherigen Anmeldeinformationen aus dem Tresor wiederherstellen und die Umstellung auf gMSA neu planen.",
+   "tierImpact": "",
+   "details": [
+    "Administrator (Benutzerkonto)",
+    "bob (Benutzerkonto)",
+    "breakglass01 (Benutzerkonto)"
+   ],
+   "mitigationSteps": "Kennwortablauf für Benutzerkonten wieder aktivieren oder sie auf verwaltete Dienstkonten umstellen. Für Dienstkonten, die ihr Kennwort nicht automatisch rotieren können, eine regelmäßige manuelle Rotation einführen.",
+   "technicalBackground": "Kennwörter, die nie ablaufen, werden mit der Zeit anfällig für Brute-Force- und Credential-Stuffing-Angriffe.",
+   "referenceUrl": "https://learn.microsoft.com/windows/security/identity-protection/kerberos/validate-kerberos-overview",
+   "referenceSource": "learn.microsoft.com",
+   "additionalReferences": [
+    "https://learn.microsoft.com/en-us/windows/win32/adschema/a-useraccountcontrol",
+    "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/password-policy",
+    "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-service-accounts",
+    "https://learn.microsoft.com/windows-server/identity/ad-ds/manage/group-managed-service-accounts/group-managed-service-accounts/manage-group-managed-service-accounts",
+    "https://attack.mitre.org/techniques/T1098/"
+   ],
+   "data": null
+  },
+  {
+   "id": "AE001",
+   "title": "Kerberoasting-Anfälligkeit (SPN-Konten mit schwacher Kerberos-Verschlüsselung)",
+   "category": "Account Security",
+   "auditArea": "PG05",
+   "auditAreas": [
+    "PG05"
+   ],
+   "area": "authentication",
+   "package": "kerberos",
+   "tier": 0,
+   "severity": "High",
+   "outcome": "Fail",
+   "status": "open",
+   "tracking": null,
+   "trend": null,
+   "acceptedRisk": null,
+   "riskScore": 85,
+   "postureWeight": 8.5,
+   "affectedCount": 4,
+   "cvssScore": 8.5,
+   "cvssVector": "AV:N/AC:H/PR:L/UI:N/S:C/C:H/I:H/A:H",
+   "mitreAttackTechniques": [
+    "T1558.003",
+    "T1558"
+   ],
+   "cisControls": [
+    {
+     "safeguard": "5.2",
+     "control": 5,
+     "title": "Use unique passwords"
+    },
+    {
+     "safeguard": "5.5",
+     "control": 5,
+     "title": "Maintain an inventory of service accounts"
+    }
+   ],
+   "summary": "4 Kerberos-Dienstkonten erlauben schwache Verschlüsselung und gefährden Tier-0-Assets.",
+   "description": "Erkennt Konten mit SPN, die nicht ausschließlich AES-Kerberos-Verschlüsselung erzwingen und für Kerberoasting anfällig sind.",
+   "extendedDescription": "Kerberoasting zielt auf Kerberos-Diensttickets (TGS), die für Konten mit einem oder mehreren Service Principal Names (SPNs) ausgestellt werden. Jeder authentifizierte Domänenprinzipal kann ein TGS für einen SPN anfordern. Erlauben die langfristigen Schlüssel des Dienstkontos RC4 (im schlimmsten Fall DES), kann ein Angreifer das Ticket offline knacken, das Kennwort des Dienstkontos (oder gleichwertiges Material) wiederherstellen und damit laterale Bewegung, Rechteausweitung und Persistenz erreichen.\n\nDie Hauptursachen der Anfälligkeit sind:\n- Statische, hochwertige Dienstkonten (oft überprivilegiert) mit langlebigen Kennwörtern.\n- Ein Herabstufungs-Zustand der Kerberos-Verschlüsselung, bei dem Konten faktisch RC4 unterstützen und das Offline-Knacken praktikabel machen.\n- Verletzungen der Tier-Grenzen, wenn Dienstkonten mit SPNs zu Tier 0 gehören oder Kontrollpfade zu Tier-0-Werten haben.",
+   "detectionGuidance": "Erforderliche Verzeichnisattribute/Daten:\n- servicePrincipalName (Vorhandensein zeigt die Angriffsfläche des Kerberos-Dienstkontos)\n- msDS-SupportedEncryptionTypes (wirksame Verschlüsselungstypen; Fehlen bedeutet oft veraltete Standardwerte)\n- pwdLastSet (Alter der Anmeldeinformationen; zur Priorisierung)\n- userAccountControl (Kontoflags)\n- Gruppenmitgliedschaften und Tier-Einstufung (Tier 0/1/2) zur Eingrenzung der Auswirkung\n\nLDAP-Filter (aktivierte Benutzerkonten mit SPNs):\n(&(objectCategory=person)(objectClass=user)(servicePrincipalName=*)(!(userAccountControl:1.2.840.113556.1.4.803:=2)))",
+   "riskAndImpact": "Sicherheitsauswirkung: Das Offline-Knacken von Dienstticket-Material kann Anmeldeinformationen von Dienstkonten liefern und damit die Imitation von Diensten, laterale Bewegung und mögliche Rechteausweitung ermöglichen.\n\nAuswirkungen auf die Tiers:\n- Tier 0: Kerberoasting-fähige Konten, die zu Tier 0 gehören, auf Tier-0-Systemen laufen oder Administratorrechte über Tier-0-Werte haben, können ein direkter Weg zur Kompromittierung der Gesamtstruktur sein.\n- Tier 1/2: Eine Kompromittierung ermöglicht laterale Bewegung und kann über ACL-Missbrauch, Delegierungsfehler oder offengelegte Anmeldeinformationen von Operatoren zum Kontrollpfad nach Tier 0 werden.\n\nAuswirkung auf den Betrieb: Unberechtigter Zugriff auf geschäftskritische Anwendungen, Datendiebstahl, Dienstunterbrechung und die mögliche vollständige Übernahme von Domäne/Gesamtstruktur.",
+   "validationSteps": "1. Alle aktivierten Benutzerkonten mit SPNs in der Domäne abfragen\n2. Für jedes Konto das Attribut msDS-SupportedEncryptionTypes prüfen\n3. Konten markieren, bei denen AES (0x08 oder 0x10) nicht unterstützt wird\n4. Gruppenmitgliedschaften prüfen, um die Tier-0-Gefährdung zu erkennen\n5. Kennwortalter und Rotationsrichtlinien prüfen\n6. Optional: Kerberoasting in einer kontrollierten Testumgebung versuchen\n7. Machbarkeit der gMSA-Migration für markierte Konten bestätigen",
+   "mitigationGuidance": "**Ziel:** Kerberos-Dienstkonten gegen Offline-Knacken widerstandsfähig machen und verhindern, dass sie zu Verletzungen der Tier-Grenzen werden.\n\n1) **Erfassen und einordnen**\n- Alle Konten mit SPN auflisten.\n- Jedes Konto nach **Kritikalität des Dienstes**, **Berechtigungsstufe** und **Tier-0/1/2-Grenze** einordnen.\n\n2) **Klassische Dienstkonten wo möglich durch gMSA ersetzen**\n- IIS-Anwendungspools, Windows-Dienste, geplante Aufgaben und unterstützte Anwendungen auf **Group Managed Service Accounts (gMSA)** umstellen.\n- Sicherstellen, dass ein **KDS-Stammschlüssel** in der Domäne existiert und die gMSA-Voraussetzungen erfüllt sind.\n- Interaktive Anmelderechte entziehen und die Nutzung als delegierte Administration untersagen.\n\n3) **Wenn gMSA nicht möglich ist: strenge Kennworthygiene durchsetzen**\n- Lange, zufällige Kennwörter (hohe Entropie) setzen und in festgelegten Abständen rotieren (sofort bei Verdacht).\n- Kennwörter über einen zentralen Prozess zur Verwaltung von Anmeldeinformationen erzeugen und speichern.\n\n4) **Moderne Kerberos-Verschlüsselung durchsetzen**\n- Domäne und Konten so konfigurieren, dass **AES unterstützt und bevorzugt wird**.\n- Konten ohne AES-Unterstützung gezielt beheben; gegebenenfalls Kennwörter auf modernen DCs neu setzen.\n- DES entfernen/vermeiden und die Abhängigkeit von RC4 minimieren; jede erforderliche RC4-Nutzung als Ausnahme mit kompensierenden Maßnahmen behandeln.\n\n5) **Rechte reduzieren und den Einsatzort der Anmeldeinformation einschränken**\n- **Minimale Rechte** für lokale Administration, Dienstrechte und Anwendungsrollen anwenden.\n- Anmelderechte einschränken (interaktiv, RDP und ggf. Netzwerkanmeldung verweigern).\n- Die Nutzung des Dienstkontos auf die benötigten Hosts und Dienste begrenzen; am Tier-Modell ausrichten.\n\n6) **Überwachung und Erkennung einführen**\n- Überwachungsrichtlinie auf den DCs aktivieren und Protokolle zentral sammeln.\n- Auf auffällige TGS-Anforderungsmuster gegen hochwertige SPNs und ungewöhnliche Clienthosts achten.\n\n**Hinweise zur Reihenfolge**\n- **Testen → Ausrollen → Erzwingen**: Änderungen an unkritischen Diensten pilotieren, Authentifizierung und Dienstkontinuität prüfen und erst dann domänenweit erzwingen.\n\n**Rückbau/Validierung**\n- Rückfall-Anmeldeinformationen der Dienstkonten und dokumentierte SPN-Registrierungen bereithalten.\n- Nach der Änderung den Dienstbetrieb und die Ausstellung von Kerberos-Tickets prüfen.",
+   "tierImpact": "",
+   "details": [
+    "delegsvc encTypes=0x0 spnCount=1 (SPNs: cifs/delegsvc.lab.local) [password never expires, Tier 0 membership]",
+    "svc_adfs encTypes=0x0 spnCount=1 (SPNs: host/adfs.lab.local) [password never expires, Tier 0 membership]",
+    "svc_sql encTypes=0x4 spnCount=1 (SPNs: MSSQLSvc/sql.lab.local:1433) [password never expires, Tier 0 membership]"
+   ],
+   "mitigationSteps": "Dienste wo möglich auf gMSA umstellen, Kennwörter alter Dienstkonten durch lange Zufallswerte ersetzen und msDS-SupportedEncryptionTypes auf ausschließlich AES beschränken. Unnötige Mitgliedschaften in Administratorgruppen aus Dienstkonten entfernen.",
+   "technicalBackground": "Kerberoasting missbraucht Kerberos-Diensttickets, die für Konten mit SPN ausgestellt werden. Erlaubt das Konto weiterhin RC4/DES, kann ein Angreifer das Ticket offline knacken, das Kennwort des Dienstkontos ermitteln und seine Rechte ausweiten.",
+   "referenceUrl": "https://learn.microsoft.com/windows-server/security/kerberos/kerberos-constrained-delegation-overview",
+   "referenceSource": "learn.microsoft.com",
+   "additionalReferences": [
+    "https://attack.mitre.org/techniques/T1558/003/",
+    "https://www.microsoft.com/security/blog/kerberoasting",
+    "https://learn.microsoft.com/windows-server/security/group-managed-service-accounts/group-managed-service-accounts-overview"
+   ],
+   "data": null
+  },
+  {
+   "id": "PC-ACC-006",
+   "title": "Schwache Kennwortrichtlinie (Default Domain Policy)",
+   "category": "Account Security",
+   "auditArea": "PG02",
+   "auditAreas": [
+    "PG02"
+   ],
+   "area": "authentication",
+   "package": "password-policy",
+   "tier": 0,
+   "severity": "High",
+   "outcome": "Fail",
+   "status": "open",
+   "tracking": null,
+   "trend": null,
+   "acceptedRisk": null,
+   "riskScore": 70,
+   "postureWeight": 7.4,
+   "affectedCount": 5,
+   "cvssScore": 7.4,
+   "cvssVector": "AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N",
+   "mitreAttackTechniques": [],
+   "cisControls": [
+    {
+     "safeguard": "5.2",
+     "control": 5,
+     "title": "Use unique passwords"
+    }
+   ],
+   "summary": "Die Standard-Domänenkennwortrichtlinie weicht von den empfohlenen Microsoft-Baselines ab.",
+   "description": "Bewertet die Standard-Kennwortrichtlinie der Domäne anhand der von Microsoft empfohlenen Baselines (Länge ≥ 12, Verlauf ≥ 24, maximales Alter ≤ 60 Tage, minimales Alter ≥ 1 Tag).",
+   "extendedDescription": "Schwache Einstellungen der Kennwortrichtlinie (kurze Mindestlänge, geringer Verlauf, nachgiebige Sperrrichtlinie oder uneinheitliche feingranulare Kennwortrichtlinien) senken die Widerstandsfähigkeit gegen:\n- Password Spraying und Online-Raten\n- Offline-Knacken nach dem Bekanntwerden von Anmeldeinformationen\n- Social-Engineering-Szenarien mit Wiederverwendung\n\nIn AD werden Kennwortrichtlinien angewendet durch:\n- die **Standard-Kennwortrichtlinie der Domäne** (domänenweite Baseline) und/oder\n- **feingranulare Kennwortrichtlinien (FGPP/PSO)** (gezielte Richtlinie für bestimmte Benutzer/Gruppen)\n\n**Moderne Ausnutzungsmuster**\n- **Das Ermitteln der Kennwortrichtlinie** liefert Angreifern die Grundlage für ihre Strategien beim Password Spraying und Knacken.\n- **Gültige Konten** werden anschließend für Persistenz und laterale Bewegung genutzt.",
+   "detectionGuidance": "**Erforderliche Datenquellen**\n- Standardrichtlinie: `Get-ADDefaultDomainPasswordPolicy`\n- FGPP: `Get-ADFineGrainedPasswordPolicy -Filter *` und Zuordnung (das PSO gilt für Benutzer/Gruppen)\n- Optional: Domänenfunktionsebene für die FGPP-Unterstützung\n- GPO-Berichtsdaten für die Einstellungen der „Kennwortrichtlinie“, falls über GPO-Werkzeuge verwaltet\n\n**PowerShell (Ermittlung der Baseline)**\n```powershell\nGet-ADDefaultDomainPasswordPolicy |\n  Select-Object MinPasswordLength,PasswordHistoryCount,MaxPasswordAge,MinPasswordAge,ComplexityEnabled,ReversibleEncryptionEnabled,LockoutThreshold,LockoutDuration,LockoutObservationWindow\n\nGet-ADFineGrainedPasswordPolicy -Filter * |\n  Select-Object Name,Precedence,MinPasswordLength,PasswordHistoryCount,MaxPasswordAge,ComplexityEnabled,ReversibleEncryptionEnabled,LockoutThreshold\n```\n\n**Bewertungslogik (Beispielziele der Baseline)**\n- Mindestkennwortlänge: **≥ 14** für menschliche Benutzer (an aktuelle Empfehlungen zur Widerstandsfähigkeit gegen Raten angelehnt; für Hochrisikogruppen weiter erhöhen)\n- Kennwortchronik: **≥ 24**\n- Komplexität: aktiviert (oder ersetzt durch den Ansatz aus hoher Länge und Sperrlisten, sofern umgesetzt)\n- Umkehrbare Verschlüsselung: deaktiviert\n- Sperrung: nach Bedrohungsmodell und Helpdesk-Kapazität konfigurieren; Einstellungen vermeiden, die Denial-of-Service ermöglichen, aber auch keine unbegrenzten Rateversuche zulassen\n\n**Hinweise zu den Tiers**\n- Tier-0-Administratorkonten dürfen nicht schwächer sein als Tier 2; **gleich starke oder stärkere** Kontrollen (und MFA-/PAW-Grenzen) durchsetzen.",
+   "riskAndImpact": "- **Tier 0:** Schwache Kennwortkontrollen für Administratoren ermöglichen die Kompromittierung der Domäne durch erratene oder geknackte Anmeldeinformationen.\n- **Tier 1/2:** Erhöht die Erfolgsquote von Password Spraying und dem Missbrauch von durch Phishing erlangten Anmeldeinformationen.\n- **Geschäftliche Auswirkung:** Kontoübernahme, Vorbereitung von Ransomware, höhere Kosten der Vorfallsbehandlung.",
+   "validationSteps": "- Sicherer Zustand:\n  - Die Standardrichtlinie erfüllt die Parameter der Baseline.\n  - FGPP schafft keine schwächeren „Löcher“ (kein PSO mit niedriger Priorität schwächt versehentlich sensible Konten).\n  - Umkehrbare Verschlüsselung ist überall deaktiviert.\n- Prüfschritte:\n  - Die Befehle zur Ermittlung der Richtlinie erneut ausführen.\n  - Das wirksame PSO für stichprobenartig ausgewählte Benutzer prüfen (`Get-ADUserResultantPasswordPolicy`).",
+   "mitigationGuidance": "**Schrittweise Behebung**\n1. **Eine domänenweite Baseline festlegen**\n   - Mindestlänge, Chronik und Umgang mit umkehrbarer Verschlüsselung in der Default Domain Policy (oder einer gleichwertigen Konfigurationsverwaltung) festlegen.\n2. **Für privilegierte Gruppen gegebenenfalls strengere Kontrollen anwenden**\n   - Mit feingranularen Kennwortrichtlinien (FGPP) strengere Anforderungen für Admin-Gruppen (Tier 0/1), die Behandlung von Break-Glass-Ausnahmen und Hochrisikobenutzer durchsetzen.\n3. **Die Strategie zur Kennwortlebensdauer am Bedrohungsmodell ausrichten**\n   - Bei erzwungenem Ablauf: ein maximales Kennwortalter wählen, das zur betrieblichen Realität und Risikotoleranz passt.\n   - Ohne periodischen Ablauf: hohe Länge, MFA für privilegierten Zugriff verlangen und auf Kompromittierungsindikatoren überwachen.\n4. **Hygiene der Anmeldeinformationen verbessern**\n   - Gemeinsam genutzte Kennwörter und statische Dienstkontenkennwörter durch Umstellung auf gMSA/MSA beseitigen.\n   - Wo unterstützt, einen Kennwortfilter bzw. Sperrlisten für Kennwörter einsetzen (organisatorische Kontrolle) und Benutzer schulen.\n5. **Testen → ausrollen → durchsetzen**\n   - Ältere Anwendungen und Authentifizierungsabläufe (NTLM-Rückfall, veraltete Protokolle) prüfen.\n   - Änderungen vor der vollständigen Durchsetzung stufenweise über OU-/Gruppenzuordnung ausrollen.\n6. **Ausnahmen dokumentieren**\n   - Jede Richtlinienausnahme muss befristet, genehmigt und durch Überwachung/Segmentierung ausgeglichen sein.",
+   "tierImpact": "",
+   "details": [
+    "Die Mindestlänge ist 8, unter den empfohlenen 12 Zeichen.",
+    "Die Kennwortchronik ist 12, empfohlen ≥ 24.",
+    "Das maximale Kennwortalter ist 90 days, empfohlen ≤ 60 Tage."
+   ],
+   "mitigationSteps": "Die Default Domain Policy (und feingranulare Kennwortrichtlinien für privilegierte Gruppen) so anpassen, dass Kennwörter ≥12 Zeichen, Chronik ≥24, maximales Alter ≤60 Tage, minimales Alter ≥1 Tag und Komplexität erzwungen werden. An die Microsoft-Sicherheits-Baselines angleichen.",
+   "technicalBackground": "Schwache Kennwortrichtlinien verringern den Widerstand gegen Brute-Force-Angriffe und Credential-Spraying-Kampagnen. Angreifer nutzen regelmäßig niedrige Mindestlängen oder kurze Chroniken aus, um durch bereits kompromittierte Kennwörter zu rotieren.",
+   "referenceUrl": "https://learn.microsoft.com/windows/security/threat-protection/security-policy-settings/password-policy",
+   "referenceSource": "learn.microsoft.com",
+   "additionalReferences": [
+    "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/password-policy",
+    "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/minimum-password-length",
+    "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/maximum-password-age",
+    "https://attack.mitre.org/techniques/T1201/",
+    "https://csrc.nist.gov/pubs/sp/800/63/b/upd2/final"
+   ],
+   "data": null
+  },
+  {
+   "id": "PC-ACC-008",
+   "title": "Kontosperrrichtlinie fehlt oder ist schwach",
+   "category": "Account Security",
+   "auditArea": "PG02",
+   "auditAreas": [
+    "PG02"
+   ],
+   "area": "authentication",
+   "package": "password-policy",
+   "tier": 0,
+   "severity": "High",
+   "outcome": "Fail",
+   "status": "open",
+   "tracking": null,
+   "trend": null,
+   "acceptedRisk": null,
+   "riskScore": 74,
+   "postureWeight": 7.4,
+   "affectedCount": 1,
+   "cvssScore": 7.4,
+   "cvssVector": "AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N",
+   "mitreAttackTechniques": [
+    "T1110.001",
+    "T1110.003"
+   ],
+   "cisControls": [],
+   "summary": "Konten werden nach fehlgeschlagenen Anmeldungen nie gesperrt; Kennwort-Raten und Password Spraying sind nicht begrenzt.",
+   "description": "Prüft, ob die Domäne Konten nach einer begrenzten Zahl fehlgeschlagener Anmeldungen (Schwelle 1–10) für mindestens 15 Minuten sperrt und Fehlversuche über mindestens 15 Minuten zählt.",
+   "extendedDescription": "Die Kontosperrrichtlinie der Domäne bestimmt, wie viele falsche Kennwörter ein Angreifer gegen ein Konto ausprobieren darf. Mit der Standardschwelle 0 werden Konten nie gesperrt: Ein Kennwort kann ohne Grenze erraten werden, und ein einziges häufiges Kennwort lässt sich über alle Konten der Domäne sprühen. Eine hohe Schwelle, eine kurze Sperrdauer oder ein kurzes Beobachtungsfenster geben dem Angreifer jeweils wieder Spielraum, weil der Zähler zurückgesetzt wird, bevor er wirkt.",
+   "detectionGuidance": "",
+   "riskAndImpact": "",
+   "validationSteps": "1. `Get-ADDefaultDomainPasswordPolicy` ausführen und LockoutThreshold, LockoutDuration und LockoutObservationWindow lesen.\n2. Prüfen, ob feingranulare Kennwortrichtlinien (`Get-ADFineGrainedPasswordPolicy -Filter *`) die Werte für privilegierte Konten überschreiben.",
+   "mitigationGuidance": "1. Die Kontosperrschwelle in der Default Domain Policy auf einen Wert zwischen 5 und 10 setzen (Computerkonfiguration > Windows-Einstellungen > Sicherheitseinstellungen > Kontorichtlinien > Kontosperrungsrichtlinie).\n2. Die Sperrdauer und die Zeit zum Zurücksetzen des Zählers auf mindestens 15 Minuten setzen.\n3. Break-Glass-Konten auf anderem Weg erreichbar halten und die Sperrereignisse (4740) auf den Domänencontrollern beobachten.\n4. Smartcard- oder MFA-Anmeldung für Administratoren einführen; eine Sperre stoppt keine Angriffe, die unterhalb der Schwelle raten.",
+   "tierImpact": "",
+   "details": [
+    "Der Schwellenwert für die Kontosperrung ist 0: Konten werden nie gesperrt, egal wie viele falsche Kennwörter probiert werden."
+   ],
+   "mitigationSteps": "Im Default Domain Policy einen Schwellenwert für die Kontosperrung von 5 bis 10 fehlgeschlagenen Anmeldungen sowie eine Sperrdauer und Rücksetzzeit von mindestens 15 Minuten festlegen.",
+   "technicalBackground": "Die Werte werden aus dem Domänenobjekt gelesen (lockoutThreshold, lockoutDuration, lockOutObservationWindow). Feingranulare Kennwortrichtlinien tragen in dieser Version keine bewerteten Sperreinstellungen; sie können die Domänenwerte für die Konten, auf die sie angewendet werden, überschreiben.",
+   "referenceUrl": "https://learn.microsoft.com/windows/security/threat-protection/security-policy-settings/account-lockout-threshold",
+   "referenceSource": "learn.microsoft.com",
+   "additionalReferences": [
+    "https://learn.microsoft.com/windows/security/threat-protection/security-policy-settings/account-lockout-threshold",
+    "https://attack.mitre.org/techniques/T1110/003/"
+   ],
+   "data": null
+  },
+  {
+   "id": "AE003",
+   "title": "Uneingeschränkte Kerberos-Delegierung aktiviert (TRUSTED_FOR_DELEGATION)",
+   "category": "Account Security",
+   "auditArea": "PG07",
+   "auditAreas": [
+    "PG07"
+   ],
+   "area": "authentication",
+   "package": "kerberos",
+   "tier": 0,
+   "severity": "High",
+   "outcome": "Fail",
+   "status": "open",
+   "tracking": null,
+   "trend": null,
+   "acceptedRisk": null,
+   "riskScore": 85,
+   "postureWeight": 8.5,
+   "affectedCount": 1,
+   "cvssScore": 8.5,
+   "cvssVector": "AV:N/AC:H/PR:L/UI:N/S:C/C:H/I:H/A:H",
+   "mitreAttackTechniques": [
+    "T1558",
+    "T1550.003"
+   ],
+   "cisControls": [
+    {
+     "safeguard": "6.8",
+     "control": 6,
+     "title": "Define and maintain role-based access control"
+    },
+    {
+     "safeguard": "4.1",
+     "control": 4,
+     "title": "Maintain a secure configuration process"
+    }
+   ],
+   "summary": "1 Konten mit uneingeschränkter Delegierung gefährden auch Tier 0.",
+   "description": "Erkennt Konten, denen für die uneingeschränkte Delegierung vertraut wird (TRUSTED_FOR_DELEGATION); bei einer Kompromittierung können Angreifer delegierte Tickets abgreifen.",
+   "extendedDescription": "Die uneingeschränkte Delegierung erlaubt einem Dienst oder Computer, delegierte Kerberos-Anmeldeinformationen breit zu erhalten und wiederzuverwenden. Wird einem Konto für die Delegierung vertraut (uneingeschränkt), kann es die delegierten Anmeldeinformationen eines Clients empfangen und möglicherweise für den Zugriff auf andere Dienste nutzen. Kompromittiert ein Angreifer ein System oder einen Dienst mit uneingeschränkter Delegierung, kann er delegierte Tickets (auch hochprivilegierte) abgreifen und sich schnell weiterbewegen.\n\nHäufige Ursachen:\n- Ältere Anwendungsmuster (mehrstufige Anwendungen), die konfiguriert wurden, bevor es die eingeschränkte Delegierung gab.\n- Bequeme Konfigurationen für „Double-Hop“-Szenarien ohne saubere Tier-Grenzen.\n- Schlechte Tier-Trennung, bei der sich Tier-0-Identitäten an Hosts mit uneingeschränkter Delegierung authentifizieren.",
+   "detectionGuidance": "Erforderliche Verzeichnisattribute/Daten:\n- userAccountControl (Flag TRUSTED_FOR_DELEGATION = 524288)\n- Objekttyp (Computer vs. Benutzer-/Dienstkonto)\n- Tier-Einstufung des delegierten Hosts und der Prinzipale, die sich an ihm authentifizieren\n\nLDAP-Filter:\nComputer: (&(objectCategory=computer)(userAccountControl:1.2.840.113556.1.4.803:=524288))\nBenutzer: (&(objectCategory=person)(objectClass=user)(userAccountControl:1.2.840.113556.1.4.803:=524288))",
+   "riskAndImpact": "Sicherheitsauswirkung: Ticketdiebstahl, Wiederverwendung von Anmeldeinformationen (Pass-the-Ticket), laterale Bewegung, mögliche Rechteausweitung.\n\nAuswirkungen auf die Tiers:\n- Tier 0: Uneingeschränkte Delegierung auf oder mit Zugriff durch Tier 0 ist ein kritischer Pfad zur Kompromittierung der Gesamtstruktur.\n- Tier 1/2: Ermöglicht laterale Bewegung; kann durch das Abgreifen von Anmeldeinformationen nach Tier 0 eskalieren.\n\nAuswirkung auf den Betrieb: Vollständige Kompromittierung der Domäne, Datenabfluss, Dienstunterbrechung, Ausbreitung von Ransomware.",
+   "validationSteps": "1. Alle Konten mit dem Flag TRUSTED_FOR_DELEGATION auflisten\n2. Ermitteln, welche Tier-0-Konten sich an diesen Systemen authentifizieren\n3. Uneingeschränkte Delegierung entfernen, wo sie nicht unbedingt erforderlich ist\n4. Auf eingeschränkte oder ressourcenbasierte eingeschränkte Delegierung umstellen\n5. Prüfen, dass Tier-0-Konten nicht delegiert werden können (Flag „Konto ist vertraulich“)\n6. Delegierungsbezogene Kerberos-Ereignisse überwachen",
+   "mitigationGuidance": "1) **Erfassen und Tier-Analyse**\n- Alle Objekte mit uneingeschränkter Delegierung auflisten.\n- Prüfen, ob sich jemals Tier-0-Konten an diesen Hosts authentifizieren (in einem Tier-Modell ausdrücklich verboten).\n\n2) **Uneingeschränkte Delegierung deaktivieren**\n- Bei Computern: „Computer bei Delegierungen vertrauen (nur Kerberos)“ an alle Dienste löschen.\n- Bei Dienstkonten: „Benutzer bei Delegierungen an alle Dienste vertrauen (nur Kerberos)“ löschen.\n\nBeispiele für PowerShell:\n```powershell\n# Disable unconstrained delegation on a computer\nSet-ADComputer -Identity <ComputerName> -TrustedForDelegation $false\n\n# For user/service accounts, use Set-ADAccountControl where applicable\nSet-ADAccountControl -Identity <SamAccountName> -TrustedForDelegation $false\n```\n\n3) **Durch eingeschränkte Delegierung (KCD) oder ressourcenbasierte eingeschränkte Delegierung (RBCD) ersetzen**\n- Ist Delegierung nötig, auf eingeschränkte Muster mit ausdrücklicher Dienstbegrenzung umsteigen.\n- Prinzipale mit minimalen Rechten, Einschränkungen je Dienst und Einhaltung der Tier-Grenzen anwenden.\n\n4) **Offenlegung privilegierter Delegierung verhindern**\n- Tier-0-Konten, wo betrieblich machbar, als „Konto ist vertraulich und kann nicht delegiert werden“ kennzeichnen.\n- Sicherstellen, dass Tier-0-Anmeldungen nur auf Tier-0-Systemen (PAWs/gesicherte Administrationshosts) stattfinden.\n\n5) **Überwachung**\n- Änderungen an Delegierungs-Flags und -Attributen überwachen (Überwachung von Verzeichnisdienständerungen).",
+   "tierImpact": "",
+   "details": [
+    "svc_sql (SPNs: MSSQLSvc/sql.lab.local:1433) [Tier-0-Gefährdung]"
+   ],
+   "mitigationSteps": "Uneingeschränkte Delegierung von Dienstkonten entfernen. Wo Delegierung nötig ist, eingeschränkte oder ressourcenbasierte eingeschränkte Delegierung mit minimalem Umfang verwenden. Tier-0-Konten durch ein Delegierungsverbot härten.",
+   "technicalBackground": "Uneingeschränkte Delegierung erlaubt einem Dienst, delegierte Anmeldeinformationen für beliebige Dienste wiederzuverwenden. Wird ein solcher Dienst kompromittiert, können Angreifer Kerberos-Tickets (auch von Tier 0) stehlen und die ganze Domäne übernehmen.",
+   "referenceUrl": "https://learn.microsoft.com/windows-server/security/kerberos/kerberos-constrained-delegation-overview",
+   "referenceSource": "learn.microsoft.com",
+   "additionalReferences": [
+    "https://attack.mitre.org/techniques/T1558/",
+    "https://attack.mitre.org/techniques/T1550/003/",
+    "https://learn.microsoft.com/windows-server/security/kerberos/kerberos-delegation-overview"
+   ],
+   "data": null
+  },
+  {
+   "id": "AE004",
+   "title": "Eingeschränkte und ressourcenbasierte Delegierung: Gefährdung",
+   "category": "Account Security",
+   "auditArea": "PG07",
+   "auditAreas": [
+    "PG07"
+   ],
+   "area": "authentication",
+   "package": "kerberos",
+   "tier": 0,
+   "severity": "Critical",
+   "outcome": "Fail",
+   "status": "open",
+   "tracking": null,
+   "trend": null,
+   "acceptedRisk": null,
+   "riskScore": 99,
+   "postureWeight": 9.9,
+   "affectedCount": 1,
+   "cvssScore": 9.9,
+   "cvssVector": "AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H",
+   "mitreAttackTechniques": [
+    "T1558",
+    "T1550.003"
+   ],
+   "cisControls": [
+    {
+     "safeguard": "6.8",
+     "control": 6,
+     "title": "Define and maintain role-based access control"
+    },
+    {
+     "safeguard": "4.1",
+     "control": 4,
+     "title": "Maintain a secure configuration process"
+    }
+   ],
+   "summary": "1 Konten/Computer haben eingeschränkte oder ressourcenbasierte Delegierung konfiguriert. Notwendigkeit prüfen und den Umfang eingrenzen.",
+   "description": "Kennzeichnet Konten mit Einträgen für eingeschränkte Delegierung (msDS-AllowedToDelegateTo) oder ressourcenbasierter eingeschränkter Delegierung zur Prüfung.",
+   "extendedDescription": "Die eingeschränkte Delegierung (KCD) und die ressourcenbasierte eingeschränkte Delegierung (RBCD) sollen die Delegierung auf bestimmte Dienste begrenzen. Fehlkonfigurationen schaffen unauffällige Kontrollpfade:\n\n- Zu weit gefasste Einträge in `msDS-AllowedToDelegateTo` können die Imitation gegenüber hochwertigen SPNs erlauben.\n- Eine falsche RBCD-Konfiguration (`msDS-AllowedToActOnBehalfOfOtherIdentity`) kann einem niedrig privilegierten Prinzipal erlauben, im Namen von Benutzern auf sensible Dienste zuzugreifen, auch auf Tier-0-Dienste, und so Rechteausweitung und laterale Bewegung ermöglichen.\n\nHäufige Ursachen:\n- Delegierung ohne strikte Begrenzung auf Dienste.\n- RBCD, die von Teams gesetzt wird, ohne die Semantik des Sicherheitsdeskriptors zu verstehen.\n- ACLs von Computerobjekten, die unbeabsichtigten Prinzipalen erlauben, die Delegierungskonfiguration zu ändern.",
+   "detectionGuidance": "Erforderliche Verzeichnisattribute/Daten:\n- `msDS-AllowedToDelegateTo` (KCD-Ziel-SPNs am delegierenden Prinzipal)\n- `msDS-AllowedToActOnBehalfOfOtherIdentity` (RBCD-Sicherheitsdeskriptor am Ressourcendienstkonto/Computer)\n- ACLs der Prinzipale auf Computer-/Dienstkonten (wer die Delegierung setzen/ändern darf)\n- Tier-Einstufung der Ziel-SPNs/Dienste\n\nPowerShell-Erkennung:\n```powershell\n# KCD: find objects with msDS-AllowedToDelegateTo populated\nGet-ADObject -LDAPFilter \"(msDS-AllowedToDelegateTo=*)\" -Properties msDS-AllowedToDelegateTo |\n  Select-Object DistinguishedName, ObjectClass, @{n=\"AllowedToDelegateTo\";e={$_.msDS-AllowedToDelegateTo}}\n\n# RBCD: inspect msDS-AllowedToActOnBehalfOfOtherIdentity (security descriptor)\nGet-ADComputer -Filter * -Properties msDS-AllowedToActOnBehalfOfOtherIdentity |\n  Where-Object { $_.'msDS-AllowedToActOnBehalfOfOtherIdentity' } |\n  Select-Object Name, DistinguishedName\n```",
+   "riskAndImpact": "Sicherheitsauswirkung: Imitation gegenüber Diensten als beliebige Benutzer; laterale Bewegung; Rechteausweitung; Persistenz über delegierte Pfade.\n\nAuswirkungen auf die Tiers:\n- Tier 0: Delegierungspfade zu Tier-0-SPNs (oder Tier-0-Verwaltungsschnittstellen) sind ein hohes Risiko und können zu Pfaden für die Kompromittierung der Gesamtstruktur werden.\n- Tier 1/2: Ermöglicht laterale Bewegung über Serverbestände und führt oft über Dienst-Imitation oder Diebstahl von Anmeldeinformationen zu Tier 0.\n\nAuswirkung auf den Betrieb: Kompromittierung kritischer Dienste, Identitätssysteme und administrativer Infrastruktur.",
+   "validationSteps": "- Bestätigen, dass die Delegierungslisten und RBCD-ACEs nur genehmigte Prinzipale und Ziel-SPNs enthalten.\n- Anwendungsabläufe testen, die Delegierung benötigen (Double-Hop-Szenarien), mit geringsten Rechten.\n- Die Erkennungsabfragen erneut ausführen; bestätigen, dass keine Delegierungswege zu Tier-0-SPNs bestehen.",
+   "mitigationGuidance": "1) **Bestandsaufnahme und Verantwortliche**\n- Alle KCD- und RBCD-Konfigurationen erfassen.\n- Dienstverantwortliche zuweisen und den geschäftlichen Bedarf jeder Delegierungsbeziehung dokumentieren.\n\n2) **Strikte Begrenzung anwenden**\n- Bei KCD: `msDS-AllowedToDelegateTo` auf die unbedingt nötige Mindestmenge an SPNs beschränken.\n- Bei RBCD: den Sicherheitsdeskriptor auf die Mindestmenge der Prinzipale beschränken, die delegieren müssen.\n\n3) **Delegierung an Tier-0-Dienste verhindern**\n- Delegierung an Tier-0-SPNs entfernen, außer es gibt ein genehmigtes, streng kontrolliertes Tier-0-Szenario (selten). Eine Änderung der Architektur bevorzugen.\n\n4) **ACLs der Objekte härten**\n- Einschränken, wer Folgendes setzen darf:\n  - `msDS-AllowedToDelegateTo` bei Dienstkonten.\n  - `msDS-AllowedToActOnBehalfOfOtherIdentity` / `PrincipalsAllowedToDelegateToAccount` bei Ressourcenservern.\n- Sicherstellen, dass Gruppen mit niedrigen Rechten keine Schreibrechte auf Computerobjekte haben, die als Ressourcenserver dienen.\n\n5) **gMSA bevorzugen und Rechte der Dienstkonten verringern**\n- Für Dienste, die an der Delegierung teilnehmen, gMSA verwenden, wo unterstützt.\n- Interaktive Anmeldung und lokale Administratorrechte entfernen, sofern nicht unbedingt nötig.\n\n6) **Überwachung**\n- Überwachung von Verzeichnisdienständerungen aktivieren und bei Änderungen an den Delegierungsattributen alarmieren.",
+   "tierImpact": "",
+   "details": [
+    "delegsvc DelegationTargets: cifs/file.lab.local [Ressourcenbasierte Delegierung]"
+   ],
+   "mitigationSteps": "Alle Einträge eingeschränkter Delegierung prüfen, sodass nur die benötigten SPNs enthalten sind, Diensttrennung durchsetzen und ressourcenbasierte Delegierung mit strengen ACLs bevorzugen. Veraltete Delegierungsziele entfernen und unbefugte Schreibzugriffe auf msDS-AllowedToActOnBehalfOfOtherIdentity überwachen.",
+   "technicalBackground": "Fehlkonfigurierte eingeschränkte Delegierung kann Angreifern erlauben, beliebige Benutzer gegenüber bestimmten Diensten zu imitieren. Ressourcenbasierte Delegierungseinträge auf Tier-0-Assets können dauerhafte Hintertüren schaffen.",
+   "referenceUrl": "https://learn.microsoft.com/windows-server/security/kerberos/service-for-user-and-resource-based-constrained-delegation-overview",
+   "referenceSource": "learn.microsoft.com",
+   "additionalReferences": [
+    "https://learn.microsoft.com/windows-server/security/kerberos/kerberos-constrained-delegation-overview",
+    "https://learn.microsoft.com/windows/win32/adschema/a-msds-allowedtodelegateto",
+    "https://learn.microsoft.com/windows/win32/adschema/a-msds-allowedtoactonbehalfofotheridentity",
+    "https://learn.microsoft.com/powershell/scripting/security/remoting/ps-remoting-second-hop",
+    "https://attack.mitre.org/techniques/T1558/",
+    "https://attack.mitre.org/techniques/T1550/003/"
+   ],
+   "data": null
+  },
+  {
+   "id": "PC-PATH-001",
+   "title": "Angriffspfade von nicht privilegierten Prinzipalen zu Tier 0",
+   "category": "Privileged Access",
+   "auditArea": "PG13",
+   "auditAreas": [
+    "PG13"
+   ],
+   "area": "privileged",
+   "package": "tier0-acl",
+   "tier": 0,
+   "severity": "Critical",
+   "outcome": "Fail",
+   "status": "open",
+   "tracking": null,
+   "trend": null,
+   "acceptedRisk": null,
+   "riskScore": 90,
+   "postureWeight": 9.0,
+   "affectedCount": 13,
+   "cvssScore": 9.0,
+   "cvssVector": "AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H",
+   "mitreAttackTechniques": [
+    "T1484",
+    "T1098",
+    "T1003.006",
+    "T1558",
+    "T1222.001"
+   ],
+   "cisControls": [
+    {
+     "safeguard": "6.8",
+     "control": 6,
+     "title": "Define and maintain role-based access control"
+    },
+    {
+     "safeguard": "5.4",
+     "control": 5,
+     "title": "Restrict administrator privileges to dedicated administrator accounts"
+    },
+    {
+     "safeguard": "3.3",
+     "control": 3,
+     "title": "Configure data access control lists"
+    }
+   ],
+   "summary": "13 Angriffspfad(e) führen zu Tier 0, 3 davon von breiten Gruppen aus, denen jedes Konto angehört.",
+   "description": "Verkettet Gruppenmitgliedschaften, ACLs auf kritischen Objekten und OUs, Schreibrechte auf GPOs und SYSVOL, Replikationsrechte, Kerberos-Delegierung und Leser verwalteter Kennwörter zu einem Graphen und meldet jeden Prinzipal außerhalb von Tier 0, der die Kontrolle über die Domäne erreicht.",
+   "extendedDescription": "Angreifer suchen nicht nach einzelnen Fehlkonfigurationen, sondern nach Pfaden: Eine Helpdesk-Gruppe darf das Kennwort eines Dienstkontos zurücksetzen, das Dienstkonto darf eine OU beschreiben, die OU enthält einen Administrator. Jeder Schritt wirkt für sich wie eine gewöhnliche Delegierung, zusammen liefern sie die Domäne aus. Werkzeuge wie BloodHound haben diese Denkweise bei Angreifern zum Standard gemacht. Dieser Check baut denselben Typ Graph aus den Daten, die der AD-Security-Scanner ohnehin erhebt: Mitgliedschaften von Benutzern und Gruppen, die ACLs des Domänenobjekts, von AdminSDHolder, der OU Domain Controllers, der privilegierten Gruppen, der Domänencontroller-Objekte, des Policies-Containers, der AD-CS-Objekte und der Organisationseinheiten, die Bearbeitungsrechte auf GPOs, die für Domänencontroller gelten, Schreibzugriff auf SYSVOL, Replikationsrechte (DCSync), uneingeschränkte und eingeschränkte Delegierung sowie die Leser der Kennwörter privilegierter verwalteter Dienstkonten. Eine Breitensuche findet für jeden Prinzipal außerhalb von Tier 0 den kürzesten Pfad zur Kontrolle über die Domäne. Pfade, die bei einer breiten Gruppe wie Domänen-Benutzer beginnen, bedeuten, dass jedes Konto der Domäne – und damit jeder per Phishing übernommene Benutzer – die Domäne übernehmen kann.",
+   "detectionGuidance": "Verwendete Daten: memberOf der Benutzer, member der privilegierten Gruppen, nTSecurityDescriptor der Tier-0-Objekte und OUs, die GPO-Berechtigungen und gPLink-Ziele, die NTFS-ACLs von SYSVOL, userAccountControl (TRUSTED_FOR_DELEGATION), msDS-AllowedToDelegateTo und msDS-GroupMSAMembership. Erwartete Prinzipale (SYSTEM, Administratoren, Domänen- und Organisations-Admins, Domänencontroller) sind keine Startpunkte. Pfade, die nur aus Mitgliedschaften in privilegierten Gruppen bestehen, melden die Mitgliedschafts-Checks, nicht dieser Check.\n\nFür einen vollständigen Graphen mit Sitzungen und lokalen Administratorrechten auf Mitgliedsservern mit SharpHound (-c All,Session,LocalAdmin) sammeln und mit BloodHound auswerten.",
+   "riskAndImpact": "Jeder Pfad ist ein Weg, auf dem ein Angreifer, der den Einstiegsprinzipal kontrolliert – durch Phishing, ein gestohlenes Kennwort oder einen kompromittierten Arbeitsplatz –, Rechte gleichwertig zu Domänen-Admins erlangt. Ein Pfad von einer breiten Gruppe ist für jeden Benutzer der Domäne erreichbar.",
+   "validationSteps": "1. Die Befund-JSON öffnen (findings[].data.attackPaths) und jedem Schritt folgen.\n2. Jeden ACL-Schritt mit (Get-Acl 'AD:<Distinguished Name>').Access oder dsacls <Distinguished Name> bestätigen.\n3. Das Ergebnis mit BloodHound bestätigen: kürzeste Pfade vom Einstiegsprinzipal zu Domänen-Admins.",
+   "mitigationGuidance": "1. Jeden Pfad an dem Schritt unterbrechen, der Tier 0 am nächsten liegt: den ACL-Eintrag, das GPO-Bearbeitungsrecht, das Replikationsrecht oder die Delegierung entfernen, die nach Tier 0 führt.\n2. Zuerst breite Gruppen (Jeder, Authentifizierte Benutzer, Domänen-Benutzer) aus allen Schritten entfernen: Diese Pfade stehen jedem Konto offen.\n3. Tier-0-Konten und -Computer in OUs verschieben, die nur Tier-0-Administratoren kontrollieren.\n4. Die Analyse nach jeder Änderung und regelmäßig, zum Beispiel monatlich, mit BloodHound Community Edition oder einem anderen Angriffspfad-Werkzeug wiederholen.",
+   "tierImpact": "Tier 0",
+   "details": [
+    "Authenticated Users (jedes Konto der Domäne): kann in den Ordner schreiben → \\\\lab.local\\SYSVOL\\lab.local\\Policies → SYSVOL: Richtlinien und Skripte der Domänencontroller → Tier 0 (Kontrolle über die Domäne)",
+    "Domain Users (jedes Konto der Domäne): Schreibzugriff auf alle Eigenschaften (GenericWrite) → OU=Servers → enthält geschützte Konten → Tier 0 (Kontrolle über die Domäne)",
+    "Domain Computers (jedes Konto der Domäne): kann das verwaltete Kennwort lesen → gmsa_deploy → Gruppenmitgliedschaft → Domain Admins → ist eine Tier-0-Gruppe → Tier 0 (Kontrolle über die Domäne)"
+   ],
+   "mitigationSteps": "Jeden Angriffspfad an dem Schritt unterbrechen, der Tier 0 am nächsten liegt, beginnend mit den Pfaden, die bei breiten Gruppen starten, und Tier-0-Objekte in OUs verschieben, die nur Tier-0-Administratoren kontrollieren.",
+   "technicalBackground": "Einzelne, harmlos wirkende Delegierungen lassen sich verketten: Die Kontrolle über eine OU gibt die Kontrolle über die Konten darin, die Kontrolle über ein Konto gibt dessen Gruppenmitgliedschaften und Rechte. Die Analyse folgt diesen Ketten bis zur Kontrolle über die Domäne.",
+   "referenceUrl": "https://learn.microsoft.com/security/privileged-access-workstations/privileged-access-access-model",
+   "referenceSource": "learn.microsoft.com",
+   "additionalReferences": [
+    "https://learn.microsoft.com/security/privileged-access-workstations/privileged-access-access-model",
+    "https://bloodhound.specterops.io/",
+    "https://attack.mitre.org/techniques/T1484/"
+   ],
+   "data": {
+    "attackPaths": [
+     {
+      "entry": "Authenticated Users",
+      "entryKind": "broad",
+      "length": 2,
+      "steps": [
+       {
+        "from": "Authenticated Users",
+        "fromKind": "broad",
+        "relation": "kann in den Ordner schreiben",
+        "to": "\\\\lab.local\\SYSVOL\\lab.local\\Policies",
+        "toKind": "object"
+       },
+       {
+        "from": "\\\\lab.local\\SYSVOL\\lab.local\\Policies",
+        "fromKind": "object",
+        "relation": "SYSVOL: Richtlinien und Skripte der Domänencontroller",
+        "to": "Tier 0 (control of the domain)",
+        "toKind": "tier0"
+       }
+      ],
+      "exposedUsers": 18,
+      "exposedUserSample": []
+     },
+     {
+      "entry": "Domain Users",
+      "entryKind": "broad",
+      "length": 2,
+      "steps": [
+       {
+        "from": "Domain Users",
+        "fromKind": "broad",
+        "relation": "Schreibzugriff auf alle Eigenschaften (GenericWrite)",
+        "to": "OU=Servers",
+        "toKind": "object"
+       },
+       {
+        "from": "OU=Servers",
+        "fromKind": "object",
+        "relation": "enthält geschützte Konten",
+        "to": "Tier 0 (control of the domain)",
+        "toKind": "tier0"
+       }
+      ],
+      "exposedUsers": 18,
+      "exposedUserSample": []
+     }
+    ],
+    "graph": {
+     "nodes": 97,
+     "edges": 107,
+     "tierZeroPrincipals": 38
+    }
+   }
+  },
+  {
+   "id": "PKI-ESC12",
+   "title": "CA-Schlüssel durch einen per Registry authentifizierten HSM-Anbieter geschützt (ESC12)",
+   "category": "PKI",
+   "auditArea": "PG10",
+   "auditAreas": [
+    "PG10"
+   ],
+   "area": "pki",
+   "package": "pki-templates",
+   "tier": 0,
+   "severity": "Medium",
+   "outcome": "Pass",
+   "status": null,
+   "tracking": null,
+   "trend": null,
+   "acceptedRisk": null,
+   "riskScore": 0,
+   "postureWeight": 5.9,
+   "affectedCount": 0,
+   "cvssScore": 5.9,
+   "cvssVector": null,
+   "mitreAttackTechniques": [
+    "T1649"
+   ],
+   "cisControls": [
+    {
+     "safeguard": "3.11",
+     "control": 3,
+     "title": "Encrypt sensitive data at rest"
+    },
+    {
+     "safeguard": "4.1",
+     "control": 4,
+     "title": "Maintain a secure configuration process"
+    }
+   ],
+   "summary": "Keine der 1 CA(s) verwendet den YubiHSM Key Storage Provider.",
+   "description": "Markiert CAs, deren Signaturschlüssel über den YubiHSM Key Storage Provider in einem YubiHSM liegt, dessen Anmeldeinformationen auf dem CA-Host gespeichert sind.",
+   "extendedDescription": "Der YubiHSM Key Storage Provider liest den Authentifizierungsschlüssel des HSM aus der Registry des CA-Hosts. Jeder mit einer Shell auf dem Host kann das HSM nutzen, um Zertifikate mit dem CA-Schlüssel zu signieren, obwohl der Schlüssel nicht exportierbar ist (ESC12). Die Bewertung sieht nur den Anbieter; der Registrywert wird nicht gelesen.",
+   "detectionGuidance": "",
+   "riskAndImpact": "",
+   "validationSteps": "",
+   "mitigationGuidance": "Den interaktiven und den Fernzugriff auf den CA-Host auf PKI-Administratoren beschränken, den Host als Tier 0 behandeln, Netzwerk-HSMs mit Authentifizierung pro Verwendung bevorzugen und prüfen, wer HKLM\\SOFTWARE\\Yubico\\YubiHSM lesen kann.",
+   "tierImpact": "",
+   "details": [],
+   "mitigationSteps": "Den HSM-Konnektor und seinen Authentifizierungsschlüssel möglichst nicht auf dem CA-Host halten (Netzwerk-HSM mit Authentifizierung je Nutzung), den interaktiven und Remote-Shell-Zugriff auf den CA-Host auf die PKI-Administratoren beschränken und den CA-Host wie Tier 0 behandeln.",
+   "technicalBackground": "Der YubiHSM-KSP liest den Authentifizierungsschlüssel des HSM aus HKLM\\SOFTWARE\\Yubico\\YubiHSM\\AuthKeysetPassword. Ein Angreifer mit einer Shell auf dem CA-Host kann damit Zertifikate mit dem CA-Schlüssel signieren, obwohl der Schlüssel selbst nicht exportierbar ist. Die Bewertung sieht nur den Anbieternamen; ob der Registrierungswert geschützt ist, muss auf dem Host geprüft werden.",
+   "referenceUrl": "https://learn.microsoft.com/windows-server/identity/ad-cs/active-directory-certificate-services-overview",
+   "referenceSource": "learn.microsoft.com",
+   "additionalReferences": [],
+   "data": null
+  },
+  {
+   "id": "DC001",
+   "title": "Replikationsstatus der Domänencontroller",
+   "category": "Domain Controller Health",
+   "auditArea": "PG06",
+   "auditAreas": [
+    "PG06",
+    "PG12"
+   ],
+   "area": "operations",
+   "package": "ad-operations",
+   "tier": 0,
+   "severity": "Medium",
+   "outcome": "Warning",
+   "status": "open",
+   "tracking": null,
+   "trend": null,
+   "acceptedRisk": null,
+   "riskScore": 70,
+   "postureWeight": 5.0,
+   "affectedCount": 1,
+   "cvssScore": 5.0,
+   "cvssVector": "AV:N/AC:H/PR:H/UI:N/S:U/C:N/I:L/A:H",
+   "mitreAttackTechniques": [],
+   "cisControls": [],
+   "summary": "Auf 1 von 2 Domänencontrollern wurden Replikationsprobleme gefunden.",
+   "description": "Stellt sicher, dass die Active-Directory-Replikation keine offenen Fehler hat.",
+   "extendedDescription": "Der Zustand der Replikation ist eine Kontrolle für Sicherheit und Ausfallsicherheit. Replikationsfehler können:\n- verhindern, dass Änderungen an Sicherheitsgruppen und Kontodeaktivierungen weitergegeben werden.\n- ein uneinheitliches Authentifizierungsverhalten zwischen Standorten erzeugen.\n- Persistenz ermöglichen, wenn ein kompromittierter Objektzustand auf einem isolierten DC bestehen bleibt.\n- Lingering Objects und Verzeichnisinkonsistenzen erzeugen, die die Wiederherstellung erschweren.\n\nAngreifer können betriebliche Schwächen der Replikation indirekt ausnutzen – durch gezielte Angriffe auf isolierte Standorte, verzögerte Replikation oder veraltete DCs, um die Verweildauer zu verlängern und Eindämmungsmaßnahmen zu umgehen.",
+   "detectionGuidance": "**Erforderliche Datenquellen**\n- Replikationsstatus jedes DCs (Ausgabe von repadmin oder gleichwertige APIs).\n- Ereignisprotokolle zur Replikation.\n- Metadaten zu Replikationspartnern und Fehlern.\n\n**Wichtigste Integritätsprüfungen**\n- Befehl:\n```powershell\nrepadmin /replsummary\nrepadmin /showrepl\n```\n- PowerShell:\n```powershell\nGet-ADReplicationFailure -Scope Forest\nGet-ADReplicationPartnerMetadata -Target (Get-ADDomain).DNSRoot -Scope Domain\n```\n\n**Erkennung von Lingering Objects**\n- DCs identifizieren, die länger als die Tombstone-Lebensdauer offline waren, und prüfen, ob sie fehlerhaft wieder in Betrieb genommen wurden.\n- Anzeichen für Lingering Objects über Replikationsfehler und Ergebnisse der Verwaltungswerkzeuge erkennen.\n\n**Hinweise zur Erkennung**\n- Vorübergehende Ausfälle (z. B. Netzwerkausfall) sind von dauerhaften Konfigurationsproblemen (z. B. falsche DNS-Konfiguration, Fehler im Zeitplan der Standortverknüpfung) zu unterscheiden.\n- Replikationsprobleme in Tier 0 gelten wegen der nötigen Verteilung von Sicherheitskontrollen immer als schwerwiegend.",
+   "riskAndImpact": "- **Sicherheitsauswirkung:** Verzögerte oder ausbleibende Weitergabe von Deaktivierungen und entzogenen Rechten; uneinheitlicher Richtlinien- und Gruppenstand.\n- **Auswirkung auf Tier 0:** Schwächt die Eindämmung von Vorfällen und die Integrität der Identitäten in der gesamten Gesamtstruktur.\n- **Auswirkung auf den Betrieb:** Authentifizierungsstörungen, uneinheitliche Zugriffskontrolle, erschwerte Wiederherstellung.",
+   "validationSteps": "- Prüfen, dass die Replikation gesund ist:\n```powershell\nrepadmin /replsummary\n```\nErwartet: keine oder kaum Fehler und akzeptable Deltas gemäß Design.\n\n- Prüfen, dass keine Lingering Objects verbleiben (sofern zutreffend), mit den von Microsoft unterstützten Bereinigungsverfahren und Prüfschritten.",
+   "mitigationGuidance": "1. **Replikation überwachen und als Ausgangslage festhalten**\n   - Replikationsfehler und Latenz täglich bzw. fortlaufend überwachen.\n   - Replikationsfehler als betriebliche Störungen mit Priorität behandeln, nicht als „Hintergrundrauschen“.\n\n2. **Grundlegende Abhängigkeiten in Ordnung bringen**\n   - Prüfen:\n     - DNS-Zustand und Funktion des DC-Locators.\n     - Zeitsynchronisierung (Kerberos-Abhängigkeit).\n     - Zuordnung von Standorten/Subnetzen sowie Zeitpläne und Kosten der Standortverbindungen.\n     - Firewall-Regeln für die Ports der Replikation.\n\n3. **Dauerhafte Fehler beheben**\n   - Mit den Ausgaben von repadmin die fehlerhaften Partner und Fehlercodes ermitteln.\n   - Korrigieren:\n     - Defekte sichere Kanäle.\n     - Veraltete DNS-Einträge.\n     - Falsch konfigurierte Standortverbindungen oder deaktivierte eingehende/ausgehende Replikation.\n\n4. **Lingering Objects und lange offline gewesene DCs richtig behandeln**\n   - War ein DC länger als die Tombstone-Lebensdauer offline, ihn nicht wieder einbinden, ohne die von Microsoft unterstützten Bereinigungsverfahren einzuhalten.\n   - Lingering Objects mit unterstützten Verfahren (repadmin und dokumentierte Anleitungen zur Bereinigung) entfernen und die Konsistenz wiederherstellen.\n\n5. **Metadatenbereinigung für außer Dienst gestellte DCs durchführen**\n   - Entfernte DCs aus den AD-DS-Metadaten bereinigen, um Replikations- und Locator-Probleme zu vermeiden.",
+   "tierImpact": "",
+   "details": [
+    "DC02: Replikationsfehler erkannt (Letzter Erfolg vor mehr als 12 Stunden.)."
+   ],
+   "mitigationSteps": "Die Replikationspartner der betroffenen Domänencontroller mit repadmin /showrepl prüfen. Verbindungs-, DNS- oder Authentifizierungsprobleme beheben und danach die Replikation erzwingen.",
+   "technicalBackground": "Active Directory beruht auf Multi-Master-Replikation. Dauerhafte Replikationsfehler führen zu abweichenden Verzeichnisdaten und betrieblicher Instabilität.",
+   "referenceUrl": "https://learn.microsoft.com/windows-server/identity/ad-ds/manage/replication/monitor-active-directory-replication",
+   "referenceSource": "learn.microsoft.com",
+   "additionalReferences": [
+    "https://learn.microsoft.com/windows-server/identity/ad-ds/manage/replication",
+    "https://learn.microsoft.com/troubleshoot/windows-server/active-directory/manually-remove-lingering-objects"
+   ],
+   "data": null
+  },
+  {
+   "id": "ACC001",
+   "title": "Inaktive Benutzerkonten",
+   "category": "Account Security",
+   "auditArea": "PG04",
+   "auditAreas": [
+    "PG04"
+   ],
+   "area": "authentication",
+   "package": "password-policy",
+   "tier": 0,
+   "severity": "High",
+   "outcome": "Warning",
+   "status": "open",
+   "tracking": null,
+   "trend": null,
+   "acceptedRisk": null,
+   "riskScore": 55,
+   "postureWeight": 8.7,
+   "affectedCount": 4,
+   "cvssScore": 8.7,
+   "cvssVector": "AV:N/AC:H/PR:N/UI:N/S:C/C:H/I:H/A:N",
+   "mitreAttackTechniques": [],
+   "cisControls": [
+    {
+     "safeguard": "5.3",
+     "control": 5,
+     "title": "Disable dormant accounts"
+    },
+    {
+     "safeguard": "5.1",
+     "control": 5,
+     "title": "Maintain an inventory of accounts"
+    }
+   ],
+   "summary": "4 aktivierte Benutzerkonten scheinen länger als 90 Tage inaktiv zu sein.",
+   "description": "Erkennt aktivierte Benutzerkonten, die sich in den letzten 90 Tagen nicht angemeldet haben.",
+   "extendedDescription": "Inaktive Benutzer- und Computerobjekte sind „verwaiste Prinzipale“, die über ihren vorgesehenen Lebenszyklus hinaus im Verzeichnis bleiben. Sie entstehen meist, weil Prozesse zur Deprovisionierung unvollständig sind (z. B. ausgeschiedene Mitarbeiter werden nicht deaktiviert), weil beim Neuaufsetzen von Geräten neue Computerobjekte entstehen, ohne die alten zu bereinigen, oder weil Dienst- und Anwendungsidentitäten aufgegeben werden.\n\n**Moderne Ausnutzungsmuster**\n- **Erstzugriff / Persistenz über vergessene Anmeldeinformationen:** Angreifer missbrauchen häufig ruhende Konten, deren Kennwörter schwach, geteilt, wiederverwendet oder nie rotiert sind. Einmal erlangt, werden sie zu **gültigen Konten** für Persistenz und laterale Bewegung.\n- **Rechteausweitung über verwaiste privilegierte Objekte:** Ruhende Konten, die weiter Mitglied privilegierter Gruppen (Tier 0/1) sind, können zu einer schnellen Kompromittierung der Domäne führen.\n- **Laterale Bewegung über verwaiste Computer:** Verwaiste Computerobjekte mit bekannten oder wiederherstellbaren lokalen Anmeldeinformationen (oder alten Dienstbindungen) lassen sich als Zwischenschritte nutzen, besonders wenn OU- und GPO-Bereiche breit gefasst sind.",
+   "detectionGuidance": "**Erforderliche Datenquellen**\n- LDAP: `lastLogonTimestamp`, `userAccountControl`, `pwdLastSet`, `whenCreated`, `whenChanged`, `distinguishedName`, `objectClass`\n- Domänenattribut: `msDS-LogonTimeSyncInterval` (zur Einordnung der Replikationsgranularität von `lastLogonTimestamp`)\n- Optional (höhere Genauigkeit): `lastLogon` je DC (nicht repliziert); Endpunkt-Telemetrie zur tatsächlichen Geräteaktivität\n\n**Wichtiger Hinweis**\n`lastLogonTimestamp` wird **repliziert**, aber absichtlich **nicht bei jeder Anmeldung aktualisiert**; es wird nur aktualisiert, wenn es älter als der Schwellenwert `msDS-LogonTimeSyncInterval` ist (üblicherweise ca. 9–14 Tage). Für **Veraltung** verwenden, nicht für die genaue letzte Nutzung.\n\n**LDAP-Filter (Beispiele)**\n- Inaktive aktivierte Benutzer (Beispielschwelle: 90 Tage; die FILETIME-Grenze clientseitig berechnen):\n  - `(objectCategory=person)(objectClass=user)(!(userAccountControl:1.2.840.113556.1.4.803:=2))`\n  - `lastLogonTimestamp` abrufen und mit der Grenze vergleichen.\n- Inaktive aktivierte Computer:\n  - `(objectCategory=computer)(!(userAccountControl:1.2.840.113556.1.4.803:=2))`\n  - `lastLogonTimestamp` abrufen und mit der Grenze vergleichen.\n\n**PowerShell (Modul ActiveDirectory)**\n```powershell\n# Users inactive > 90 days based on lastLogonTimestamp (replicated)\nSearch-ADAccount -UsersOnly -AccountInactive -TimeSpan 90.00:00:00 -ResultPageSize 2000 |\n  Where-Object {$_.Enabled -eq $true} |\n  Select-Object Name,SamAccountName,LastLogonDate,DistinguishedName\n\n# Computers inactive > 90 days\nSearch-ADAccount -ComputersOnly -AccountInactive -TimeSpan 90.00:00:00 -ResultPageSize 2000 |\n  Where-Object {$_.Enabled -eq $true} |\n  Select-Object Name,LastLogonDate,DistinguishedName\n\n# Optional: identify accounts with pwdLastSet = 0 (never set) for additional hygiene triage\nGet-ADUser -LDAPFilter \"(pwdLastSet=0)\" -Properties pwdLastSet,userAccountControl |\n  Select-Object Name,SamAccountName,Enabled,pwdLastSet,userAccountControl\n```\n\n**Erkennung der Tier-Auswirkung**\n- Ergebnisse abgleichen mit:\n  - Mitgliedschaft in Tier-0-Gruppen (z. B. Domänen-Admins, Organisations-Admins, Schema-Admins, Administratoren, ggf. Backup Operators)\n  - Admin-geschützten Konten (`adminCount=1`)\n  - Privilegierten OUs (OU Domain Controllers, Admin-OUs)",
+   "riskAndImpact": "- **Tier 0:** Verwaiste privilegierte Konten können sofort zur Kompromittierung der Gesamtstruktur führen (Missbrauch von Anmeldeinformationen, Persistenz).\n- **Tier 1:** Verwaiste Server-/Administratorkonten ermöglichen laterale Bewegung im Serverbestand und mögliche Eskalationspfade nach Tier 0.\n- **Tier 2:** Verwaiste Endbenutzeridentitäten werden häufig für Persistenz, das Umgehen von Phishing-Schutz und interne Aufklärung missbraucht.\n\nDie Auswirkungen auf den Betrieb sind unberechtigter Zugriff, unentdeckte Persistenz und ein größerer Schadensradius durch nicht gesteuerte Identitäten.",
+   "validationSteps": "- Die Erkennungsabfragen erneut ausführen; der sichere Zustand ist:\n  - Keine aktivierten Benutzer-/Computerkonten über der Inaktivitätsschwelle, außer dokumentierten Ausnahmen.\n  - Keine veralteten Konten mehr in privilegierten Gruppen der Tier-Ebenen 0/1.\n- Prüfen, dass die Quarantäne-OU wirksame Anmeldeverbote hat und keine delegierten Administrationswege bestehen.\n- Prüfen, dass die Richtlinie zur Rotation von Computerkennwörtern weiterhin durchgesetzt wird (Domänen-Sicherheitsoption).",
+   "mitigationGuidance": "**Schrittweise Behebung (empfohlene Reihenfolge)**\n1. **Verwaiste Prinzipale erfassen und einordnen:**\n   - Schwellenwerte für Inaktivität je Objekttyp festlegen: z. B. Benutzer 90 Tage, Computer 60–90 Tage (an HR-/IT-Prozesse und den Gerätelebenszyklus anpassen).\n   - Nach Tier-Auswirkung trennen: zuerst Tier 0, dann Tier 1, dann Tier 2.\n2. **Mit den Verantwortlichen abstimmen** (Fehlalarme minimieren):\n   - Ausnahmen wie Break-Glass-Konten, Kioskgeräte, saisonale Konten und Laborsysteme bestätigen.\n3. **Erst deaktivieren, dann löschen**:\n   - Inaktive Konten deaktivieren (Aufbewahrungsfrist, z. B. 30–90 Tage), bevor sie gelöscht werden, damit ein Zurückrollen möglich bleibt.\n   - Deaktivierte Objekte in eine **Quarantäne-OU** verschieben mit:\n     - Anmeldeverbot (interaktiv/Netzwerk), Delegierungsverbot, keine Änderung der Gruppenmitgliedschaften außer über einen kontrollierten Prozess.\n4. **Privilegierte Mitgliedschaften sofort entfernen** bei jedem verwaisten privilegierten Konto:\n   - Vor oder bei der Deaktivierung aus Tier-0-Gruppen und privilegierten Delegierungen entfernen.\n5. **Verwaiste Computer bereinigen**:\n   - Nicht mehr genutzte Computerobjekte deaktivieren und (nach der Aufbewahrungsfrist) entfernen.\n   - Wo Neuaufsetzen/Umbenennen üblich ist, eine Automatisierung für den Domänenbeitritt einführen, die doppelte oder verwaiste Computerobjekte verhindert.\n6. **Rotation der Computerkonto-Kennwörter durchsetzen**:\n   - Sicherstellen, dass die Domänenrichtlinie **Maximales Alter von Computerkonto-Kennwörtern** nicht deaktiviert ist und zur Richtlinie der Organisation passt (Standardverhalten ist die regelmäßige Rotation).\n7. **In den Betrieb überführen**:\n   - Monatliche Prüfung mit Ticket-Workflow oder automatische Deaktivierung nach Verifikation (z. B. Abgleich mit der CMDB).\n\n**Hinweise zu Rückbau und Kompatibilität**\n- Erweist sich ein verwaistes Konto später als legitim, aus der Quarantäne reaktivieren, wieder in die richtige OU legen und die **Anmeldeinformationen zurücksetzen** (und ggf. MFA).",
+   "tierImpact": "",
+   "details": [
+    "MSOL_77c1d002 letzte Anmeldung: 2025-09-24 20:28:56Z",
+    "legacyapp letzte Anmeldung: 2026-05-02 20:28:56Z",
+    "Administrator letzte Anmeldung: 2026-05-02 20:28:56Z"
+   ],
+   "mitigationSteps": "Nicht mehr benötigte Konten deaktivieren oder entfernen und inaktive Konten regelmäßig prüfen.",
+   "technicalBackground": "Ruhende Konten vergrößern die Angriffsfläche, weil sie bei Lebenszyklusprüfungen oft übersehen werden.",
+   "referenceUrl": "https://www.cisecurity.org/controls/account-monitoring-and-control",
+   "referenceSource": "cisecurity.org",
+   "additionalReferences": [
+    "https://learn.microsoft.com/en-us/services-hub/unified/health/remediation-steps-ad/regularly-check-for-and-remove-inactive-user-accounts-in-active-directory",
+    "https://learn.microsoft.com/en-us/windows/win32/adschema/a-lastlogontimestamp",
+    "https://learn.microsoft.com/en-us/windows/win32/adschema/a-msds-logontimesyncinterval",
+    "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-ada3/9663282b-c880-4061-ba8e-e8509c8aa336",
+    "https://attack.mitre.org/techniques/T1078/",
+    "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+   ],
+   "data": null
+  }
+ ]
+}

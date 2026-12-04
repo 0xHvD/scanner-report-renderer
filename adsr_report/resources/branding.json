@@ -1,0 +1,9 @@
+{
+  "description": "Branding of the Security-Scanner report (cover, closing page, footer). Edit to change the company data; the logo is rtec-logo.png next to this file.",
+  "product": "Security-Scanner",
+  "company": "r-tec IT Security GmbH",
+  "address": ["Hatzfelder Straße 165-167", "42281 Wuppertal"],
+  "phone": "+49 (0)202 21767 - 0",
+  "email": "info@r-tec.net",
+  "web": "www.r-tec.net"
+}

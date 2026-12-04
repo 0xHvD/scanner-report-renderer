@@ -1,0 +1,1775 @@
+{
+ "metadata": {
+  "schemaVersion": "4.0",
+  "documentKind": "findings",
+  "tool": {
+   "product": "r-tec Security Scanner",
+   "name": "AD-Security Scanner",
+   "version": "v0.9.0"
+  },
+  "reportTitle": "AD Security Advanced Check",
+  "profileTitle": "Advanced AD Security Check",
+  "profile": "advanced",
+  "language": "en",
+  "startedAt": "2026-12-02T15:06:35.0844025+00:00",
+  "completedAt": "2026-12-02T15:06:37.8430879+00:00",
+  "simulation": true,
+  "anonymized": false,
+  "target": {
+   "kind": "domain",
+   "name": "lab.local",
+   "displayName": "lab.local",
+   "domain": "lab.local",
+   "forest": "lab.local"
+  }
+ },
+ "managementSummary": {
+  "grade": "F",
+  "text": "The Active Directory environment is insufficiently protected. Urgent action is required. There are weaknesses through which an attacker with an ordinary user account can gain control of the domain. 13 of 13 audit areas contain unmet requirements, including 31 critical ones. Weakest: Service accounts (0) and Delegation (0). The attack path analysis shows 13 paths to Tier 0, 3 of them open to every account of the domain. The measures of the first phase of the action plan should be implemented immediately. 1 check was only partly assessed. 1 check could not be assessed (data not readable or not collected). 1 check concerns a component that is not present in the environment."
+ },
+ "rating": {
+  "score": 13,
+  "scoreLabel": "Sicherheitsindex",
+  "grade": "F",
+  "coverage": 99,
+  "counts": {
+   "total": 16,
+   "pass": 0,
+   "fail": 14,
+   "accepted": 0,
+   "manual": 0,
+   "notAssessable": 1,
+   "notApplicable": 1,
+   "manualReview": 9
+  },
+  "failBySeverity": {
+   "critical": 6,
+   "high": 4,
+   "medium": 4,
+   "low": 0,
+   "info": 0
+  },
+  "secondary": [
+   {
+    "key": "criticalFailures",
+    "label": "Kritische Befunde",
+    "value": 32
+   }
+  ]
+ },
+ "collection": {
+  "warnings": [],
+  "limitations": [
+   {
+    "key": "simulation",
+    "text": "Die Ergebnisse stammen aus der Simulation (Demodaten).",
+    "banner": "Simulation – Demodaten"
+   },
+   {
+    "key": "partialAssessment",
+    "text": "Teilweise bewertbar.",
+    "ids": [
+     "PC-INF-004"
+    ]
+   }
+  ]
+ },
+ "reportContent": {
+  "subject": "Active Directory Security",
+  "claim": "Know where your Active Directory stands",
+  "closing": "Your directory.",
+  "profile": "Advanced",
+  "badge": "Advanced Check",
+  "mode": "Simulation",
+  "filePrefix": "AD-Security-Scanner-Advanced",
+  "areasLead": "The Advanced check rates 13 audit areas with 160 automated checks. The index per audit area ranges from 0 to 100 and weights each check by its severity (CVSS).",
+  "planLead": "The open findings are grouped into work packages with a common cause and ordered in three phases: first the paths to domain takeover, then the attack surface, finally hardening and operations. The index after each package shows the effect (today 13).",
+  "manualReviewLead": "Concepts, processes and the installed patch level are not visible in the directory.",
+  "attackPaths": {
+   "title": "Attack paths to Tier 0",
+   "lead": "Shortest routes from accounts and groups outside Tier 0 to Tier 0 (domain admins, domain controllers and equivalent objects). Each step is a permission or membership an attacker can abuse.",
+   "target": "Tier 0",
+   "broadEntry": "every account of the domain",
+   "none": "The attack path analysis found no path to Tier 0.",
+   "notRun": "The attack path analysis is part of the advanced check."
+  },
+  "planTitle": "Maßnahmenplan",
+  "planTeaser": "Arbeitspakete",
+  "controlsLabel": "CIS Controls v8.1",
+  "noOpenItems": "Kein Check ist fehlgeschlagen.",
+  "unrated": {
+   "label": "nicht gewertet",
+   "tip": "Schwere und CVSS gelten nur für eine vollständige Bewertung."
+  },
+  "assessmentNotes": {
+   "partial": "nur teilweise bewertbar"
+  },
+  "method": {
+   "title": "How the AD security check is performed",
+   "steps": [
+    {
+     "title": "Preparation",
+     "text": "Domain, profile and reading account agreed; SOC informed"
+    },
+    {
+     "title": "Collection",
+     "text": "Read-only access to LDAP and SYSVOL, optionally the registry of DCs and CAs"
+    },
+    {
+     "title": "Analysis",
+     "text": "160 automated checks in 13 audit areas"
+    },
+    {
+     "title": "Rating",
+     "text": "CVSS weighted index per audit area and overall, attack paths to Tier 0"
+    },
+    {
+     "title": "Report",
+     "text": "Findings, action plan and manual review items"
+    }
+   ],
+   "scale": [
+    {
+     "status": "pass",
+     "label": "Erfüllt",
+     "text": "Erfüllt."
+    },
+    {
+     "status": "fail",
+     "label": "Nicht erfüllt",
+     "text": "Nicht erfüllt."
+    },
+    {
+     "status": "accepted",
+     "label": "Risiko akzeptiert",
+     "text": "Risiko akzeptiert."
+    },
+    {
+     "status": "manual",
+     "label": "Manuell prüfen",
+     "text": "Manuell prüfen."
+    },
+    {
+     "status": "notAssessable",
+     "label": "Nicht bewertbar",
+     "text": "Nicht bewertbar."
+    },
+    {
+     "status": "notApplicable",
+     "label": "Nicht zutreffend",
+     "text": "Nicht zutreffend."
+    }
+   ],
+   "notes": [
+    "The index (0–100) is computed from the assessed checks weighted by CVSS; an open critical finding caps the overall index. Grades: A ≥ 90, B ≥ 80, C ≥ 70, D ≥ 50, otherwise F.",
+    "Checks that are not assessable or not applicable do not count towards the index.",
+    "For partly assessed, not assessable and not applicable checks, severity and CVSS are not rated; they do not count as open findings by severity.",
+    "Concepts, processes and the installed patch level are not visible in the directory; they are listed as manual review items in each chapter."
+   ],
+   "identifiers": [
+    {
+     "id": "AEnnn",
+     "meaning": "Checks from the Risk Packs 1–10 and 91–99"
+    },
+    {
+     "id": "PC-xxx-nnn (for example PC-ACC, PC-PA, PC-KRB, PC-ADCS, PC-GPO, PC-TRUST, PC-OPS …)",
+     "meaning": "Checks from the Risk Packs 11–30 and the scanner's own checks, named by topic"
+    },
+    {
+     "id": "PC-GPB-1xx / 2xx / 3xx",
+     "meaning": "Comparison of the Group Policies with the Microsoft Security Baseline Windows Server 2022 (DC), the CIS Microsoft Windows Server 2022 Benchmark v3.0.0 (DC) and the CIS Microsoft Windows 11 Enterprise Benchmark v4.0.0"
+    },
+    {
+     "id": "CP-AD-nnn",
+     "meaning": "Checks from the Risk Packs 51–90"
+    },
+    {
+     "id": "ACCnnn, PAnnn, VAnnn, DCnnn, INFnnn",
+     "meaning": "Older identifiers from before the Risk Pack numbering (kept for comparability with earlier reports)"
+    },
+    {
+     "id": "PKI-ESCnn",
+     "meaning": "Abuse classes of AD Certificate Services (ESC10–ESC16)"
+    }
+   ],
+   "identifierNotes": [
+    "PC-GPB-1xx and PC-GPB-2xx compare the same Group Policy of the domain controllers with two baselines, the Microsoft Security Baseline and the CIS Benchmark. For some settings the two expect different values, for example for the account lockout threshold (Microsoft: 1 to 10 failed attempts, CIS: 1 to 5). A domain controller can then meet only one of the two, and the same setting can appear as a deviation in both findings. Such settings carry a note in the finding with the value of the other baseline. Which baseline is binding is for the organisation to decide."
+   ]
+  },
+  "statusLabels": {}
+ },
+ "areas": [
+  {
+   "id": "PG01",
+   "order": 1,
+   "title": "Domain, forest and trust configuration",
+   "shortTitle": "Domain & trusts",
+   "summary": "Functional levels as well as type and hardening of existing trusts",
+   "profiles": [
+    "basic",
+    "advanced"
+   ],
+   "status": "fail",
+   "score": 15,
+   "grade": "F",
+   "counts": {
+    "total": 4,
+    "pass": 0,
+    "fail": 4,
+    "accepted": 0,
+    "manual": 0,
+    "notAssessable": 0,
+    "notApplicable": 0,
+    "manualReview": 2
+   },
+   "itemIds": [
+    "PC-KRB-003",
+    "CP-AD-071",
+    "CP-AD-073",
+    "CP-AD-083"
+   ],
+   "openItemIds": [
+    "CP-AD-071",
+    "PC-KRB-003",
+    "CP-AD-073",
+    "CP-AD-083"
+   ],
+   "manualReview": [
+    {
+     "id": "PG01-MR-01",
+     "title": "Confirm the business need of every trust with the owner of the other side."
+    },
+    {
+     "id": "PG01-MR-02",
+     "title": "Check whether legacy systems block raising the functional level and agree a date."
+    }
+   ]
+  },
+  {
+   "id": "PG02",
+   "order": 2,
+   "title": "Password, account and fine-grained password policies",
+   "shortTitle": "Password policies",
+   "summary": "Policies for password quality and account lockout including fine-grained policies for special groups of accounts",
+   "profiles": [
+    "basic",
+    "advanced"
+   ],
+   "status": "fail",
+   "score": 8,
+   "grade": "F",
+   "counts": {
+    "total": 3,
+    "pass": 0,
+    "fail": 3,
+    "accepted": 0,
+    "manual": 0,
+    "notAssessable": 0,
+    "notApplicable": 0,
+    "manualReview": 2
+   },
+   "itemIds": [
+    "ACC002",
+    "ACC003",
+    "AE002"
+   ],
+   "openItemIds": [
+    "ACC002",
+    "ACC003",
+    "AE002"
+   ],
+   "manualReview": [
+    {
+     "id": "PG02-MR-01",
+     "title": "Compare the technical password policy with the written password policy of the organisation."
+    },
+    {
+     "id": "PG02-MR-02",
+     "title": "Clarify whether passwords are checked against breached passwords (for example Entra Password Protection on-premises)."
+    }
+   ]
+  },
+  {
+   "id": "PG06",
+   "order": 3,
+   "title": "Hardening, support and patch level of the domain controllers",
+   "shortTitle": "Domain controllers",
+   "summary": "Operating system and update level as well as baseline hardening of the domain controllers",
+   "profiles": [
+    "basic",
+    "advanced"
+   ],
+   "status": "fail",
+   "score": 9,
+   "grade": "F",
+   "counts": {
+    "total": 3,
+    "pass": 0,
+    "fail": 3,
+    "accepted": 0,
+    "manual": 0,
+    "notAssessable": 0,
+    "notApplicable": 0,
+    "manualReview": 2
+   },
+   "itemIds": [
+    "DC001",
+    "PC-GPO-003",
+    "PC-INF-004"
+   ],
+   "openItemIds": [
+    "PC-INF-004",
+    "PC-GPO-003",
+    "DC001"
+   ],
+   "manualReview": [
+    {
+     "id": "PG06-MR-01",
+     "title": "Compare the installed updates of the domain controllers with the current patch day (WSUS/Intune/ConfigMgr report): the directory holds no patch level."
+    },
+    {
+     "id": "PG06-MR-02",
+     "title": "Check that domain controllers run no other roles and applications (file server, print server, third-party agents)."
+    }
+   ]
+  },
+  {
+   "id": "PG08",
+   "order": 4,
+   "title": "Permissions on critical AD objects",
+   "shortTitle": "Object ACLs",
+   "summary": "Permission structures (ACLs) on security-critical objects including replication rights (DCSync among others)",
+   "profiles": [
+    "advanced"
+   ],
+   "status": "fail",
+   "score": 6,
+   "grade": "F",
+   "counts": {
+    "total": 4,
+    "pass": 0,
+    "fail": 3,
+    "accepted": 0,
+    "manual": 0,
+    "notAssessable": 0,
+    "notApplicable": 1,
+    "manualReview": 1
+   },
+   "itemIds": [
+    "AE005",
+    "CP-AD-081",
+    "CP-AD-054",
+    "CP-AD-127"
+   ],
+   "openItemIds": [
+    "CP-AD-054",
+    "CP-AD-081",
+    "AE005"
+   ],
+   "manualReview": [
+    {
+     "id": "PG08-MR-01",
+     "title": "Compare delegated permissions with a documented delegation model."
+    }
+   ]
+  },
+  {
+   "id": "PG12",
+   "order": 5,
+   "title": "Recoverability and protection of critical AD components",
+   "shortTitle": "Recoverability",
+   "summary": "Backup and recovery concept for domain controllers and the AD data",
+   "profiles": [
+    "advanced"
+   ],
+   "status": "fail",
+   "score": 41,
+   "grade": "F",
+   "counts": {
+    "total": 3,
+    "pass": 0,
+    "fail": 2,
+    "accepted": 0,
+    "manual": 0,
+    "notAssessable": 1,
+    "notApplicable": 0,
+    "manualReview": 2
+   },
+   "itemIds": [
+    "DC001",
+    "PC-OPS-001",
+    "CP-AD-080"
+   ],
+   "openItemIds": [
+    "PC-OPS-001",
+    "DC001"
+   ],
+   "manualReview": [
+    {
+     "id": "PG12-MR-01",
+     "title": "Read the written recovery concept (forest recovery) and the record of the last restore test."
+    },
+    {
+     "id": "PG12-MR-02",
+     "title": "Check that domain controller backups are kept offline or immutable and separate from the domain."
+    }
+   ]
+  }
+ ],
+ "actionPlan": {
+  "scoreNow": 13,
+  "note": "As long as critical findings are open, they cap the overall index. The overall index therefore rises only when all critical findings are fixed; until then work packages can show no change of the index (for example \"49 → 49\") although they remove risks.",
+  "phases": [
+   {
+    "number": 1,
+    "title": "Now: close the paths to domain takeover",
+    "when": "this week",
+    "scoreAfter": 41,
+    "packages": [
+     {
+      "id": "tier0-acl",
+      "title": "Remove unexpected control over Tier 0 objects",
+      "goal": "Permissions on the domain root, AdminSDHolder, domain controllers, OUs and key containers are the shortest path to Domain Admin. Remove every entry that is not an administrator or a system account, and fix the inheritance that brought it back.",
+      "owner": "Active Directory team",
+      "effort": "medium",
+      "fail": 2,
+      "objects": 41,
+      "scoreBefore": 19,
+      "scoreAfter": 27,
+      "itemIds": [
+       "CP-AD-054",
+       "CP-AD-081"
+      ]
+     }
+    ]
+   },
+   {
+    "number": 2,
+    "title": "Next: shrink the attack surface",
+    "when": "next weeks",
+    "scoreAfter": 69,
+    "packages": [
+     {
+      "id": "kerberos",
+      "title": "Kerberos delegation and roastable accounts",
+      "goal": "Service accounts with weak passwords, old encryption or broad delegation can be cracked or abused offline. Move them to group managed service accounts, enable AES, narrow delegation and rotate the krbtgt password. Where a finding concerns the Microsoft Entra Kerberos object (AzureADKerberos, cloud Kerberos trust), for example in CP-AD-116 or PC-KRB-003, the object is expected and is not removed: rotate its key regularly with Set-AzureADKerberosServer -RotateServerKey.",
+      "owner": "Active Directory team",
+      "effort": "medium",
+      "fail": 3,
+      "objects": 19,
+      "scoreBefore": 48,
+      "scoreAfter": 49,
+      "itemIds": [
+       "PC-KRB-003",
+       "AE005",
+       "AE002"
+      ]
+     },
+     {
+      "id": "trusts",
+      "title": "Secure the trusts and migration leftovers",
+      "goal": "A weak trust or a leftover sIDHistory lets an attacker in another domain act as an administrator here. Enable SID filtering, remove unused trusts and clean up old SIDs. Where a finding concerns the trust to kerberos.microsoftonline.com (Microsoft Entra Kerberos), for example in PC-TRUST-002, it is expected and is not removed: rotate the key of Microsoft Entra Kerberos regularly with Set-AzureADKerberosServer -RotateServerKey.",
+      "owner": "Active Directory team",
+      "effort": "medium",
+      "fail": 1,
+      "objects": 11,
+      "scoreBefore": 49,
+      "scoreAfter": 49,
+      "itemIds": [
+       "CP-AD-083"
+      ]
+     },
+     {
+      "id": "legacy-protocols",
+      "title": "Switch off legacy protocols",
+      "goal": "Unsigned LDAP and SMB, NTLM, LLMNR and anonymous access make relay and credential-theft attacks work. Audit first, then enforce signing and restrict NTLM.",
+      "owner": "Server and network team",
+      "effort": "project",
+      "fail": 1,
+      "objects": 40,
+      "scoreBefore": 49,
+      "scoreAfter": 49,
+      "itemIds": [
+       "PC-INF-004"
+      ]
+     }
+    ]
+   },
+   {
+    "number": 3,
+    "title": "Then: harden, operate and tidy up",
+    "when": "this quarter",
+    "scoreAfter": 100,
+    "packages": [
+     {
+      "id": "password-policy",
+      "title": "Password and account hygiene",
+      "goal": "Align the domain password policy with long passwords (at least 14 characters) without time-based forced changes, and change passwords when there is a reason, for example a suspected compromise. Set the account lockout policy, provide MFA or passwordless sign-in and a password manager for administrators, and clean up accounts that are marked 'password never expires', need no password or are not used.",
+      "owner": "Active Directory team",
+      "effort": "quick",
+      "fail": 2,
+      "objects": 29,
+      "scoreBefore": 69,
+      "scoreAfter": 69,
+      "itemIds": [
+       "ACC002",
+       "ACC003"
+      ]
+     },
+     {
+      "id": "domain-settings",
+      "title": "Domain-wide settings",
+      "goal": "Small switches with a large effect: MachineAccountQuota, default containers, Kerberos ticket lifetimes and armoring, time synchronization, Recycle Bin and tombstone lifetime.",
+      "owner": "Active Directory team",
+      "effort": "quick",
+      "fail": 2,
+      "objects": 19,
+      "scoreBefore": 69,
+      "scoreAfter": 69,
+      "itemIds": [
+       "CP-AD-071",
+       "CP-AD-073"
+      ]
+     },
+     {
+      "id": "logging",
+      "title": "Make attacks visible: audit and logging",
+      "goal": "Without audit policy and change auditing on Tier 0 objects and DNS, an attack on the directory leaves no trace to detect. Enable the audit categories and forward the events.",
+      "owner": "Security operations",
+      "effort": "medium",
+      "fail": 1,
+      "objects": 17,
+      "scoreBefore": 69,
+      "scoreAfter": 69,
+      "itemIds": [
+       "PC-GPO-003"
+      ]
+     },
+     {
+      "id": "ad-operations",
+      "title": "Recovery and directory operations",
+      "goal": "Test the forest recovery plan, back up every site, keep replication healthy and remove duplicate objects.",
+      "owner": "Active Directory team",
+      "effort": "medium",
+      "fail": 2,
+      "objects": 10,
+      "scoreBefore": 90,
+      "scoreAfter": 92,
+      "itemIds": [
+       "PC-OPS-001",
+       "DC001"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "notes": [],
+ "items": [
+  {
+   "id": "DC001",
+   "kind": "check",
+   "title": "Domain Controller Replication Status",
+   "area": "PG06",
+   "areas": [
+    "PG06",
+    "PG12"
+   ],
+   "severity": "Medium",
+   "status": "Warning",
+   "displayStatus": "fail",
+   "summary": "Replication issues found on 1 of 2 domain controllers.",
+   "description": "Ensures that Active Directory replication has no outstanding errors.",
+   "recommendation": "Review the replication partners for affected domain controllers using repadmin /showrepl. Resolve connectivity, DNS, or authentication issues, then force replication.",
+   "controls": [],
+   "check": {
+    "category": "Domain Controller Health",
+    "tier": 0,
+    "package": "ad-operations",
+    "assessment": "complete",
+    "riskAndImpact": "- **Security impact:** Delayed or failed propagation of disablement and privilege revocation; inconsistent policy and group state.\n- **Tier 0 impact:** Weakens incident containment and identity integrity across the forest.\n- **Business impact:** Authentication disruptions, inconsistent access control, recovery complications.",
+    "collectionNote": "",
+    "details": [
+     "DC02: replication error detected (Last success over 12 hours ago.)."
+    ],
+    "table": null,
+    "mitreAttackTechniques": [],
+    "cvssScore": 5.0,
+    "cvssVector": "AV:N/AC:H/PR:H/UI:N/S:U/C:N/I:L/A:H",
+    "riskScore": 70,
+    "affectedCount": 1,
+    "postureWeight": 5.0,
+    "cisControls": [],
+    "trend": null,
+    "acceptedRisk": null,
+    "data": null,
+    "extendedDescription": "Replication health is a security and resilience control. Replication failures can:\n- Prevent security group membership changes and account disablements from propagating.\n- Create inconsistent authentication behavior across sites.\n- Enable persistence when a compromised object state remains on an isolated DC.\n- Produce lingering objects and directory inconsistencies that complicate recovery.\n\nAdversaries may exploit operational replication weaknesses indirectly—by targeting isolated sites, delayed replication, or outdated DCs to increase dwell time and evade containment actions.",
+    "detectionGuidance": "**Required data sources**\n- Replication status from each DC (repadmin output or equivalent APIs).\n- Replication-related event logs.\n- Metadata on replication partners and failures.\n\n**Primary health checks**\n- Command:\n```powershell\nrepadmin /replsummary\nrepadmin /showrepl\n```\n- PowerShell:\n```powershell\nGet-ADReplicationFailure -Scope Forest\nGet-ADReplicationPartnerMetadata -Target (Get-ADDomain).DNSRoot -Scope Domain\n```\n\n**Lingering object risk detection**\n- Identify DCs offline longer than tombstone lifetime and validate whether they were brought back incorrectly.\n- Detect signs of lingering objects via replication errors and administrative tooling outcomes.\n\n**Detection caveats**\n- Transient failures (e.g., network outage) should be distinguished from persistent configuration issues (e.g., DNS misconfig, site link schedule errors).\n- Replication issues in Tier 0 are always treated as high impact due to security control propagation requirements.",
+    "validationSteps": "- Confirm replication is healthy:\n```powershell\nrepadmin /replsummary\n```\nExpected: zero or near-zero failures and acceptable deltas per design.\n\n- Confirm no lingering objects remain (as applicable) using Microsoft-supported cleanup workflows and verification steps.",
+    "mitigationGuidance": "1. **Baseline and monitor replication**\n   - Establish daily/continuous monitoring for replication failures and latency.\n   - Treat replication failures as operational severity events, not “background noise.”\n\n2. **Remediate foundational dependencies**\n   - Validate:\n     - DNS health and DC locator functionality.\n     - Time synchronization (Kerberos dependencies).\n     - Site/subnet mappings and site link schedules/costs.\n     - Firewall rules for replication-related ports.\n\n3. **Resolve persistent failures**\n   - Use repadmin outputs to identify failing partners and error codes.\n   - Correct:\n     - Broken secure channels.\n     - Stale DNS records.\n     - Misconfigured site links or disabled inbound/outbound replication.\n\n4. **Handle lingering objects and long-offline DCs correctly**\n   - If a DC has been offline beyond tombstone lifetime, do not reintroduce it without following Microsoft-supported cleanup procedures.\n   - Use supported approaches (repadmin and documented cleanup guidance) to remove lingering objects and restore consistency.\n\n5. **Perform metadata cleanup for decommissioned DCs**\n   - Ensure removed DCs are cleaned from AD DS metadata to prevent replication and locator issues.",
+    "tierImpact": "",
+    "technicalBackground": "Active Directory relies on multi-master replication. Persistent replication failures lead to divergent directory data and operational instability.",
+    "referenceUrl": "https://learn.microsoft.com/windows-server/identity/ad-ds/manage/replication/monitor-active-directory-replication",
+    "referenceSource": "learn.microsoft.com",
+    "additionalReferences": [
+     "https://learn.microsoft.com/windows-server/identity/ad-ds/manage/replication",
+     "https://learn.microsoft.com/troubleshoot/windows-server/active-directory/manually-remove-lingering-objects"
+    ],
+    "riskArea": "operations",
+    "tracking": {
+     "status": "open"
+    }
+   }
+  },
+  {
+   "id": "ACC002",
+   "kind": "check",
+   "title": "Accounts with passwords that never expire",
+   "area": "PG02",
+   "areas": [
+    "PG02"
+   ],
+   "severity": "High",
+   "status": "Fail",
+   "displayStatus": "fail",
+   "summary": "13 enabled accounts have a password that never expires (including the Microsoft Entra Connect account MSOL_4f2a91c3, MSOL_77c1d002).",
+   "description": "Identifies accounts configured with the password never expires flag.",
+   "recommendation": "Re-enable password expiry for user accounts or migrate them to managed service accounts. For service accounts that cannot rotate passwords automatically, implement regular manual rotation.\n\nThe Entra Connect account and the Connect server need far-reaching rights and belong to Tier 0. Restrict the rights to what is necessary, rotate the password with the Entra Connect cmdlets, restrict the sign-in locations and monitor the usage. The recommendation to enable expiry or to move to a managed service account does not apply to the Entra Connect account MSOL_4f2a91c3, MSOL_77c1d002: its password is managed by Microsoft Entra Connect.\n\nSee also PC-PA-101 (only privileged accounts with a password that never expires).",
+   "controls": [
+    "5.2 Use unique passwords"
+   ],
+   "check": {
+    "category": "Account Security",
+    "tier": 0,
+    "package": "password-policy",
+    "assessment": "complete",
+    "riskAndImpact": "The account flag “password never expires” (DONT_EXPIRE_PASSWORD) takes an account out of password rotation. A password that was stolen or guessed once therefore stays valid for good. **Tier 0:** For privileged accounts a very likely path to the compromise of the domain/forest. **Tier 1:** Persistent access to servers, often the trigger for credential dumping and for escalation paths. **Tier 2:** Persistence in the user population, greater damage from phishing and password spraying.",
+    "collectionNote": "",
+    "details": [
+     "Administrator (user account)",
+     "bob (user account)",
+     "breakglass01 (user account)",
+     "delegsvc (service account)",
+     "legacyapp (service account)"
+    ],
+    "table": {
+     "columns": [
+      "Account",
+      "Account type",
+      "Audit area",
+      "Status"
+     ],
+     "rows": [
+      [
+       "Administrator",
+       "user account",
+       "PG02",
+       "Enabled"
+      ],
+      [
+       "bob",
+       "user account",
+       "PG02",
+       "Enabled"
+      ],
+      [
+       "breakglass01",
+       "user account",
+       "PG02",
+       "Enabled"
+      ],
+      [
+       "delegsvc",
+       "service account",
+       "PG02",
+       "Enabled"
+      ],
+      [
+       "legacyapp",
+       "service account",
+       "PG02",
+       "Enabled"
+      ]
+     ]
+    },
+    "mitreAttackTechniques": [],
+    "cvssScore": 8.2,
+    "cvssVector": "AV:N/AC:H/PR:L/UI:N/S:C/C:H/I:H/A:N",
+    "riskScore": 75,
+    "affectedCount": 13,
+    "postureWeight": 8.2,
+    "cisControls": [
+     {
+      "safeguard": "5.2",
+      "control": 5,
+      "title": "Use unique passwords"
+     }
+    ],
+    "trend": null,
+    "acceptedRisk": null,
+    "data": null,
+    "extendedDescription": "Accounts with “Password never expires” are configured with the `DONT_EXPIRE_PASSWORD` flag in `userAccountControl`. This is common for legacy service accounts, scheduled task identities, and administrative convenience. In modern threat models, indefinite password lifetime materially increases risk because:\n- Passwords are more likely to be reused, shared, or stored in scripts/config files.\n- Any credential compromise provides **long-lived persistence** until discovered and rotated.\n- Long-lived passwords are disproportionately targeted for offline cracking (e.g., when hashes are obtained).\n\n**Modern exploitation patterns**\n- **Credential access → persistence:** Attackers obtaining the password or NT hash retain access indefinitely.\n- **Account manipulation:** Adversaries may enable the flag to preserve compromised access and bypass rotation policies.",
+    "detectionGuidance": "**Required data sources**\n- LDAP: `userAccountControl`, `pwdLastSet`, `msDS-UserPasswordExpiryTimeComputed` (optional), `servicePrincipalName`, `memberOf`, `adminCount`\n- Optional: Security event logs on DCs for account changes (e.g., Event ID 4738 “A user account was changed”)\n\n**LDAP filter**\n- `DONT_EXPIRE_PASSWORD` set:\n  - `(objectCategory=person)(objectClass=user)(userAccountControl:1.2.840.113556.1.4.803:=65536)`\n\n**PowerShell**\n```powershell\n# Users with \"Password never expires\"\nGet-ADUser -LDAPFilter \"(userAccountControl:1.2.840.113556.1.4.803:=65536)\" `\n  -Properties userAccountControl,pwdLastSet,servicePrincipalName,memberOf,adminCount |\n  Select-Object Name,SamAccountName,Enabled,pwdLastSet,servicePrincipalName,adminCount\n\n# Prioritize service accounts (have SPN) and privileged accounts (adminCount=1 or Tier0 group membership)\n```\n\n**Detection caveats**\n- Some “break-glass” accounts may be configured intentionally; these must be rare, tightly controlled (MFA where possible), and monitored.\n- Managed service accounts (gMSA) are preferred because they rotate automatically; do not treat gMSA as equivalent to static “never expires” passwords.",
+    "validationSteps": "- Re-run the LDAP/PowerShell query; secure state is:\n  - No Tier 0/1 human accounts have `DONT_EXPIRE_PASSWORD` set.\n  - Static service accounts have been migrated to gMSA/MSA wherever feasible.\n  - Any remaining exceptions are documented, vaulted, and monitored with change auditing.",
+    "mitigationGuidance": "**Step-by-step remediation**\n1. **Categorize accounts** with the flag:\n   - Human admin accounts (Tier 0/1) — treat as highest priority.\n   - Service accounts with SPNs.\n   - Application/service identities without SPNs.\n2. **Migrate service accounts to managed identities where possible**:\n   - For Windows services, scheduled tasks, IIS app pools: migrate to **gMSA** (preferred) or standalone MSA where applicable.\n3. **For accounts that must remain user accounts (exception-based)**:\n   - Enforce strong, random, high-entropy passwords (length typically ≥ 30 chars for non-human accounts).\n   - Store secrets in an approved vault and restrict retrieval to Tier-appropriate admins.\n   - Apply “Account is sensitive and cannot be delegated” when appropriate.\n4. **Remove the flag** (`DONT_EXPIRE_PASSWORD`) and align to password policy:\n   - If policy uses expiration: set a suitable maximum age for human accounts; for non-human accounts, prefer gMSA.\n5. **Credential rotation sequencing**:\n   - For each service: test the change in non-production, deploy, then rotate the credential after successful cutover.\n6. **Monitoring**:\n   - Enable auditing for account change events and alert on adding/removing `DONT_EXPIRE_PASSWORD`.\n\n**Rollback**\n- If service disruption occurs, revert the service identity (temporarily), restore previous credentials from vault, and re-plan migration to gMSA.",
+    "tierImpact": "",
+    "technicalBackground": "Passwords that never expire become susceptible to brute-force and credential stuffing attacks over time.",
+    "referenceUrl": "https://learn.microsoft.com/windows/security/identity-protection/kerberos/validate-kerberos-overview",
+    "referenceSource": "learn.microsoft.com",
+    "additionalReferences": [
+     "https://learn.microsoft.com/en-us/windows/win32/adschema/a-useraccountcontrol",
+     "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/password-policy",
+     "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-service-accounts",
+     "https://learn.microsoft.com/windows-server/identity/ad-ds/manage/group-managed-service-accounts/group-managed-service-accounts/manage-group-managed-service-accounts",
+     "https://attack.mitre.org/techniques/T1098/"
+    ],
+    "riskArea": "authentication",
+    "tracking": {
+     "status": "open"
+    }
+   }
+  },
+  {
+   "id": "ACC003",
+   "kind": "check",
+   "title": "Password Not Required",
+   "area": "PG02",
+   "areas": [
+    "PG02"
+   ],
+   "severity": "Critical",
+   "status": "Warning",
+   "displayStatus": "fail",
+   "summary": "Service accounts exist that do not require passwords.",
+   "description": "Detects enabled accounts configured with the 'password not required' flag.",
+   "recommendation": "Force password requirements on all interactive accounts. For service principals, convert them to managed service accounts or rotate credentials regularly.\n\nSee also CP-AD-129 (only pre-created computer accounts that never signed in).",
+   "controls": [
+    "5.2 Use unique passwords"
+   ],
+   "check": {
+    "category": "Account Security",
+    "tier": 0,
+    "package": "password-policy",
+    "assessment": "complete",
+    "riskAndImpact": "The flag PASSWD_NOTREQD allows setting no or an empty password for an account and thereby bypassing the password policy.\n\n- **Tier 0/1:** If present on privileged identities, risk is critical (credentialless or weak-credential accounts become immediate compromise).\n- **Tier 2:** Enables persistence and makes password hygiene auditing unreliable.\n- **Business impact:** Unauthorized access, easy compromise via password spraying, increased support burden and audit findings.",
+    "collectionNote": "",
+    "details": [
+     "legacyapp (service account)"
+    ],
+    "table": null,
+    "mitreAttackTechniques": [],
+    "cvssScore": 9.1,
+    "cvssVector": "AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+    "riskScore": 70,
+    "affectedCount": 1,
+    "postureWeight": 9.1,
+    "cisControls": [
+     {
+      "safeguard": "5.2",
+      "control": 5,
+      "title": "Use unique passwords"
+     }
+    ],
+    "trend": null,
+    "acceptedRisk": null,
+    "data": null,
+    "extendedDescription": "Accounts configured with `PASSWD_NOTREQD` in `userAccountControl` indicate that a password is not required for that account. This may occur via legacy provisioning tools, bulk imports, or misconfigured automation. While domain password policy typically prevents truly blank domain passwords, the presence of this flag correlates strongly with unsafe provisioning, accidental enablement, and weak credential hygiene.\n\nAdditionally, endpoint policies that allow blank local passwords to be used remotely materially increase lateral movement risk when local accounts exist with blank passwords.\n\n**Modern exploitation patterns**\n- **Valid Accounts / opportunistic access:** Attackers can compromise weakly provisioned accounts quickly.\n- **Account manipulation:** Adversaries may set the flag during provisioning/backdoor creation to avoid password requirements.\n- **Lateral movement using blank local passwords** (where local policy permits remote logon).",
+    "detectionGuidance": "**Required data sources**\n- LDAP: `userAccountControl`, `pwdLastSet`, `whenCreated`, `memberOf`, `adminCount`\n- GPO/Security Options on endpoints/servers: `Accounts: Limit local account use of blank passwords to console logon only`\n  - Registry: `HKLM\\SYSTEM\\CurrentControlSet\\Control\\Lsa\\LimitBlankPasswordUse`\n\n**LDAP filter**\n- `(objectCategory=person)(objectClass=user)(userAccountControl:1.2.840.113556.1.4.803:=32)`\n\n**PowerShell**\n```powershell\n# Accounts with PASSWD_NOTREQD\nGet-ADUser -LDAPFilter \"(userAccountControl:1.2.840.113556.1.4.803:=32)\" `\n  -Properties userAccountControl,pwdLastSet,whenCreated,memberOf,adminCount |\n  Select-Object Name,SamAccountName,Enabled,pwdLastSet,whenCreated,adminCount\n\n# Triage for highest risk: enabled + privileged\n# - Enabled accounts\n# - adminCount=1\n# - memberOf includes Tier0 groups\n```\n\n**Endpoint policy verification (GPO)**\n- Ensure domain GPO enforces:\n  - `Accounts: Limit local account use of blank passwords to console logon only` = **Enabled**\n- Registry validation:\n```powershell\nGet-ItemProperty -Path \"HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Lsa\" -Name LimitBlankPasswordUse\n```\n\n**Detection caveats**\n- Trust objects and certain special principals behave differently; do not treat trust accounts as user accounts for this flag without verifying objectClass/category and purpose.",
+    "validationSteps": "- Secure state:\n  - Zero enabled accounts with `PASSWD_NOTREQD` unless documented, time-bound exception.\n  - Endpoint security option for blank password use is enforced (Enabled).\n- Re-run LDAP and registry/GPO checks to confirm.",
+    "mitigationGuidance": "**Step-by-step remediation**\n1. **Immediate containment**\n   - Disable any enabled `PASSWD_NOTREQD` account not explicitly required.\n   - For privileged accounts, remove from privileged groups before disable if compromise is suspected.\n2. **Correct provisioning**\n   - For legitimate accounts: set a strong password, then clear the flag.\n   - Prefer modern provisioning methods and enforce policy-based validation in the join/provision pipeline.\n3. **Clear the flag**\n   - Use ADUC (Account tab) or PowerShell to remove the flag via `Set-ADAccountControl` (preferred) or by updating `userAccountControl` safely.\n4. **Enforce endpoint policy**\n   - Ensure `Accounts: Limit local account use of blank passwords to console logon only` is **Enabled** across all tiers, especially Tier 0/1 systems.\n5. **Prevent recurrence**\n   - Monitor account change events (DC Security logs) for modifications to `userAccountControl` and alert on enabling password-not-required related flags.\n\n**Rollback**\n- If clearing the flag causes operational issues for a legacy process, disable the legacy provisioning path and redesign the process; do not re-enable password-not-required on production identities as a “fix”.",
+    "tierImpact": "",
+    "technicalBackground": "Accounts that do not require passwords can be abused without authentication, enabling trivial privilege escalation.",
+    "referenceUrl": "https://learn.microsoft.com/windows/security/threat-protection/security-policy-settings/accounts-domain-member-passwords-must-meet-complexity-requirements",
+    "referenceSource": "learn.microsoft.com",
+    "additionalReferences": [
+     "https://learn.microsoft.com/en-us/windows/win32/adschema/a-useraccountcontrol",
+     "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/accounts-limit-local-account-use-of-blank-passwords-to-console-logon-only",
+     "https://attack.mitre.org/techniques/T1078/",
+     "https://attack.mitre.org/techniques/T1098/"
+    ],
+    "riskArea": "authentication",
+    "tracking": {
+     "status": "open"
+    }
+   }
+  },
+  {
+   "id": "AE002",
+   "kind": "check",
+   "title": "AS-REP Roastable Accounts (Kerberos Pre-authentication Disabled)",
+   "area": "PG02",
+   "areas": [
+    "PG02"
+   ],
+   "severity": "Critical",
+   "status": "Warning",
+   "displayStatus": "fail",
+   "summary": "1 AS-REP roastable accounts found.",
+   "description": "Flags accounts that disable Kerberos pre-authentication (DONT_REQ_PREAUTH) and are susceptible to AS-REP roasting.",
+   "recommendation": "Enable Kerberos pre-authentication on all accounts, rotate credentials for impacted principals, and migrate service automation to gMSA. Restrict privileged accounts to Protected Users / smart-card enforced policies.",
+   "controls": [
+    "5.2 Use unique passwords",
+    "4.1 Maintain a secure configuration process"
+   ],
+   "check": {
+    "category": "Account Security",
+    "tier": 0,
+    "package": "kerberos",
+    "assessment": "complete",
+    "riskAndImpact": "Without Kerberos pre-authentication anyone can request an encrypted ticket for the account without signing in and crack its password offline.\n\n- **Security impact:** Offline password cracking, leading to account compromise.\n- **Tier implications:**\n  - **Tier 0:** If enabled on privileged accounts, this can be a direct escalator to forest compromise.\n  - **Tier 1/2:** Enables lateral movement and can become Tier 0 compromise via credential reuse, delegation abuse, or ACL control paths.\n- **Business impact:** Compromise of service accounts, data access, privilege escalation, and persistence.",
+    "collectionNote": "",
+    "details": [
+     "legacyapp (groups: Domain Users) [password never expires]"
+    ],
+    "table": null,
+    "mitreAttackTechniques": [
+     "T1558.004",
+     "T1558"
+    ],
+    "cvssScore": 9.0,
+    "cvssVector": "AV:N/AC:H/PR:N/UI:N/S:C/C:H/I:H/A:H",
+    "riskScore": 70,
+    "affectedCount": 1,
+    "postureWeight": 9.0,
+    "cisControls": [
+     {
+      "safeguard": "5.2",
+      "control": 5,
+      "title": "Use unique passwords"
+     },
+     {
+      "safeguard": "4.1",
+      "control": 4,
+      "title": "Maintain a secure configuration process"
+     }
+    ],
+    "trend": null,
+    "acceptedRisk": null,
+    "data": null,
+    "extendedDescription": "Accounts with Kerberos pre-authentication disabled can be abused to obtain an AS-REP response containing encrypted key material without proving knowledge of the account secret. An attacker can request AS-REPs for such users and perform offline password guessing. This is commonly called AS-REP roasting.\n\nTypical root causes:\n- Misconfiguration on legacy or special-purpose accounts (often service/automation accounts).\n- Incorrect attempts to 'fix' Kerberos compatibility issues.\n- Poor privilege hygiene: pre-auth disabled on privileged accounts or accounts with Tier 0 adjacency.",
+    "detectionGuidance": "Required directory attributes/data:\n- userAccountControl (flag DONT_REQ_PREAUTH)\n- DoesNotRequirePreAuth (PowerShell-friendly view for user objects)\n- Tier classification and privileged group membership\n\nLDAP filter:\n(&(objectCategory=person)(objectClass=user)(userAccountControl:1.2.840.113556.1.4.803:=4194304))\n\nNote: 4194304 = DONT_REQ_PREAUTH flag",
+    "validationSteps": "1. Enumerate all accounts with pre-auth disabled\n2. Classify by function, Tier impact, and privileges\n3. Re-run directory query to confirm no accounts remain with DONT_REQ_PREAUTH except documented exceptions\n4. Validate authentication success for affected services\n5. Monitor DC Security logs for abnormal Kerberos activity and repeated pre-auth failures (Event ID 4771)",
+    "mitigationGuidance": "1) **Identify and classify**\n- Enumerate all accounts with pre-auth disabled.\n- Classify by function, Tier impact, and privileges.\n\n2) **Re-enable Kerberos pre-authentication**\n- Remove `DONT_REQ_PREAUTH` by clearing the “Do not require Kerberos preauthentication” option.\n- Prefer PowerShell for repeatable remediation:\n```powershell\n# Clear the DoesNotRequirePreAuth flag\nSet-ADAccountControl -Identity <SamAccountName> -DoesNotRequirePreAuth $false\n```\n\n3) **Rotate credentials**\n- Force password reset for every remediated account (assume prior AS-REP could have been captured historically).\n- If service accounts are involved, coordinate with service owners, update service configurations, and validate.\n\n4) **Migrate automation to gMSA where feasible**\n- Replace user-based service accounts with gMSA to eliminate static passwords.\n\n5) **Harden privileged/Tier 0 accounts**\n- Prohibit pre-auth disablement on all Tier 0 and privileged accounts by process and monitoring controls.\n- Consider Protected Users group where feasible (after compatibility validation).",
+    "tierImpact": "",
+    "technicalBackground": "Accounts where Kerberos pre-authentication is disabled respond to AS-REQs with encrypted material without first validating the requester. Attackers can request AS-REPs for such accounts and perform offline password cracking (AS-REP roasting).",
+    "referenceUrl": "https://learn.microsoft.com/windows/security/threat-protection/security-policy-settings/accounts-kerberos-preauthentication",
+    "referenceSource": "learn.microsoft.com",
+    "additionalReferences": [
+     "https://attack.mitre.org/techniques/T1558/004/",
+     "https://learn.microsoft.com/openspecs/windows_protocols/ms-kile/4ce3ddc0-aaaa-4a1b-b48b-62a07e906926",
+     "https://learn.microsoft.com/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4771",
+     "https://learn.microsoft.com/windows-server/security/windows-authentication/how-to-configure-protected-accounts"
+    ],
+    "riskArea": "authentication",
+    "tracking": {
+     "status": "open"
+    }
+   }
+  },
+  {
+   "id": "AE005",
+   "kind": "check",
+   "title": "Shadow Credentials (msDS-KeyCredentialLink)",
+   "area": "PG08",
+   "areas": [
+    "PG08"
+   ],
+   "severity": "Critical",
+   "status": "Warning",
+   "displayStatus": "fail",
+   "summary": "1 accounts contain shadow credential material in msDS-KeyCredentialLink.",
+   "description": "Flags accounts that have key material stored in msDS-KeyCredentialLink, which can be abused for stealthy persistence if unauthorized.",
+   "recommendation": "Review each account with msDS-KeyCredentialLink entries to confirm legitimate usage (e.g., hybrid key trust with Microsoft Entra ID). Remove unauthorized entries and restrict WriteProperty rights on msDS-KeyCredentialLink to Tier 0 administrators.",
+   "controls": [
+    "6.8 Define and maintain role-based access control"
+   ],
+   "check": {
+    "category": "Account Security",
+    "tier": 0,
+    "package": "kerberos",
+    "assessment": "complete",
+    "riskAndImpact": "With shadow credentials an attacker with write access to msDS-KeyCredentialLink stores a key of their own and signs in as the account with it, without knowing or changing its password.\n\n- **Security impact:** Stealth persistence; password-independent authentication; potential bypass of password rotation controls.\n- **Tier implications:**\n  - **Tier 0:** If `msDS-KeyCredentialLink` is abused on Domain Admins/Enterprise Admins/DC computer objects, this can enable forest compromise persistence.\n  - **Tier 1/2:** Enables durable persistence and lateral movement; can be chained into Tier 0.\n- **Business impact:** Long-term undetected access, incident response complexity, identity compromise.",
+    "collectionNote": "",
+    "details": [
+     "shadowadmin – msDS-KeyCredentialLink present"
+    ],
+    "table": null,
+    "mitreAttackTechniques": [
+     "T1098"
+    ],
+    "cvssScore": 9.9,
+    "cvssVector": "AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H",
+    "riskScore": 80,
+    "affectedCount": 1,
+    "postureWeight": 9.9,
+    "cisControls": [
+     {
+      "safeguard": "6.8",
+      "control": 6,
+      "title": "Define and maintain role-based access control"
+     }
+    ],
+    "trend": null,
+    "acceptedRisk": null,
+    "data": null,
+    "extendedDescription": "“Shadow credentials” refers to abuse of the **`msDS-KeyCredentialLink`** attribute on user or computer objects. This attribute can store key credential material associated with certificate/key-based authentication mechanisms. If an attacker gains permissions to write to `msDS-KeyCredentialLink` on a target (especially privileged) principal, they can add their own key material and later authenticate as that principal without knowing its password, enabling **stealthy persistence** and potentially **privilege escalation**.\n\nTypical root causes:\n- Incorrectly delegated permissions (e.g., overly broad `WriteProperty` rights) on privileged users or Tier 0 computers.\n- Inadequate monitoring of attribute-level modifications.\n- Weak tiering controls allowing low-tier administration to modify higher-tier identities.\n\nModern attack mapping:\n- **MITRE ATT&CK:** Account Manipulation (T1098).",
+    "detectionGuidance": "**Required directory attributes/data:**\n- `msDS-KeyCredentialLink` values on user/computer objects.\n- Object ACLs (who can write `msDS-KeyCredentialLink`).\n- Tier classification and privileged group membership for prioritization.\n\n**PowerShell detection:**\n```powershell\nImport-Module ActiveDirectory\n\n# Find user accounts with msDS-KeyCredentialLink present\nGet-ADUser -Filter * -Properties msDS-KeyCredentialLink |\n  Where-Object { $_.'msDS-KeyCredentialLink' } |\n  Select-Object SamAccountName, DistinguishedName, @{n=\"KCLCount\";e={$_. 'msDS-KeyCredentialLink'.Count}}\n\n# Find computer accounts with msDS-KeyCredentialLink present\nGet-ADComputer -Filter * -Properties msDS-KeyCredentialLink |\n  Where-Object { $_.'msDS-KeyCredentialLink' } |\n  Select-Object Name, DistinguishedName, @{n=\"KCLCount\";e={$_. 'msDS-KeyCredentialLink'.Count}}\n```\n\n**Attribute-level change monitoring prerequisites:**\n- Enable **Audit Directory Service Changes** and SACLs on target objects/attributes to generate event 5136 for modifications.\n\n**Detection caveats:**\n- Some environments legitimately use key credentials; detection must correlate with expected deployment scope (e.g., specific identity solutions).\n- For Tier 0 accounts, any unexpected `msDS-KeyCredentialLink` is high-severity and should be treated as potential compromise.",
+    "validationSteps": "- Re-query for `msDS-KeyCredentialLink` presence; confirm only authorized objects retain values.\n- Validate ACLs on Tier 0 objects disallow unauthorized principals from writing key credential properties.\n- Confirm audit events (e.g., 5136) generate on controlled test changes and are collected centrally.",
+    "mitigationGuidance": "1) **Incident-aware response**\n- Treat unexpected key credential links on privileged accounts as possible compromise; initiate IR triage.\n\n2) **Remove unauthorized values**\n- Remove unapproved entries from `msDS-KeyCredentialLink` on affected objects.\n- Ensure changes are tracked and approved.\n\n3) **Restrict permissions**\n- Review and remediate ACLs on privileged users/computers:\n  - Remove broad `WriteProperty` permissions that allow modification of `msDS-KeyCredentialLink`.\n  - Ensure Tiering boundaries: Tier 2 operators cannot modify Tier 0 identities.\n\n4) **Harden privileged access workflow**\n- Use dedicated privileged admin accounts, PAWs, and approvals for changes to Tier 0 objects.\n- Reduce standing privileges; enforce Just-in-Time where possible.\n\n5) **Enable and tune auditing**\n- Enable Directory Service Changes auditing and apply SACLs to capture modifications to `msDS-KeyCredentialLink`.\n- Centralize logs and alert on changes for Tier 0 objects.",
+    "tierImpact": "",
+    "technicalBackground": "msDS-KeyCredentialLink stores key material for certificate/key-based authentication. Attackers with write access can add their own keys (shadow credentials) and authenticate as the victim without knowing their password.",
+    "referenceUrl": "https://learn.microsoft.com/windows-server/security/credentials-protection-and-management/mitigating-pass-the-ticket-kerberos-delegation",
+    "referenceSource": "learn.microsoft.com",
+    "additionalReferences": [
+     "https://learn.microsoft.com/windows-server/identity/ad-ds/manage/view-and-remove-msds-keycredentiallink",
+     "https://attack.mitre.org/techniques/T1098/",
+     "https://learn.microsoft.com/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/audit-directory-service-changes",
+     "https://learn.microsoft.com/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-5136"
+    ],
+    "riskArea": "authentication",
+    "tracking": {
+     "status": "open"
+    }
+   }
+  },
+  {
+   "id": "PC-GPO-003",
+   "kind": "check",
+   "title": "Tier 0 Audit & Logging Baseline",
+   "area": "PG06",
+   "areas": [
+    "PG06"
+   ],
+   "severity": "Medium",
+   "status": "Fail",
+   "displayStatus": "fail",
+   "summary": "Critical Tier 0 audit/logging gaps detected (5 deviations).",
+   "description": "Validates that Domain Controllers enforce advanced audit policy, PowerShell logging, and Tier 0 SACL coverage.",
+   "recommendation": "Enable advanced audit policy subcategories for Tier 0, deploy SACLs on privileged objects, and turn on PowerShell/script logging per Microsoft AD hardening guidance.\n\nSee also CP-AD-059 (logging of changes to Tier 0 objects (SACLs)), CP-AD-101 (PowerShell and command line logging), PC-OPS-005 (audit gaps on domain controllers).",
+   "controls": [
+    "8.2 Collect audit logs",
+    "8.5 Collect detailed audit logs"
+   ],
+   "check": {
+    "category": "Logging",
+    "tier": 0,
+    "package": "logging",
+    "assessment": "complete",
+    "riskAndImpact": "- **Tier 0 impact:** High likelihood of undetected forest-level compromise actions (ACL changes, AdminSDHolder tampering, DC policy changes) and inability to reconstruct attacker activity.\n- **Tier 1/2 impact:** Reduced detection fidelity for lateral movement, credential theft, and endpoint-to-DC pivots.\n- **Business impact:** Incident response delays, uncertain scope, longer dwell time, higher recovery cost, and increased probability of missed persistence mechanisms.",
+    "collectionNote": "",
+    "details": [
+     "Tier 0 systems do not enforce advanced audit policy subcategories (SCENoApplyLegacyAuditPolicy).",
+     "Directory Service Changes auditing is disabled, preventing detection of AD object/ACL changes.",
+     "Process creation logging with command-line capture is incomplete on Tier 0 hosts.",
+     "PowerShell logging gaps: module logging, transcription.",
+     "Tier 0 objects lack SACL coverage for write events (AdminSDHolder/domain root/privileged groups)."
+    ],
+    "table": null,
+    "mitreAttackTechniques": [],
+    "cvssScore": 4.8,
+    "cvssVector": "AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:N",
+    "riskScore": 80,
+    "affectedCount": 5,
+    "postureWeight": 4.8,
+    "cisControls": [
+     {
+      "safeguard": "8.2",
+      "control": 8,
+      "title": "Collect audit logs"
+     },
+     {
+      "safeguard": "8.5",
+      "control": 8,
+      "title": "Collect detailed audit logs"
+     }
+    ],
+    "trend": null,
+    "acceptedRisk": null,
+    "data": null,
+    "extendedDescription": "Active Directory environments frequently operate with incomplete or legacy audit policy configurations, where critical security-relevant events are not generated, are generated in the wrong channels, or are overwritten before investigation. This is commonly caused by:\n\n- Reliance on “classic” audit categories instead of Advanced Audit Policy subcategories (or failure to enforce subcategories to override categories).\n- Missing auditing for directory service changes (object/ACL modifications), authentication events, privileged group changes, and policy changes.\n- PowerShell and command-line activity not being logged at sufficient detail (e.g., script block logging not enabled, process creation command line not captured).\n- Insufficient event log retention, forwarding, or centralization (partially addressed by PC-OPS/CBP log sizing checks but often coupled to audit policy gaps).\n\nModern attacks deliberately exploit low-visibility environments to establish and maintain persistence, modify ACLs and GPOs, create stealthy delegation paths, and abuse “living off the land” tooling. Without auditable telemetry, detection and incident response become significantly impaired (MITRE ATT&CK: Defense Evasion / Impair Defenses; Credential Access; Persistence).\n\nRelevant real-world techniques enabled or hidden by poor logging include:\n- **GPO tampering** (e.g., deploying scripts or weakening security settings) to gain persistence across the domain.\n- **ACL abuse** and object permission changes (e.g., granting GenericAll/WriteDACL/WriteOwner) that establish durable control paths.\n- **PowerShell-based post-exploitation** (download cradles, in-memory execution) where script block logging is essential to reconstruct activity.",
+    "detectionGuidance": "#### Required data sources\n- **From representative Domain Controllers (Tier 0):**\n  - Output of `auditpol /get /category:*`\n  - Effective local security policy (RSOP) for Security Options and Advanced Audit Policy\n  - Event log channel configuration status (enabled/disabled) for key channels (Security, Directory Service, and PowerShell Operational)\n- **From GPOs applied to DCs (Domain Controllers OU and/or WMI-filtered GPOs):**\n  - Advanced Audit Policy subcategory configuration\n  - Security Options: “Audit: Force audit policy subcategory settings …”\n  - PowerShell logging policies (Script Block, Module, Transcription, Protected Event Logging where used)\n  - Process creation command-line inclusion policy\n\n#### Detection logic (implementation-ready)\n1. **Confirm Advanced Audit Policy is used and enforced**\n   - Check **Security Option**:\n     - `Computer Configuration -> Policies -> Windows Settings -> Security Settings -> Local Policies -> Security Options`\n     - **Audit: Force audit policy subcategory settings (Windows Vista or later) to override audit policy category settings**\n   - PowerShell (local validation on DC):\n     ```powershell\n     secedit /export /cfg \"$env:TEMP\\secpol.cfg\" | Out-Null\n     Select-String -Path \"$env:TEMP\\secpol.cfg\" -Pattern \"SCENoApplyLegacyAuditPolicy\"\n     ```\n     Secure state: `SCENoApplyLegacyAuditPolicy = 1`\n\n2. **Collect effective audit subcategory configuration**\n   - PowerShell:\n     ```powershell\n     auditpol /get /category:* | Out-String\n     ```\n   - Minimum DC-focused subcategories to evaluate (Success/Failure as defined by your baseline):\n     - Account Logon (Kerberos Authentication Service; Kerberos Service Ticket Operations)\n     - Logon/Logoff (Logon; Logoff; Special Logon)\n     - Account Management (User Account Management; Security Group Management; Computer Account Management)\n     - Policy Change (Audit Policy Change; Authentication Policy Change; Authorization Policy Change)\n     - Privilege Use (Sensitive Privilege Use)\n     - System (Security System Extension; System Integrity)\n     - DS Access (Directory Service Changes; Directory Service Access)\n   - Detection caveat: exact “secure state” is baseline-dependent; however, **Directory Service Changes** and **Security Group Management** are typically non-negotiable on DCs to detect object/ACL changes and privileged group drift.\n\n3. **Verify directory service change auditing is functional**\n   - Ensure the DC is generating “Directory Service Changes” events (requires enabling auditing and setting SACLs on targeted objects/containers).\n   - For tooling: treat this check as two-part:\n     - (A) audit subcategory enabled\n     - (B) SACL coverage present on Tier 0 objects (domain root, AdminSDHolder, privileged groups, Domain Controllers OU, PKI objects, etc.)\n   - Minimum AD data for SACL coverage detection:\n     - Security descriptors (SACL) on:\n       - `CN=AdminSDHolder,CN=System,<domainDN>`\n       - `CN=Domain Admins,CN=Users,<domainDN>` (and other Tier 0 groups)\n       - Domain root `<domainDN>`\n       - `OU=Domain Controllers,<domainDN>`\n\n4. **Verify PowerShell logging configuration (GPO/registry-backed)**\n   - Key registry paths (ADMX-backed):\n     - Script Block Logging:\n       - `HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\PowerShell\\ScriptBlockLogging`\n         - `EnableScriptBlockLogging` (DWORD) = 1\n     - Module Logging:\n       - `HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\PowerShell\\ModuleLogging`\n         - `EnableModuleLogging` (DWORD) = 1\n       - `HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\PowerShell\\ModuleLogging\\ModuleNames`\n         - `*` (STRING) = `*` (or an explicit approved module list)\n     - Transcription:\n       - `HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\PowerShell\\Transcription`\n         - `EnableTranscripting` (DWORD) = 1\n         - `OutputDirectory` (STRING) = central write-only location for endpoints (not a local temp path)\n         - `EnableInvocationHeader` (DWORD) = 1 (recommended for context)\n\n5. **Verify process creation command line auditing**\n   - Policy: “Include command line in process creation events”\n   - Registry (effective):\n     - `HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\System\\Audit`\n       - `ProcessCreationIncludeCmdLine_Enabled` (DWORD) = 1\n   - Detection caveat: requires process creation auditing to be enabled (`Detailed Tracking -> Process Creation`) for command line capture to be meaningful.",
+    "validationSteps": "- On a DC, confirm secure state:\n  ```powershell\n  auditpol /get /category:* | findstr /i \"Directory Service Changes\"\n  auditpol /get /category:* | findstr /i \"Security Group Management\"\n  reg query \"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\PowerShell\\ScriptBlockLogging\" /v EnableScriptBlockLogging\n  reg query \"HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\System\\Audit\" /v ProcessCreationIncludeCmdLine_Enabled\n  ```\n- Perform controlled tests:\n  - Add/remove a user to a privileged group and confirm Security events for group membership changes.\n  - Modify a test SACL-protected object and confirm Directory Service Changes events.\n  - Execute a test PowerShell command and confirm Script Block Logging events are generated.",
+    "mitigationGuidance": "#### Step 1 — Establish a Tiered audit baseline\n1. Define separate baselines for **Tier 0 (DCs, PKI, identity servers)** vs. Tier 1/2.\n2. For Tier 0, require at minimum:\n   - Directory service change visibility (object create/modify/delete, ACL changes)\n   - Privileged group membership changes\n   - Authentication telemetry (Kerberos tickets, account logon failures)\n   - Policy change telemetry (audit policy, authentication policy changes)\n\n#### Step 2 — Enforce Advanced Audit Policy subcategories\n1. In a **Tier 0 DC baseline GPO**, enable:\n   - **Audit: Force audit policy subcategory settings … = Enabled**\n2. Configure Advanced Audit Policy subcategories explicitly (Success/Failure as needed):\n   - Directory Service Access:\n     - **Audit Directory Service Changes**: Success\n     - **Audit Directory Service Access**: Failure (optional; noisy unless scoped via SACL)\n   - Account Management:\n     - **Audit Security Group Management**: Success\n     - **Audit User Account Management**: Success\n     - **Audit Computer Account Management**: Success\n   - Logon/Logoff:\n     - **Audit Logon**: Success/Failure\n     - **Audit Special Logon**: Success\n   - Account Logon:\n     - **Audit Kerberos Authentication Service**: Success/Failure\n     - **Audit Kerberos Service Ticket Operations**: Success/Failure (monitoring-dependent)\n   - Policy Change:\n     - **Audit Audit Policy Change**: Success\n     - **Audit Authentication Policy Change**: Success\n     - **Audit Authorization Policy Change**: Success\n   - Detailed Tracking:\n     - **Audit Process Creation**: Success\n   - System:\n     - **Audit Security System Extension**: Success\n     - **Audit System Integrity**: Success/Failure\n\n#### Step 3 — Deploy SACLs for Directory Service Changes on Tier 0 objects\n1. Enable SACLs for **write operations** on:\n   - Domain root\n   - AdminSDHolder\n   - Privileged groups (Domain Admins, Enterprise Admins, Schema Admins, Administrators, etc.)\n   - Domain Controllers OU\n   - Critical service accounts (krbtgt, Microsoft Entra Connect accounts, federation accounts)\n   - AD CS configuration objects and templates (if present)\n2. Sequence:\n   - Start with a **pilot SACL scope** (AdminSDHolder + Domain Admins group), observe event volume.\n   - Expand iteratively to additional Tier 0 objects.\n3. Validation expectation:\n   - When a test change is made (e.g., add/remove a user from Domain Admins; modify a privileged group ACL), the DC emits corresponding directory service change events.\n\n#### Step 4 — Enable PowerShell logging for Tier 0 administrative surfaces\n1. Enable **Script Block Logging** and **Module Logging** via GPO.\n2. Enable **Transcription** with an output directory that:\n   - Is centrally collected (SIEM/forwarder), or\n   - Is written to a secured share where only the endpoint can write and admins/SOC can read.\n3. If sensitive data exposure via logs is a concern:\n   - Implement **Protected Event Logging** for PowerShell per Microsoft guidance to protect log contents while retaining audit value.\n4. Ensure **Microsoft-Windows-PowerShell/Operational** is enabled where required and forwarded.\n\n#### Step 5 — Capture process creation command lines\n1. Enable “Include command line in process creation events”.\n2. Ensure **Audit Process Creation** is enabled (Advanced Audit Policy).\n3. Forward Security logs to a central store and define retention based on incident response needs.\n\n#### Step 6 — Operationalize: forward, retain, and alert\n1. Configure event forwarding/collection for DCs (WEF or SIEM agent).\n2. Implement detection content for:\n   - GPO modifications\n   - Privileged group membership changes\n   - AdminSDHolder modifications\n   - Unusual PowerShell (4104) on DCs and PAWs\n3. Validate storage and retention so incident responders can reliably access at least the last 30–90 days, aligned to organizational risk.",
+    "tierImpact": "",
+    "technicalBackground": "Without Directory Service Changes auditing, PowerShell logging, and process command-line capture on DCs, stealthy ACL/GPO tampering and privileged operations go undetected.",
+    "referenceUrl": "https://learn.microsoft.com/windows/security/threat-protection/auditing/advanced-security-audit-policy-settings",
+    "referenceSource": "learn.microsoft.com",
+    "additionalReferences": [
+     "https://learn.microsoft.com/windows/security/threat-protection/auditing/advanced-security-audit-policy-settings",
+     "https://learn.microsoft.com/windows/security/threat-protection/auditing/audit-directory-service-changes",
+     "https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_logging",
+     "https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_logging_windows",
+     "https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_group_policy_settings",
+     "https://attack.mitre.org/techniques/T1562/"
+    ],
+    "riskArea": "operations",
+    "tracking": {
+     "status": "open"
+    }
+   }
+  },
+  {
+   "id": "PC-INF-004",
+   "kind": "check",
+   "title": "LLMNR / NBNS Hardened",
+   "area": "PG06",
+   "areas": [
+    "PG06"
+   ],
+   "severity": "Critical",
+   "status": "Fail",
+   "displayStatus": "fail",
+   "summary": "Legacy name-resolution protocols remain enabled.",
+   "description": "Verifies multicast/broadcast name resolution and WPAD are disabled per Microsoft guidance.",
+   "recommendation": "Enable the 'Turn off multicast name resolution' policy, disable NetBIOS over TCP/IP, and harden WPAD usage across all tiers—especially Tier 0/1 admin hosts.\n\nIn addition, check how NetBIOS over TCP/IP and WPAD is configured on every single computer.\n\nSee also PC-INF-002 (security of the DNS zones), CP-AD-075 (change auditing of the DNS zones), PC-DNS-101 (WPAD and ISATAP records in DNS).",
+   "controls": [
+    "4.8 Disable unnecessary services",
+    "4.1 Maintain a secure configuration process"
+   ],
+   "check": {
+    "category": "Infrastructure Security",
+    "tier": 1,
+    "package": "legacy-protocols",
+    "assessment": "partial",
+    "riskAndImpact": "- **Security impact:** Enables credential interception/relay on local segments, supporting privilege escalation and lateral movement.\n- **Tier 0/1 implications:** If administrative workstations or servers participate in LLMNR/NBNS traffic, captured/relayed credentials can rapidly lead to privileged compromise.\n- **Business impact:** Increased probability of domain-wide lateral movement, compromised privileged accounts, and accelerated ransomware deployment.",
+    "collectionNote": "",
+    "details": [
+     "No GPO linked to the domain sets EnableMulticast = 0.",
+     "Still to be checked: NetBIOS over TCP/IP and WPAD on every single computer (a setting per network adapter or user that Group Policy does not show).",
+     "LLMNR remains enabled on managed systems."
+    ],
+    "table": null,
+    "mitreAttackTechniques": [
+     "T1557.001"
+    ],
+    "cvssScore": 9.3,
+    "cvssVector": "AV:A/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:N",
+    "riskScore": 85,
+    "affectedCount": 3,
+    "postureWeight": 9.3,
+    "cisControls": [
+     {
+      "safeguard": "4.8",
+      "control": 4,
+      "title": "Disable unnecessary services"
+     },
+     {
+      "safeguard": "4.1",
+      "control": 4,
+      "title": "Maintain a secure configuration process"
+     }
+    ],
+    "trend": null,
+    "acceptedRisk": null,
+    "data": null,
+    "extendedDescription": "Link-Local Multicast Name Resolution (LLMNR) and NetBIOS Name Service (NBT-NS/NBNS) are legacy name-resolution fallbacks used when DNS resolution fails. In modern enterprise networks, they are frequently unnecessary but remain enabled by default on many endpoints and servers.\n\nAdversaries exploit LLMNR/NBT-NS by responding to multicast/broadcast name queries on the local segment, impersonating the requested host and forcing victims to authenticate to the attacker-controlled system. This enables:\n- **Credential interception** (NTLM challenge/response capture) for offline cracking or relay.\n- **NTLM relay** to SMB/HTTP/LDAP/AD CS endpoints where protections (signing/EPA) are absent or misconfigured.\n- **Rapid internal foothold expansion** via “adversary-in-the-middle” positioning on a compromised subnet.\n\nThis maps directly to **MITRE ATT&CK T1557.001 (LLMNR/NBT-NS Poisoning and SMB Relay)** and commonly acts as an enabler for lateral movement and credential access.",
+    "detectionGuidance": "**Required data sources**\n- Endpoint GPO registry policy state (domain GPOs linked to workstation/server OUs).\n- Local registry/WMI network adapter configuration (per endpoint/server).\n- Network telemetry (optional) for UDP/5355 and UDP/137 query/response patterns.\n\n**LLMNR detection (GPO / registry)**\n- Policy path (GPO):\n  `Computer Configuration -> Administrative Templates -> Network -> DNS Client -> Turn off multicast name resolution`\n- Registry (policy):\n  `HKLM\\Software\\Policies\\Microsoft\\Windows NT\\DNSClient`\n  - `EnableMulticast` (REG_DWORD)\n    - Secure state: **0** (policy enabled -> multicast name resolution disabled)\n\n**PowerShell (local)**\n```powershell\n# LLMNR policy value on the local machine\nGet-ItemProperty -Path 'HKLM:\\Software\\Policies\\Microsoft\\Windows NT\\DNSClient' -Name EnableMulticast -ErrorAction SilentlyContinue\n```\n\n**NBNS / NetBIOS over TCP/IP detection**\nNetBIOS state is per-interface. Common checks:\n- WMI:\n```powershell\nGet-CimInstance Win32_NetworkAdapterConfiguration -Filter \"IPEnabled=TRUE\" |\n  Select-Object Description, DHCPEnabled, TcpipNetbiosOptions\n```\n`TcpipNetbiosOptions` typical meanings:\n- 0 = Use DHCP setting\n- 1 = Enable NetBIOS over TCP/IP\n- 2 = Disable NetBIOS over TCP/IP\n\n- Registry (per interface):\n  `HKLM\\SYSTEM\\CurrentControlSet\\Services\\NetBT\\Parameters\\Interfaces\\Tcpip_{GUID}`\n  - `NetbiosOptions` (REG_DWORD) where **2** indicates disabled.\n\n**Detection caveats**\n- Disabling LLMNR/NBNS can break legacy or misconfigured environments that rely on single-label name resolution instead of DNS/FQDNs.\n- Tier impact: Treat any LLMNR/NBNS enablement in **Tier 0/1 administrative networks** as higher risk than general Tier 2 endpoints.",
+    "validationSteps": "- Validate GPO application:\n```powershell\ngpresult /h \"$env:TEMP\\gp.html\"\n```\nConfirm the DNS Client policy is applied.\n\n- Validate LLMNR disabled (effective):\n```powershell\nreg query \"HKLM\\Software\\Policies\\Microsoft\\Windows NT\\DNSClient\" /v EnableMulticast\n```\nExpected: `EnableMulticast    REG_DWORD    0x0`\n\n- Validate NetBIOS state:\n```powershell\nipconfig /all | findstr /i \"NetBIOS\"\n```\nExpected: `NetBIOS over Tcpip . . . . . . . : Disabled` (for relevant adapters)\n\n- Optional network validation:\n  - Confirm reduced/absent UDP 5355 and UDP 137 name queries from managed endpoints on monitored segments.",
+    "mitigationGuidance": "1. **Stabilize DNS first (precondition)**\n   - Ensure clients use only authorized DNS servers and that internal DNS records (A/AAAA/CNAME) are correct.\n   - Remediate single-label name dependencies by enforcing FQDN usage in scripts, shortcuts, and management tooling.\n\n2. **Disable LLMNR using centralized policy**\n   - Create a dedicated GPO linked to workstation and member-server OUs (and separately to any Tier 0/1 administrative OUs if applicable).\n   - Configure:\n     `Turn off multicast name resolution = Enabled`\n   - Deploy in phases:\n     - Phase 1 (Audit): apply to a pilot OU; monitor helpdesk tickets and name-resolution logs.\n     - Phase 2 (Broader deployment): expand OU scope; enforce change control and rollback plan.\n     - Phase 3 (Enforcement): make this a baseline requirement for all Tier 1/2 assets; Tier 0/1 should be enforced earliest.\n\n3. **Disable NetBIOS over TCP/IP**\n   - Preferred enterprise method: disable via DHCP vendor class options where DHCP is authoritative for clients.\n   - Where static IPs or special subnets exist, disable NetBIOS per-interface (GPO-driven scripting or configuration management).\n   - Apply the same phased rollout as LLMNR and document explicit exceptions (with business justification and compensating controls).\n\n4. **Harden against residual NTLM relay**\n   - Even after disabling LLMNR/NBNS, maintain protections on SMB/HTTP/LDAP endpoints:\n     - Require SMB signing where applicable.\n     - Enforce LDAP signing/channel binding (covered by INF001).\n     - For AD CS/HTTP endpoints, apply Microsoft’s NTLM relay mitigations (EPA, signing, and related controls).\n\n5. **Tiering alignment**\n   - In Tier 0/1 segments, explicitly disallow link-local name resolution protocols as part of “no ambient authentication” principles.\n   - Ensure administrative access uses hardened name resolution paths and does not depend on broadcast/multicast fallback mechanisms.",
+    "tierImpact": "",
+    "technicalBackground": "LLMNR/NBNS allow attackers to intercept authentication attempts and relay NTLM credentials; disabling them removes a common foothold.",
+    "referenceUrl": "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-admx-dnsclient",
+    "referenceSource": "learn.microsoft.com",
+    "additionalReferences": [
+     "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-admx-dnsclient",
+     "https://learn.microsoft.com/troubleshoot/windows-server/networking/disable-netbios-tcp-ip-using-dhcp",
+     "https://attack.mitre.org/techniques/T1557/001/"
+    ],
+    "riskArea": "authentication",
+    "tracking": {
+     "status": "open"
+    }
+   }
+  },
+  {
+   "id": "PC-OPS-001",
+   "kind": "check",
+   "title": "Domain Controller Backups & Site Coverage",
+   "area": "PG12",
+   "areas": [
+    "PG12"
+   ],
+   "severity": "Medium",
+   "status": "Fail",
+   "displayStatus": "fail",
+   "summary": "Backup or site-coverage gaps jeopardize AD recovery.",
+   "description": "Verifies recent system state backups exist for DCs and critical sites have writable coverage per AD Sites & Services.",
+   "recommendation": "Ensure every writable DC has a recent system state backup stored off-host, maintain ≥2 DCs per domain, and provide writable DC coverage for critical sites or document read-only design.",
+   "controls": [
+    "11.2 Perform automated backups",
+    "11.3 Protect recovery data"
+   ],
+   "check": {
+    "category": "Operations",
+    "tier": 0,
+    "package": "ad-operations",
+    "assessment": "complete",
+    "riskAndImpact": "- **Security impact:** Inability to recover AD reliably after compromise; increased likelihood of extended outage or forced rebuild without trustworthy directory state.\n- **Tier implications:** AD DS is Tier 0; backup gaps represent Tier 0 resilience failure.\n- **Business impact:** Prolonged authentication outage, inability to validate identities, loss of authorization integrity, and high-cost recovery.",
+    "collectionNote": "",
+    "details": [
+     "DC02: never backed up (site: HQ)",
+     "RODC01: never backed up (site: Remote01)",
+     "Critical site 'Remote01' has no writable domain controller (RODCs: 1)."
+    ],
+    "table": null,
+    "mitreAttackTechniques": [],
+    "cvssScore": 5.9,
+    "cvssVector": "AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H",
+    "riskScore": 75,
+    "affectedCount": 3,
+    "postureWeight": 5.9,
+    "cisControls": [
+     {
+      "safeguard": "11.2",
+      "control": 11,
+      "title": "Perform automated backups"
+     },
+     {
+      "safeguard": "11.3",
+      "control": 11,
+      "title": "Protect recovery data"
+     }
+    ],
+    "trend": null,
+    "acceptedRisk": null,
+    "data": null,
+    "extendedDescription": "Active Directory recovery is fundamentally dependent on having **current, restorable** Domain Controller backups—most importantly **system state backups**. Without verified system state backups (and documented forest recovery procedures), organizations cannot reliably recover from:\n- Ransomware events that encrypt DCs or SYSVOL/NTDS.\n- Forest compromise requiring rebuild and authoritative restore operations.\n- Replication corruption, lingering objects, or directory database integrity issues.\n\nAttackers routinely target backup infrastructure and privileged backup operators. An AD backup strategy that is not isolated, tested, and monitored becomes a single point of failure in incident response and business continuity.",
+    "detectionGuidance": "**Required data sources**\n- Per-DC local backup inventory (Windows Server Backup catalog).\n- Backup success/failure event logs.\n- DC inventory by site/domain for redundancy checks.\n\n**System state backup detection (per DC)**\n- Command-based evidence:\n```powershell\nwbadmin get versions\n```\nIdentify last successful backup version. If `wbadmin` reports no versions, system state backups are not present or catalog is unavailable.\n\n- Event log evidence:\n  - `Microsoft-Windows-Backup/Operational` (preferred where available)\n  - Windows Server Backup events indicating successful completion.\n\n**Redundancy detection**\n- Count DCs per domain and per site; flag:\n  - Domains with a single DC.\n  - Sites with critical user populations but no local DCs.\n  - Sites with RODCs but no writable DCs where business requires write capability.\n\n**Detection caveats**\n- Backups may exist in external solutions; however, for AD recovery readiness you must still be able to produce **system state equivalents** and verify restore procedures.\n- Ensure detection distinguishes “backup configured” from “backup successful and restorable.”",
+    "validationSteps": "- Confirm recent versions exist on each DC:\n```powershell\nwbadmin get versions\n```\n- Confirm successful backup events are present:\n```powershell\nGet-WinEvent -LogName \"Microsoft-Windows-Backup/Operational\" -MaxEvents 50 |\n  Select-Object TimeCreated, Id, LevelDisplayName, Message\n```\n- Perform a documented restore test at least quarterly (or per policy) and record evidence of successful authentication and replication post-restore.",
+    "mitigationGuidance": "1. **Define the recovery objective and minimum backup baseline**\n   - Establish RPO/RTO for AD DS and authentication services.\n   - Define minimum: at least one **recent** system state backup per writable DC (or per domain) plus a validated restore workflow.\n\n2. **Implement scheduled system state backups**\n   - Use Windows Server Backup (or equivalent) to schedule backups including **System State**.\n   - Store backups on media not directly writable by DC computer accounts.\n   - Avoid storing backups on the DC’s local volumes except as an intermediate step.\n\n3. **Harden backup security (separation of duties)**\n   - Use dedicated backup accounts that are **not** Domain Admins for routine operations.\n   - Restrict interactive logon for backup operators; enforce MFA where possible.\n   - Ensure backup repositories are protected with:\n     - Strong access control (least privilege).\n     - Immutable or offline copies (e.g., offline rotation).\n     - Network segmentation from the production domain.\n\n4. **Establish AD forest recovery procedures**\n   - Document forest recovery steps, including:\n     - Clean DC rebuild sequence.\n     - Authoritative vs non-authoritative restore decision points.\n     - SYSVOL recovery considerations.\n     - Verification steps for replication, DNS, and time sync after recovery.\n   - Ensure procedures include an “assume breach” posture: restore into isolated recovery environment if needed.\n\n5. **Test restores regularly**\n   - Perform periodic restore tests (lab or isolated environment).\n   - Validate:\n     - Backup integrity.\n     - Restore time.\n     - Post-restore authentication functionality.\n     - Replication stability.\n\n6. **Operationalize monitoring**\n   - Alert on:\n     - Backup job failures.\n     - Backups older than defined threshold (e.g., >7 days for Tier 0).\n     - Missing backups for newly promoted DCs.",
+    "tierImpact": "",
+    "technicalBackground": "Without fresh system state backups and proper site coverage, AD recovery and continuity are at risk; isolated sites without writable DCs delay policy and security updates.",
+    "referenceUrl": "https://learn.microsoft.com/windows-server/identity/ad-ds/manage/ad-forest-recovery",
+    "referenceSource": "learn.microsoft.com",
+    "additionalReferences": [
+     "https://learn.microsoft.com/windows-server/identity/ad-ds/manage/ad-forest-recovery",
+     "https://learn.microsoft.com/windows-server/administration/windows-commands/wbadmin-start-systemstatebackup"
+    ],
+    "riskArea": "operations",
+    "tracking": {
+     "status": "open"
+    }
+   }
+  },
+  {
+   "id": "CP-AD-080",
+   "kind": "check",
+   "title": "No Documented and Exercised AD Forest Recovery Plan",
+   "area": "PG12",
+   "areas": [
+    "PG12"
+   ],
+   "severity": "Medium",
+   "status": "NotApplicable",
+   "displayStatus": "notAssessable",
+   "summary": "No evidence of the forest recovery plan was provided. As a process finding it cannot be assessed from the directory.",
+   "description": "Evaluates the evidence for a written forest recovery plan that covers the DC rebuild sequence, credential rotation, GPO/SYSVOL validation and hybrid dependencies, has an owner and was exercised.",
+   "recommendation": "Write an AD forest recovery runbook (clean-room rebuild, authoritative restore, krbtgt and credential rotation, GPO/SYSVOL and AdminSDHolder re-baselining, hybrid components), assign an owner for Tier 0 recovery and exercise the plan with a tabletop and a technical drill at regular intervals.",
+   "controls": [
+    "11.1 Maintain a data recovery process",
+    "11.5 Test data recovery"
+   ],
+   "check": {
+    "category": "Operations",
+    "tier": 0,
+    "package": "ad-operations",
+    "assessment": "notReadable",
+    "riskAndImpact": "Without a documented and exercised recovery plan for the forest it is unclear after a severe incident (for example ransomware or a compromise of the domain) how the domain is rebuilt cleanly. Recovery takes longer, and an attacker can regain access through incomplete clean-up (for example a krbtgt password that was not rotated).",
+    "collectionNote": "",
+    "details": [],
+    "table": null,
+    "mitreAttackTechniques": [],
+    "cvssScore": 5.0,
+    "cvssVector": "AV:N/AC:H/PR:H/UI:N/S:U/C:N/I:L/A:H",
+    "riskScore": 0,
+    "affectedCount": 0,
+    "postureWeight": 5.0,
+    "cisControls": [
+     {
+      "safeguard": "11.1",
+      "control": 11,
+      "title": "Maintain a data recovery process"
+     },
+     {
+      "safeguard": "11.5",
+      "control": 11,
+      "title": "Test data recovery"
+     }
+    ],
+    "trend": null,
+    "acceptedRisk": null,
+    "data": null,
+    "extendedDescription": "In major identity incidents (ransomware, DC compromise, accidental mass deletion), the limiting factor is often not “can we rebuild?” but “can we restore AD correctly and safely under pressure?” Without a tested **forest recovery plan** (including authoritative restore procedures, clean-room build strategies, and credential rotation sequencing), organizations can remain in prolonged outage or reintroduce compromised artifacts during recovery.",
+    "detectionGuidance": "- Existence of a documented forest recovery plan (not just “we have backups”).\n- Evidence of testing:\n  - Tabletop exercises\n  - Technical recovery drills (lab or isolated environment)\n- Whether the plan covers:\n  - DC rebuild sequence\n  - KRBTGT and credential rotation sequencing\n  - GPO/SYSVOL integrity validation\n  - Hybrid dependencies (Microsoft Entra Connect, ADFS)",
+    "validationSteps": "",
+    "mitigationGuidance": "1. **Create an AD forest recovery runbook**:\n   - Define clean recovery patterns for different incident classes (malware vs misconfiguration vs insider).\n2. **Test it**:\n   - Run tabletop exercises and at least periodic technical drills.\n3. **Include “security re-establishment” steps**:\n   - Credential rotation, tier boundary re-assertion, re-baselining of AdminSDHolder and GPOs.\n4. **Hybrid-aware recovery**:\n   - Document and test how hybrid components are handled during recovery (sync pause, connector credential reset, federation controls).\n5. **Operationalize ownership**:\n   - Assign accountable owners for Tier-0 recovery, and ensure necessary privileges/tooling are available in a secure manner.",
+    "tierImpact": "Tier 0 (recovery capability determines outage duration and blast radius)",
+    "technicalBackground": "A recovery plan is a process, not a directory setting. The finding rests on the evidence file passed to the scan; the plan itself is not read or judged, only whether it exists, is current, is exercised and covers the listed topics.",
+    "referenceUrl": "https://learn.microsoft.com/windows-server/identity/ad-ds/manage/ad-forest-recovery-guide",
+    "referenceSource": "learn.microsoft.com",
+    "additionalReferences": [],
+    "riskArea": "operations",
+    "tracking": {
+     "status": null
+    }
+   }
+  },
+  {
+   "id": "PC-KRB-003",
+   "kind": "check",
+   "title": "KRBTGT Password Rotation (Golden Ticket Resilience)",
+   "area": "PG01",
+   "areas": [
+    "PG01"
+   ],
+   "severity": "High",
+   "status": "Fail",
+   "displayStatus": "fail",
+   "summary": "The password of the krbtgt account was last set on 2024-06-15 and is 900 days old (target: at most 365 days).",
+   "description": "Verifies that the password of the krbtgt account, which signs every Kerberos ticket, is rotated regularly.",
+   "recommendation": "Reset the krbtgt password at least yearly, and twice after every suspicion of a domain compromise. The regular ticket lifetime (TGT) is 10 hours. In regular operation therefore keep an interval of 12 hours between the two resets: all existing tickets have then expired, and daylight saving changes and replication latency are ruled out. Rotate only while replication is healthy.",
+   "controls": [
+    "4.7 Manage default accounts",
+    "5.2 Use unique passwords"
+   ],
+   "check": {
+    "category": "Domain Configuration",
+    "tier": 0,
+    "package": "kerberos",
+    "assessment": "complete",
+    "riskAndImpact": "The krbtgt account is the service account of the Kerberos Key Distribution Center (KDC). Its key signs all Ticket Granting Tickets (TGTs) of the domain. Whoever knows the key can forge any ticket (“Golden Ticket”): for every account, with any group memberships and without knowing a password.\n\n**How an attacker obtains the krbtgt secret:** It already requires far-reaching rights. Typical ways are (1) DCSync, i.e. retrieving the password hashes through AD replication with the right “Replicating Directory Changes All”, for example as a Domain Admin or through a wrongly privileged account (MITRE T1003.006, see CP-AD-081); (2) reading the NTDS.dit database on a domain controller or from a DC backup or VM snapshot (T1003.003, see CP-AD-079); (3) compromising a domain controller itself.\n\n**Impact on Tier 0:** Compromise of krbtgt is in effect compromise of the domain, in the root domain of a forest possibly of the whole forest. Forged tickets survive password resets of all other accounts and stay valid until krbtgt has been rotated twice. An old password extends the period in which a secret stolen earlier can still be used. This undermines incident response and clean-up.",
+    "collectionNote": "",
+    "details": [
+     "krbtgt password last set 2024-06-15 15:06:35Z (900 days ago)."
+    ],
+    "table": null,
+    "mitreAttackTechniques": [],
+    "cvssScore": 8.0,
+    "cvssVector": "AV:N/AC:H/PR:H/UI:N/S:C/C:H/I:H/A:H",
+    "riskScore": 80,
+    "affectedCount": 1,
+    "postureWeight": 8.0,
+    "cisControls": [
+     {
+      "safeguard": "4.7",
+      "control": 4,
+      "title": "Manage default accounts"
+     },
+     {
+      "safeguard": "5.2",
+      "control": 5,
+      "title": "Use unique passwords"
+     }
+    ],
+    "trend": null,
+    "acceptedRisk": null,
+    "data": null,
+    "extendedDescription": "The `krbtgt` account is the Kerberos Ticket Granting Ticket (TGT) service account used by the KDC. If an attacker obtains the `krbtgt` key material, they can forge TGTs (“Golden Tickets”) that are accepted by domain controllers, enabling long-term persistence and privilege escalation.\n\nA common operational gap is failing to rotate `krbtgt` regularly (or at all), which extends the window during which stolen key material remains valid. Proper remediation, especially after suspected compromise, requires a **two-step password reset** to invalidate both the current and previous keys that DCs may accept during key rollover.",
+    "detectionGuidance": "**Data required**\n- `krbtgt` account attributes:\n  - `pwdLastSet` (primary)\n- Domain parameters for ticket lifetimes (to plan rotation window).\n- DC replication health (to ensure changes propagate safely).\n\n**Example PowerShell**\n```powershell\nGet-ADUser -Identity \"krbtgt\" -Properties pwdLastSet | Select-Object SamAccountName, pwdLastSet\n```\n\n**Detection caveats**\n- `krbtgt` rotation must be coordinated with replication health and ticket lifetime. Rotating during replication issues can cause widespread authentication failures.\n- A “rotate twice immediately” approach without planning can break trusts and long-lived services that rely on older tickets.",
+    "validationSteps": "- Confirm `pwdLastSet` updated according to planned schedule (and twice if performing the full invalidation).\n- Validate Kerberos authentication across:\n  - User sign-in.\n  - Service-to-service auth.\n  - Cross-domain trusts (if applicable).\n- Confirm no DC replication backlog and no Kerberos/KDC-related critical errors.",
+    "mitigationGuidance": "#### Step 1 — Check the prerequisites\n1. Replication and time synchronisation of all DCs are free of errors; fix replication errors before the rotation.\n2. Current system state backups of the DCs and a tested recovery plan are available.\n3. Identify sensitive workloads (services with very long-lived tickets, external trusts).\n\n#### Step 2 — Preventive rotation (hygiene)\n4. In a maintenance window reset the krbtgt password for the first time with an approved procedure.\n5. Wait for replication to all DCs and wait at least 12 hours (ticket lifetime 10 h plus buffer).\n6. Reset the password a second time to invalidate the previous key, and monitor authentication (DC logs, application tests).\n\n#### Step 3 — Rotation after a compromise (Golden Ticket suspicion)\n7. Handle it as a Tier 0 incident and align it with the domain/forest recovery plan following Microsoft guidance.\n8. Rotate krbtgt twice (waiting time as above), close the access vector in parallel and reset further privileged credentials.\n\n#### Step 4 — Secure the operation\n9. Document the rotation cadence and the responsibility.\n10. Alert on unexpected password resets of krbtgt (for example event 4724).\n\n_Note:_ The rotation cannot be undone. If authentication fails, only restoring a DC/system state or correcting replication and policy problems helps. Prerequisites and tests are therefore mandatory.",
+    "tierImpact": "",
+    "technicalBackground": "Each domain controller derives ticket signatures from the krbtgt keys. Anyone who obtains them (for example from a DC backup or through DCSync) can mint tickets for any identity, and the keys stay valid until the password has been changed twice.",
+    "referenceUrl": "https://learn.microsoft.com/windows-server/identity/ad-ds/manage/ad-forest-recovery-resetting-the-krbtgt-password",
+    "referenceSource": "learn.microsoft.com",
+    "additionalReferences": [
+     "https://attack.mitre.org/techniques/T1558/001/",
+     "https://learn.microsoft.com/windows-server/identity/ad-ds/manage/ad-forest-recovery-reset-krbtgt-passwords"
+    ],
+    "riskArea": "authentication",
+    "tracking": {
+     "status": "open"
+    }
+   }
+  },
+  {
+   "id": "CP-AD-071",
+   "kind": "check",
+   "title": "MachineAccountQuota Not Reduced",
+   "area": "PG01",
+   "areas": [
+    "PG01"
+   ],
+   "severity": "High",
+   "status": "Fail",
+   "displayStatus": "fail",
+   "summary": "Authenticated users can join up to 10 computers to the domain.",
+   "description": "Detects domains where authenticated users may create computer accounts (ms-DS-MachineAccountQuota greater than 0).",
+   "recommendation": "Set ms-DS-MachineAccountQuota to 0 on the domain object and delegate the 'Create Computer objects' right only to the dedicated join operators or provisioning tooling.",
+   "controls": [
+    "1.2 Address unauthorized assets",
+    "6.8 Define and maintain role-based access control"
+   ],
+   "check": {
+    "category": "Domain Configuration",
+    "tier": 0,
+    "package": "domain-settings",
+    "assessment": "complete",
+    "riskAndImpact": "The MachineAccountQuota (attribute ms-DS-MachineAccountQuota on the domain object) defines how many computer accounts an ordinary user without special rights may join to the domain (default: 10). With any domain account an attacker can thus create computer accounts under their own control. These serve as a building block for NTLM relay attacks on LDAP, for abuse of resource-based constrained delegation (RBCD) and for further Kerberos attacks. An ordinary user account thereby becomes a path of privilege escalation up to Tier 0.",
+    "collectionNote": "",
+    "details": [
+     "ms-DS-MachineAccountQuota = 10"
+    ],
+    "table": null,
+    "mitreAttackTechniques": [],
+    "cvssScore": 8.5,
+    "cvssVector": "AV:N/AC:L/PR:L/UI:N/S:C/C:L/I:H/A:N",
+    "riskScore": 85,
+    "affectedCount": 1,
+    "postureWeight": 8.5,
+    "cisControls": [
+     {
+      "safeguard": "1.2",
+      "control": 1,
+      "title": "Address unauthorized assets"
+     },
+     {
+      "safeguard": "6.8",
+      "control": 6,
+      "title": "Define and maintain role-based access control"
+     }
+    ],
+    "trend": null,
+    "acceptedRisk": null,
+    "data": null,
+    "extendedDescription": "By default, Active Directory allows authenticated users to join a limited number of computers to the domain via **ms-DS-MachineAccountQuota (MAQ)** (commonly 10). Attackers abuse this to create computer accounts they control, then leverage those accounts for a variety of escalation paths (e.g., delegation abuse patterns, resource-based constrained delegation setup in weak environments, service abuse, or simply to gain a “legitimate” principal for persistence). While MAQ is not inherently “bad,” leaving it at the default without governance gives adversaries a low-friction way to create new domain principals.",
+    "detectionGuidance": "- Current MAQ value on the domain object.\n- Whether there is a controlled domain join process (e.g., delegated join rights to specific OUs only, provisioning tooling).\n- Whether newly created computer objects are monitored and triaged.",
+    "validationSteps": "",
+    "mitigationGuidance": "1. **Reduce the MachineAccountQuota (MAQ) to 0** unless there is a strong business requirement:\n   - If your environment relies on user-driven domain join, replace it with a controlled provisioning process (imaging, Intune/ConfigMgr, or delegated join operators).\n2. **Delegate join rights correctly** (if domain joins must be performed by non-Tier-0 personnel):\n   - Delegate *Create Computer Objects* only in the correct Tier-2 OU(s).\n   - Do not delegate broad rights such as WriteDACL/WriteOwner/GenericAll.\n3. **Monitor new computer account creation**:\n   - Alert on new computer accounts, especially those created outside expected OUs or naming conventions.\n4. **Review for abuse indicators**:\n   - Unexpected computer objects with no corresponding asset inventory entry.\n   - Computer objects created shortly before suspicious delegation/RBCD changes.",
+    "tierImpact": "Tier 2 → Tier 1/0 escalation path (common initial foothold chain)",
+    "technicalBackground": "By default every authenticated user may join up to 10 computers to the domain. Attackers use these attacker-controlled computer accounts as a foothold for delegation, relay and resource-based constrained delegation attacks.",
+    "referenceUrl": "https://learn.microsoft.com/troubleshoot/windows-server/identity/default-workstation-numbers-join-domain",
+    "referenceSource": "learn.microsoft.com",
+    "additionalReferences": [],
+    "riskArea": "policies",
+    "tracking": {
+     "status": "open"
+    }
+   }
+  },
+  {
+   "id": "CP-AD-073",
+   "kind": "check",
+   "title": "Pre-Windows 2000 Compatible Access Group Exposure",
+   "area": "PG01",
+   "areas": [
+    "PG01"
+   ],
+   "severity": "Medium",
+   "status": "Fail",
+   "displayStatus": "fail",
+   "summary": "Anonymous users can enumerate the directory through Pre-Windows 2000 Compatible Access.",
+   "description": "Detects Anonymous Logon, Everyone or other unexpected members in the legacy 'Pre-Windows 2000 Compatible Access' group.",
+   "recommendation": "Review the membership of CN=svc_legacy,CN=Users,DC=lab,DC=local and remove it when there is no documented need. Make sure that “Anonymous Logon” and “Everyone” are not members. Keep “Authenticated Users” only as long as legacy applications need it.\n\nSee also PC-ANON-001 (anonymous access through dSHeuristics), CP-AD-089 (anonymous access and null sessions by policy).",
+   "controls": [
+    "3.3 Configure data access control lists",
+    "6.8 Define and maintain role-based access control"
+   ],
+   "check": {
+    "category": "Domain Configuration",
+    "tier": 0,
+    "package": "domain-settings",
+    "assessment": "complete",
+    "riskAndImpact": "The group “Pre-Windows 2000 Compatible Access” provides backward compatibility for NT 4 services. It has read access to the user, group and inetOrgPerson objects of the whole domain. Its members can therefore read the following values without further rights: account names (sAMAccountName, userPrincipalName, display name), group memberships (member/memberOf), free-text fields (description, info), account flags in userAccountControl (for example “password never expires”, “disabled”), timestamps (pwdLastSet, lastLogon), servicePrincipalName, adminCount and the permissions (security descriptor) of the objects. Confidential attributes such as passwords stay excluded.\n\nFrom this an attacker can derive a target list for password spraying, Kerberoasting and AS-REP roasting and an overview of the privileged accounts. This is critical above all when “Anonymous Logon” or “Everyone” are members, because the enumeration is then possible without signing in. For authenticated accounts the membership usually adds no read access.",
+    "collectionNote": "",
+    "details": [
+     "Anonymous Logon or Everyone is a member: the directory can be enumerated anonymously.",
+     "Unexpected member: CN=svc_legacy,CN=Users,DC=lab,DC=local"
+    ],
+    "table": null,
+    "mitreAttackTechniques": [],
+    "cvssScore": 4.3,
+    "cvssVector": "AV:N/AC:L/PR:L/UI:N/S:U/C:L/I:N/A:N",
+    "riskScore": 43,
+    "affectedCount": 2,
+    "postureWeight": 4.3,
+    "cisControls": [
+     {
+      "safeguard": "3.3",
+      "control": 3,
+      "title": "Configure data access control lists"
+     },
+     {
+      "safeguard": "6.8",
+      "control": 6,
+      "title": "Define and maintain role-based access control"
+     }
+    ],
+    "trend": null,
+    "acceptedRisk": null,
+    "data": null,
+    "extendedDescription": "The **Pre-Windows 2000 Compatible Access** group exists for legacy compatibility. If its membership or applied permissions are overly broad, it can increase directory information exposure and aid attacker reconnaissance (users, groups, computers, memberships). While modern AD typically supports broad authenticated read access already, misconfigurations here can expand what’s visible (including certain attributes and legacy access paths), making it easier to map attack paths and identify privileged targets.",
+    "detectionGuidance": "- Membership of “Pre-Windows 2000 Compatible Access”.\n- Whether “Everyone” (including anonymous in some legacy contexts) has been used to satisfy legacy apps.\n- Evidence of legacy applications requiring this group.",
+    "validationSteps": "",
+    "mitigationGuidance": "1. **Review and minimize membership**:\n   - Remove broad principals unless explicitly required and documented.\n2. **Prefer modern application compatibility fixes**:\n   - Update or reconfigure apps to use standard authenticated LDAP access and modern APIs.\n3. **If an exception is unavoidable**:\n   - Scope legacy access to a dedicated OU/partition where possible.\n   - Monitor directory queries from legacy systems for abnormal patterns.\n4. **Improve recon resistance**:\n   - Ensure privileged group and Tier-0 identity governance does not depend on obscurity, but reduce unnecessary exposure as part of “raise attacker cost.”",
+    "tierImpact": "Tier 0–2 (information disclosure across the directory)",
+    "technicalBackground": "Members of this group can read most user and group objects. If Anonymous Logon or Everyone belong to it, the directory can be enumerated without credentials.",
+    "referenceUrl": "https://learn.microsoft.com/windows-server/identity/ad-ds/manage/understand-security-groups#pre-windows-2000-compatible-access",
+    "referenceSource": "learn.microsoft.com",
+    "additionalReferences": [],
+    "riskArea": "policies",
+    "tracking": {
+     "status": "open"
+    }
+   }
+  },
+  {
+   "id": "CP-AD-083",
+   "kind": "check",
+   "title": "sIDHistory Left Over After Migration",
+   "area": "PG01",
+   "areas": [
+    "PG01"
+   ],
+   "severity": "High",
+   "status": "Warning",
+   "displayStatus": "fail",
+   "summary": "Accounts with sIDHistory of other domains: 1; domains referenced: 1.",
+   "description": "Detects user and computer accounts that still carry sIDHistory entries of other domains.",
+   "recommendation": "Re-ACL resources to the current SIDs, then clear the attribute (Set-ADUser <name> -Remove @{sidHistory=...}). Keep entries only for a documented, time-boxed migration.\n\nSee also PC-TRUST-004 (sIDHistory with SIDs of the own domain), CP-AD-112 (privileged SIDs in the SID history).",
+   "controls": [
+    "5.1 Maintain an inventory of accounts",
+    "6.8 Define and maintain role-based access control"
+   ],
+   "check": {
+    "category": "Account Security",
+    "tier": 0,
+    "package": "trusts",
+    "assessment": "complete",
+    "riskAndImpact": "sIDHistory is an attribute in which an account keeps its old SIDs after a migration so that old permissions are preserved.\n\nPrimary tier impact: Tier 0 / Tier 1 (privilege escalation across boundaries)\n\n- **Privilege carry-over:** Residual elevated SIDs can keep privileged access alive unintentionally.\n- **Trust abuse potential:** If trust hardening is weak, SID history can support cross-domain privilege injection patterns.",
+    "collectionNote": "",
+    "details": [
+     "S-1-5-21-1111111111-2222222222-3333333333: 1 account (legacyapp)"
+    ],
+    "table": null,
+    "mitreAttackTechniques": [],
+    "cvssScore": 8.2,
+    "cvssVector": "AV:N/AC:H/PR:L/UI:N/S:C/C:H/I:H/A:N",
+    "riskScore": 60,
+    "affectedCount": 1,
+    "postureWeight": 8.2,
+    "cisControls": [
+     {
+      "safeguard": "5.1",
+      "control": 5,
+      "title": "Maintain an inventory of accounts"
+     },
+     {
+      "safeguard": "6.8",
+      "control": 6,
+      "title": "Define and maintain role-based access control"
+     }
+    ],
+    "trend": null,
+    "acceptedRisk": null,
+    "data": null,
+    "extendedDescription": "The **`sIDHistory`** attribute is commonly used during migrations to preserve access. Left unmanaged, it becomes a durable escalation surface: attackers may abuse SID history in cross-domain scenarios or leverage it to preserve elevated access longer than intended. Microsoft Defender for Identity treats insecure SID history configurations as a security finding because of the access implications.",
+    "detectionGuidance": "**Required data:**\n- User and computer objects with `sIDHistory` populated.\n- Trust configuration posture (SID filtering, selective authentication) where applicable.\n\n**PowerShell (find objects with SID history):**\n```powershell\nImport-Module ActiveDirectory\n\nGet-ADUser -LDAPFilter \"(sIDHistory=*)\" -Properties sIDHistory |\n  Select-Object SamAccountName, DistinguishedName, @{n=\"SIDHistoryCount\";e={$_.sIDHistory.Count}}\n\nGet-ADComputer -LDAPFilter \"(sIDHistory=*)\" -Properties sIDHistory |\n  Select-Object Name, DistinguishedName, @{n=\"SIDHistoryCount\";e={$_.sIDHistory.Count}}\n```",
+    "validationSteps": "- Re-run `sIDHistory` inventory; confirm objects remaining are explicitly approved exceptions.\n- Verify trust settings prevent SID history misuse for unintended privilege paths.",
+    "mitigationGuidance": "1) **Establish an SID history lifecycle**\n- Treat SID history as **temporary** unless a documented exception exists.\n- Implement a cleanup plan post-migration (remove SID history where no longer required).\n\n2) **Constrain trust exposure**\n- Ensure SID filtering and selective authentication are configured appropriately for trusts (see PC-TRUST-001).\n\n3) **Monitor and alert**\n- Alert on creation/modification of `sIDHistory` and on anomalous access patterns enabled by it.\n- Use identity threat detection (e.g., Defender for Identity) to surface SID history risks.",
+    "tierImpact": "Tier 0 / Tier 1 (privilege escalation across boundaries)",
+    "technicalBackground": "Every SID in sIDHistory is added to the access token of the account, so a leftover entry silently grants whatever the former identity could access - including privileged groups of the old domain.",
+    "referenceUrl": "https://learn.microsoft.com/windows/win32/adschema/a-sidhistory",
+    "referenceSource": "learn.microsoft.com",
+    "additionalReferences": [],
+    "riskArea": "privileged",
+    "tracking": {
+     "status": "open"
+    }
+   }
+  },
+  {
+   "id": "CP-AD-081",
+   "kind": "check",
+   "title": "Non-DC Principals with Directory Replication Rights (DCSync)",
+   "area": "PG08",
+   "areas": [
+    "PG08"
+   ],
+   "severity": "Critical",
+   "status": "Fail",
+   "displayStatus": "fail",
+   "summary": "3 principals besides domain controllers hold replication rights; 2 of them can perform DCSync.",
+   "description": "Detects principals other than domain controllers and Tier 0 administrators that hold the replication extended rights on the domain root.",
+   "recommendation": "Remove the replication rights from every principal that is not a domain controller or a documented directory-synchronisation account. For synchronisation accounts such as the Entra Connect connector, keep the account in Tier 0, restrict where it can log on and monitor its use.\n\nThe Entra Connect account and the Connect server need far-reaching rights and belong to Tier 0. Restrict the rights to what is necessary, rotate the password with the Entra Connect cmdlets, restrict the sign-in locations and monitor the usage. For the Entra Connect account MSOL_4f2a91c3 the replication rights are needed for password hash synchronisation; they are not removed, instead the account and the Connect server are protected like Tier 0.\n\nSee also PC-PATH-001 (attack path analysis across rights and memberships).",
+   "controls": [
+    "6.8 Define and maintain role-based access control",
+    "3.3 Configure data access control lists",
+    "5.4 Restrict administrator privileges to dedicated administrator accounts"
+   ],
+   "check": {
+    "category": "Privileged Access",
+    "tier": 0,
+    "package": "tier0-acl",
+    "assessment": "complete",
+    "riskAndImpact": "DCSync means: an account with the right “Replicating Directory Changes All” can behave like a DC towards a domain controller and retrieve the password hashes of all accounts, including krbtgt. This enables Golden Tickets and the permanent takeover of the forest. The abuse often needs no interactive sign-in on a DC and therefore hardly stands out.",
+    "collectionNote": "",
+    "details": [
+     "LAB\\MSOL_4f2a91c3: can perform DCSync (directory synchronisation account - verify it is required and protected)",
+     "LAB\\Reporting Tool: holds one of the two replication rights",
+     "LAB\\svc_backup_sync: can perform DCSync"
+    ],
+    "table": null,
+    "mitreAttackTechniques": [],
+    "cvssScore": 9.1,
+    "cvssVector": "AV:N/AC:L/PR:H/UI:N/S:C/C:H/I:H/A:H",
+    "riskScore": 91,
+    "affectedCount": 3,
+    "postureWeight": 9.1,
+    "cisControls": [
+     {
+      "safeguard": "6.8",
+      "control": 6,
+      "title": "Define and maintain role-based access control"
+     },
+     {
+      "safeguard": "3.3",
+      "control": 3,
+      "title": "Configure data access control lists"
+     },
+     {
+      "safeguard": "5.4",
+      "control": 5,
+      "title": "Restrict administrator privileges to dedicated administrator accounts"
+     }
+    ],
+    "trend": null,
+    "acceptedRisk": null,
+    "data": null,
+    "extendedDescription": "Granting **directory replication extended rights** to identities that are not Domain Controllers can enable attackers to simulate domain replication (“**DCSync**”) and extract sensitive directory data such as credential material. This is a high-confidence escalation path because replication APIs provide access to secrets that are not intended for regular administrative delegation.",
+    "detectionGuidance": "**Required data:**\n- DACL on the domain naming context (domain root) and, where applicable, other NCs.\n- Security principals holding these extended rights:\n  - `DS-Replication-Get-Changes`\n  - `DS-Replication-Get-Changes-All`\n  - `DS-Replication-Get-Changes-In-Filtered-Set` (if present)\n\n**PowerShell (ACL scan at domain root):**\n```powershell\nImport-Module ActiveDirectory\n\n$domainDN = (Get-ADDomain).DistinguishedName\n$acl = Get-Acl (\"AD:\\\\$domainDN\")\n\n$guidGetChanges     = [Guid]\"1131f6aa-9c07-11d1-f79f-00c04fc2dcd2\"\n$guidGetChangesAll  = [Guid]\"1131f6ad-9c07-11d1-f79f-00c04fc2dcd2\"\n$guidGetChangesIFS  = [Guid]\"89e95b76-444d-4c62-991a-0facbeda640c\"\n\n$acl.Access |\n  Where-Object {\n    $_.AccessControlType -eq \"Allow\" -and\n    ($_.ActiveDirectoryRights -match \"ExtendedRight\") -and\n    ($_.ObjectType -in @($guidGetChanges,$guidGetChangesAll,$guidGetChangesIFS))\n  } |\n  Select-Object IdentityReference, ActiveDirectoryRights, ObjectType, InheritanceType, IsInherited\n```\n\n**Operational detection signal (high value):**\n- Alert when replication requests are initiated from **non‑DC endpoints** (e.g., Microsoft Defender for Identity / equivalent detections).",
+    "validationSteps": "- Re-run the ACL scan; verify only DCs (and explicitly approved identities) remain.\n- Verify detections are generated for test replication calls from a non‑DC test endpoint in a lab context.",
+    "mitigationGuidance": "1) **Inventory and justify replication rights**\n- Produce a definitive list of principals holding replication extended rights.\n- Require explicit business justification for any non-DC principal (typical exception: tightly-scoped directory sync service accounts).\n\n2) **Remove replication rights from non-approved principals**\n- Strip `Get-Changes`, `Get-Changes-All`, and `Get-Changes-In-Filtered-Set` from any identity that is not a DC or formally approved sync account.\n\n3) **Harden directory synchronization exceptions**\n- If a sync solution requires replication rights, isolate the sync identity:\n  - Use a **dedicated account** (no mailbox, no interactive logon, no local admin rights).\n  - Constrain logon to approved hosts only (tier-aligned, hardened, monitored).\n  - Document ownership, use case, and break-glass rollback procedure.\n\n4) **Enable monitoring and drift control**\n- Alert on any change to these rights on the domain root.\n- Monitor for replication activity from non‑DC systems and investigate immediately.",
+    "tierImpact": "Tier 0 (forest compromise path)",
+    "technicalBackground": "The extended rights DS-Replication-Get-Changes and DS-Replication-Get-Changes-All let a principal request password data through the replication protocol. An attacker who controls such a principal can extract all credentials, including krbtgt, without touching a domain controller.",
+    "referenceUrl": "https://learn.microsoft.com/windows/win32/adschema/r-ds-replication-get-changes-all",
+    "referenceSource": "learn.microsoft.com",
+    "additionalReferences": [],
+    "riskArea": "privileged",
+    "tracking": {
+     "status": "open"
+    }
+   }
+  },
+  {
+   "id": "CP-AD-054",
+   "kind": "check",
+   "title": "AdminSDHolder ACL Grants Control to Unexpected Principals",
+   "area": "PG08",
+   "areas": [
+    "PG08"
+   ],
+   "severity": "Critical",
+   "status": "Fail",
+   "displayStatus": "fail",
+   "summary": "1 unexpected control entry on AdminSDHolder.",
+   "description": "Detects non-Tier-0 principals with write, ownership or permission-change rights on the AdminSDHolder object.",
+   "recommendation": "Remove the unexpected entries and owner from AdminSDHolder (dsacls \"CN=AdminSDHolder,CN=System,<domain>\" /R <principal>), then run SDProp (RunProtectAdminGroupsTask) so that the protected objects are reset, and investigate how the entry was added.",
+   "controls": [
+    "3.3 Configure data access control lists",
+    "6.8 Define and maintain role-based access control"
+   ],
+   "check": {
+    "category": "Privileged Access",
+    "tier": 0,
+    "package": "tier0-acl",
+    "assessment": "complete",
+    "riskAndImpact": "AdminSDHolder is the template whose permissions are copied to all privileged accounts and groups every hour. Whoever may change the ACL of AdminSDHolder gains control over all protected objects, for example Domain Admins, after a short time and keeps it for good.",
+    "collectionNote": "",
+    "details": [
+     "CN=AdminSDHolder: LAB\\Helpdesk Tier2 full control (GenericAll)"
+    ],
+    "table": null,
+    "mitreAttackTechniques": [],
+    "cvssScore": 9.9,
+    "cvssVector": "AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H",
+    "riskScore": 99,
+    "affectedCount": 1,
+    "postureWeight": 9.9,
+    "cisControls": [
+     {
+      "safeguard": "3.3",
+      "control": 3,
+      "title": "Configure data access control lists"
+     },
+     {
+      "safeguard": "6.8",
+      "control": 6,
+      "title": "Define and maintain role-based access control"
+     }
+    ],
+    "trend": null,
+    "acceptedRisk": null,
+    "data": null,
+    "extendedDescription": "AdminSDHolder is central to the security of **protected groups and accounts** (e.g., Domain Admins). If attackers gain the ability to modify AdminSDHolder permissions (or its effective propagation via SDProp), they can grant themselves persistent rights over privileged objects. This is a classic “quiet persistence” path: once established, it can survive many clean-up attempts because permissions re-apply periodically.",
+    "detectionGuidance": "- ACL review of:\n  - `CN=AdminSDHolder,CN=System,<domain>`\n  - Privileged groups and accounts with `adminCount=1`\n- Identify any non-approved principals with:\n  - WriteDACL / WriteOwner / GenericAll / extended rights on AdminSDHolder or protected objects.\n- Confirm SDProp interval behavior and whether anomalies exist.",
+    "validationSteps": "",
+    "mitigationGuidance": "1. **Perform a strict AdminSDHolder ACL baseline**:\n   - Keep permissions minimal and aligned to Tier-0 admin roles only.\n   - Remove non-essential delegated groups and avoid “helpdesk” or “ops” groups in AdminSDHolder security.\n2. **Remediate privileged object ACL drift**:\n   - For each protected group/account, remove unauthorized ACEs that provide modification rights.\n   - Be deliberate: removing rights can break delegated admin tasks; that is often a sign of improper delegation that should be redesigned rather than preserved.\n3. **Address `adminCount=1` hygiene**:\n   - Identify accounts incorrectly flagged as protected due to historical membership in privileged groups.\n   - Remove them from protected groups, then allow permissions to normalize (or explicitly reset ACLs where needed).\n4. Add monitoring:\n   - Alert on changes to AdminSDHolder ACLs and privileged group membership.\n   - Treat unexpected AdminSDHolder modifications as a Tier-0 security incident.",
+    "tierImpact": "Tier 0",
+    "technicalBackground": "The SDProp process stamps the AdminSDHolder ACL on all objects with adminCount=1 about every 60 minutes. An attacker who adds a principal to that ACL gets a persistent, self-healing backdoor on Domain Admins and every other protected account.",
+    "referenceUrl": "https://learn.microsoft.com/windows-server/identity/ad-ds/manage/component-updates/adminsdholder-protected-groups-and-security-descriptor",
+    "referenceSource": "learn.microsoft.com",
+    "additionalReferences": [],
+    "riskArea": "privileged",
+    "tracking": {
+     "status": "open"
+    }
+   }
+  },
+  {
+   "id": "CP-AD-127",
+   "kind": "check",
+   "title": "Delegated Managed Service Accounts Allow Taking Over Any Account (BadSuccessor)",
+   "area": "PG08",
+   "areas": [
+    "PG08"
+   ],
+   "severity": "High",
+   "status": "NotApplicable",
+   "displayStatus": "notApplicable",
+   "summary": "The schema has no delegated managed service account class (no Windows Server 2025 schema), so the technique cannot be used.",
+   "description": "On a forest with the Windows Server 2025 schema, finds principals outside Tier 0 that may create delegated managed service accounts in an OU or at the domain root, and delegated accounts that already name a privileged account as predecessor.",
+   "recommendation": "Remove the create-child right for delegated managed service accounts (and 'all child objects') from principals outside Tier 0 and clear predecessor links that were not set by a planned migration.",
+   "controls": [
+    "3.3 Configure data access control lists",
+    "6.8 Define and maintain role-based access control",
+    "5.4 Restrict administrator privileges to dedicated administrator accounts"
+   ],
+   "check": {
+    "category": "Privileged Access",
+    "tier": 0,
+    "package": "tier0-acl",
+    "assessment": "notPresent",
+    "riskAndImpact": "Windows Server 2025 introduces delegated managed service accounts (dMSA) that can be created with a reference to a predecessor account. Whoever may create such accounts in an OU can thereby take over the rights of any account, including Domain Admins (BadSuccessor). Without a Windows Server 2025 schema the technique cannot be used.",
+    "collectionNote": "The class msDS-DelegatedManagedServiceAccount exists only in the Windows Server 2025 schema. An access control entry that allows creating child objects either names the schema GUID of the class or leaves the object type empty (all classes). Either form lets the holder create a dMSA below the container.",
+    "details": [],
+    "table": null,
+    "mitreAttackTechniques": [
+     "T1098",
+     "T1078.002"
+    ],
+    "cvssScore": 8.8,
+    "cvssVector": "AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+    "riskScore": 0,
+    "affectedCount": 0,
+    "postureWeight": 8.8,
+    "cisControls": [
+     {
+      "safeguard": "3.3",
+      "control": 3,
+      "title": "Configure data access control lists"
+     },
+     {
+      "safeguard": "6.8",
+      "control": 6,
+      "title": "Define and maintain role-based access control"
+     },
+     {
+      "safeguard": "5.4",
+      "control": 5,
+      "title": "Restrict administrator privileges to dedicated administrator accounts"
+     }
+    ],
+    "trend": null,
+    "acceptedRisk": null,
+    "data": null,
+    "extendedDescription": "The delegated managed service account was built to migrate a service account to a managed one: the new account inherits the permissions of the old one when msDS-ManagedAccountPrecededByLink and msDS-DelegatedMSAState are set. The domain controller does not check who set the link. An attacker with the right to create child objects of this class in any OU (often granted as 'create all child objects' to an OU administrator) creates a dMSA, points its predecessor link at a Domain Admin and requests a Kerberos ticket as the dMSA, which carries the privileges and keys of the Domain Admin. The attack needs at least one Windows Server 2025 domain controller; the schema extension alone makes the class available.",
+    "detectionGuidance": "",
+    "validationSteps": "Get-ADServiceAccount -Filter 'objectClass -eq \"msDS-DelegatedManagedServiceAccount\"' -Properties msDS-ManagedAccountPrecededByLink, msDS-DelegatedMSAState. For the right to create: (Get-Acl \"AD:<OU DN>\").Access | Where-Object { $_.ActiveDirectoryRights -match 'CreateChild' }.",
+    "mitigationGuidance": "1. Remove the right to create msDS-DelegatedManagedServiceAccount objects (or 'all child objects') from every principal outside Tier 0, on the domain root and on all OUs.\n2. Delegate creation of computer, user and group objects by object type instead of 'all child objects'.\n3. Review the existing dMSAs and clear any predecessor link that was not set during a planned migration.\n4. Apply the Microsoft update for the Windows Server 2025 domain controllers that addresses the issue.\n5. Audit changes of msDS-ManagedAccountPrecededByLink and msDS-DelegatedMSAState.",
+    "tierImpact": "Tier 0",
+    "technicalBackground": "The class msDS-DelegatedManagedServiceAccount exists only in the Windows Server 2025 schema. An access control entry that allows creating child objects either names the schema GUID of the class or leaves the object type empty (all classes). Either form lets the holder create a dMSA below the container.",
+    "referenceUrl": "https://learn.microsoft.com/windows-server/security/group-managed-service-accounts/delegated-managed-service-accounts-overview",
+    "referenceSource": "learn.microsoft.com",
+    "additionalReferences": [
+     "https://learn.microsoft.com/windows-server/security/group-managed-service-accounts/delegated-managed-service-accounts-overview"
+    ],
+    "riskArea": "privileged",
+    "tracking": {
+     "status": null
+    }
+   }
+  }
+ ],
+ "scannerData": {
+  "passiveMode": false,
+  "scope": "Advanced AD Security Check: 160 of 160 checks, 13 audit areas",
+  "checksRun": 160,
+  "auditAreaCatalogVersion": 1,
+  "cisControlsVersion": "v8.1",
+  "exceptionsFile": null,
+  "trackingFile": null,
+  "historyRuns": null,
+  "totalFindings": 157,
+  "averageRiskScore": 67.525,
+  "posture": {
+   "rawIndex": 13,
+   "ceilingApplied": 49,
+   "scoringModel": 1,
+   "areas": [
+    {
+     "id": "privileged",
+     "title": "Privileged accounts and Tier 0",
+     "index": 8,
+     "assessed": 50,
+     "failed": 40,
+     "warnings": 10,
+     "packages": 5
+    },
+    {
+     "id": "authentication",
+     "title": "Kerberos and authentication",
+     "index": 10,
+     "assessed": 35,
+     "failed": 28,
+     "warnings": 7,
+     "packages": 4
+    },
+    {
+     "id": "pki",
+     "title": "Certificates (PKI)",
+     "index": 18,
+     "assessed": 16,
+     "failed": 11,
+     "warnings": 4,
+     "packages": 2
+    },
+    {
+     "id": "policies",
+     "title": "Policies and hardening",
+     "index": 19,
+     "assessed": 41,
+     "failed": 23,
+     "warnings": 18,
+     "packages": 6
+    },
+    {
+     "id": "operations",
+     "title": "Operations and logging",
+     "index": 14,
+     "assessed": 16,
+     "failed": 10,
+     "warnings": 6,
+     "packages": 3
+    }
+   ],
+   "categories": [
+    {
+     "category": "Logging",
+     "index": 0,
+     "assessed": 5,
+     "failed": 5,
+     "warnings": 0
+    },
+    {
+     "category": "Trusts",
+     "index": 0,
+     "assessed": 4,
+     "failed": 4,
+     "warnings": 0
+    }
+   ]
+  },
+  "history": null
+ }
+}
