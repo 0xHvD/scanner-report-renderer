@@ -1385,6 +1385,219 @@
       "paths": [
         "$.collection.limitations[0].level"
       ]
+    },
+    {
+      "name": "a baseline package names its Group Policy object",
+      "base": "baseline-member-de.json",
+      "edits": [
+        {
+          "pointer": "/actionPlan/phases",
+          "value": [
+            {
+              "number": 1,
+              "title": "Gruppenrichtlinien anpassen",
+              "when": "",
+              "scoreAfter": null,
+              "packages": [
+                {
+                  "id": "gpo:x",
+                  "title": "x",
+                  "goal": "y",
+                  "fail": 1,
+                  "objects": 1,
+                  "scoreBefore": null,
+                  "scoreAfter": null,
+                  "itemIds": [
+                    "CIS-1.1.4"
+                  ],
+                  "gpo": {
+                    "name": "Server Baseline",
+                    "id": "{8E3A5B21-4C7D-4F0A-9B1E-2D6F7A8C9E01}",
+                    "link": "OU=Servers,DC=corp,DC=example,DC=com"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "valid": true,
+      "paths": []
+    },
+    {
+      "name": "an anonymized Group Policy object of a package has no id and no link",
+      "base": "baseline-member-de.json",
+      "edits": [
+        {
+          "pointer": "/actionPlan/phases",
+          "value": [
+            {
+              "number": 1,
+              "title": "Gruppenrichtlinien anpassen",
+              "when": "",
+              "scoreAfter": null,
+              "packages": [
+                {
+                  "id": "gpo:x",
+                  "title": "x",
+                  "goal": "y",
+                  "fail": 1,
+                  "objects": 1,
+                  "scoreBefore": null,
+                  "scoreAfter": null,
+                  "itemIds": [
+                    "CIS-1.1.4"
+                  ],
+                  "gpo": {
+                    "name": "GPO-1",
+                    "id": null,
+                    "link": null
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "valid": true,
+      "paths": []
+    },
+    {
+      "name": "the Group Policy object of a package is closed",
+      "base": "baseline-member-de.json",
+      "edits": [
+        {
+          "pointer": "/actionPlan/phases",
+          "value": [
+            {
+              "number": 1,
+              "title": "Gruppenrichtlinien anpassen",
+              "when": "",
+              "scoreAfter": null,
+              "packages": [
+                {
+                  "id": "gpo:x",
+                  "title": "x",
+                  "goal": "y",
+                  "fail": 1,
+                  "objects": 1,
+                  "scoreBefore": null,
+                  "scoreAfter": null,
+                  "itemIds": [
+                    "CIS-1.1.4"
+                  ],
+                  "gpo": {
+                    "name": "GPO-1",
+                    "id": null,
+                    "link": null,
+                    "precedence": 1
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "valid": false,
+      "paths": [
+        "$.actionPlan.phases[0].packages[0].gpo.precedence"
+      ]
+    },
+    {
+      "name": "the Group Policy object of a package needs id and link",
+      "base": "baseline-member-de.json",
+      "edits": [
+        {
+          "pointer": "/actionPlan/phases",
+          "value": [
+            {
+              "number": 1,
+              "title": "Gruppenrichtlinien anpassen",
+              "when": "",
+              "scoreAfter": null,
+              "packages": [
+                {
+                  "id": "gpo:x",
+                  "title": "x",
+                  "goal": "y",
+                  "fail": 1,
+                  "objects": 1,
+                  "scoreBefore": null,
+                  "scoreAfter": null,
+                  "itemIds": [
+                    "CIS-1.1.4"
+                  ],
+                  "gpo": {
+                    "name": "GPO-1"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "valid": false,
+      "paths": [
+        "$.actionPlan.phases[0].packages[0].gpo"
+      ]
+    },
+    {
+      "name": "the id of the Group Policy object of a package is a GUID in braces",
+      "base": "baseline-member-de.json",
+      "edits": [
+        {
+          "pointer": "/actionPlan/phases",
+          "value": [
+            {
+              "number": 1,
+              "title": "Gruppenrichtlinien anpassen",
+              "when": "",
+              "scoreAfter": null,
+              "packages": [
+                {
+                  "id": "gpo:x",
+                  "title": "x",
+                  "goal": "y",
+                  "fail": 1,
+                  "objects": 1,
+                  "scoreBefore": null,
+                  "scoreAfter": null,
+                  "itemIds": [
+                    "CIS-1.1.4"
+                  ],
+                  "gpo": {
+                    "name": "GPO-1",
+                    "id": "8E3A5B21-4C7D-4F0A-9B1E-2D6F7A8C9E01",
+                    "link": null
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "valid": false,
+      "paths": [
+        "$.actionPlan.phases[0].packages[0].gpo.id"
+      ]
+    },
+    {
+      "name": "an AD package names no Group Policy object",
+      "base": "ad-advanced-en.json",
+      "edits": [
+        {
+          "pointer": "/actionPlan/phases/0/packages/0/gpo",
+          "value": {
+            "name": "x",
+            "id": null,
+            "link": null
+          }
+        }
+      ],
+      "valid": false,
+      "paths": [
+        "$.actionPlan.phases[0].packages[0]"
+      ]
     }
   ]
 }

@@ -6,8 +6,12 @@ import os
 import sys
 from typing import Optional, Sequence
 
-from .model import BaselineData, InvalidDataError, ReportOptions, read_document_checked, schema_file_for
-from .rendering import BaselineDashboardRenderer, BaselineReportRenderer, DashboardRenderer, ReportPart, ReportRenderer
+from .model.document import ReportOptions
+from .model.findings_schema import schema_file_for
+from .model.reader import InvalidDataError, read_document_checked
+from .rendering.dashboard import DashboardRenderer
+from .rendering.report import ReportPart, ReportRenderer
+from .rendering.text import plural
 
 _PARTS = ("report", "appendix", "dashboard")
 
@@ -63,24 +67,22 @@ def _run(args: list[str]) -> int:
 
     options = ReportOptions(customer, author)
     for source in inputs:
+        # every file is read into the model of format 4.0, a file of an older layout through the legacy adapter; one render path for every scanner
         data, violations = read_document_checked(source)
-        _warn_violations(source, violations, schema_file_for(data.schema_version))
-        # the file says which scanner wrote it: the Active Directory scanner or the baseline scanner
-        baseline = isinstance(data, BaselineData)
-        report_renderer = BaselineReportRenderer() if baseline else ReportRenderer()
-        dashboard_renderer = BaselineDashboardRenderer() if baseline else DashboardRenderer()
+        _warn_violations(source, violations, schema_file_for(data.source_layout))
+        report_renderer = ReportRenderer()
+        dashboard_renderer = DashboardRenderer()
         directory = output_dir if output_dir is not None else (os.path.dirname(os.path.abspath(source)) or ".")
         os.makedirs(directory, exist_ok=True)
         name = os.path.basename(source)
         stem = name[: -len("-Findings.json")] if name.lower().endswith("-findings.json") else os.path.splitext(name)[0]
-        german = data.language.lower() == "de"
 
         if "report" in parts:
             report_renderer.write_to_file(data, os.path.join(directory, stem + "-Report.html"), options, ReportPart.MAIN)
             print(f"Report written to {os.path.join(directory, stem + '-Report.html')}")
 
         if "appendix" in parts:
-            path = os.path.join(directory, stem + ("-Anhang.html" if german else "-Appendix.html"))
+            path = os.path.join(directory, stem + ("-Anhang.html" if data.german else "-Appendix.html"))
             report_renderer.write_to_file(data, path, options, ReportPart.APPENDIX)
             print(f"Technical appendix written to {path}")
 
@@ -97,7 +99,7 @@ def _warn_violations(source: str, violations: list[str], schema_file: str) -> No
     the reader."""
     if not violations:
         return
-    print(f"[WARN] '{source}' departs from the schema of the findings file ({schema_file}) in {len(violations)} place(s); "
+    print(f"[WARN] '{source}' departs from the schema of the findings file ({schema_file}) in {plural(len(violations), '1 place', '{n} places')}; "
           "the documents are written anyway, with defaults for what is missing:", file=sys.stderr)
     for violation in violations[:_MAX_LISTED_VIOLATIONS]:
         print(f"[WARN]   {violation}", file=sys.stderr)
@@ -116,9 +118,9 @@ def _print_usage() -> None:
     print()
     print("Usage: r-tec-Security-Scanner-Report <findings.json> [<findings.json> ...] [--output-dir <folder>] [--customer <name>] [--author <name>] [--only report,appendix,dashboard]")
     print()
-    print("  <findings.json>  findings file of the AD-Security Scanner, Basic or Advanced (layout version 3.x), or of the Baseline-Security Scanner (layout version 1.x); the language of the file is the language of the documents")
+    print("  <findings.json>  findings file of format 4.0 of any scanner of the r-tec Security Scanner, or of an older layout: AD-Security Scanner, Basic or Advanced (3.x), Baseline-Security Scanner (1.x); the language of the file is the language of the documents")
     print("  --output-dir     folder of the documents (default: the folder of the findings file)")
-    print("  --customer       name of the customer on the cover (default: the domain)")
+    print("  --customer       name of the customer on the cover (default: the domain or the computer)")
     print("  --author         author on the cover")
     print("  --only           write only some documents: report (HTML for printing to PDF), appendix (technical appendix), dashboard (interactive)")
     print()

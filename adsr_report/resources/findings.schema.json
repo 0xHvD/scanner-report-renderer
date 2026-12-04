@@ -447,6 +447,11 @@
             }
           }
         },
+        "actionPlan": {
+          "properties": {
+            "phases": { "items": { "properties": { "packages": { "items": { "not": { "required": ["gpo"] }, "description": "an AD package names no Group Policy object" } } } } }
+          }
+        },
         "items": { "items": { "$ref": "#/$defs/adItem" } },
         "scannerData": { "$ref": "#/$defs/adScannerData" }
       }
@@ -695,7 +700,14 @@
         },
         "actionPlan": {
           "properties": {
-            "phases": { "items": { "properties": { "when": { "const": "", "description": "the baseline plan gives no time" } } } }
+            "phases": {
+              "items": {
+                "properties": {
+                  "when": { "const": "", "description": "the baseline plan gives no time" },
+                  "packages": { "items": { "properties": { "gpo": { "$ref": "#/$defs/packageGpo" } } } }
+                }
+              }
+            }
           }
         },
         "notes": {
@@ -887,6 +899,17 @@
         "localSetting": { "$ref": "#/$defs/count" },
         "default": { "$ref": "#/$defs/count" },
         "unknown": { "$ref": "#/$defs/count" }
+      }
+    },
+    "packageGpo": {
+      "type": "object",
+      "description": "the Group Policy object a work package is changed in, for the packages of a wrong value of a GPO and of a GPO value that a local value overrides; left out for every other package. The values mean the same as in layer; with --anonymize the name is GPO-<n> (the number of the layer), id and link are null",
+      "required": ["name", "id", "link"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "$ref": "#/$defs/nonEmptyText", "description": "the name of the Group Policy object" },
+        "id": { "type": ["string", "null"], "pattern": "^\\{[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}\\}$", "description": "the GUID in braces, or null" },
+        "link": { "type": ["string", "null"], "description": "where the object is linked (a distinguished name or a site) when the computer knows it, otherwise null" }
       }
     },
     "layer": {

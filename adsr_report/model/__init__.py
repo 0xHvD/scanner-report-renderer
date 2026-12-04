@@ -1,60 +1,12 @@
-from .baseline_model import (
-    AppliedGpo,
-    AreaSummary,
-    Baseline,
-    BaselineData,
-    BaselineResult,
-    BaselineStatus,
-    BaselineSummary,
-    ByImplementation,
-    CollectorStat,
-    Display,
-    Explanation,
-    Implementation,
-    Kind,
-    LayerRef,
-    OverriddenValue,
-    PolicyInfo,
-    SettingSource,
-    Severity,
-)
-from .report_content import AttackPathTexts, GroupNote, Hint, IdentifierRow, MethodStep, ReportContent, ScaleEntry, layout_at_least
-from .baseline_reader import SUPPORTED_BASELINE_MAJOR_VERSION, parse_baseline
-from .findings_reader import SUPPORTED_MAJOR_VERSION, InvalidDataError, parse, parse_document, read, read_document, read_document_checked
+"""The model of the renderer: one findings document of format 4.0 (document.py). reader.py reads a file of format 4.0 as it is and turns a file of
+an older layout into format 4.0 first (legacy_adapter.py). findings_schema.py checks a file against the schema of its layout."""
+
+from .document import DisplayStatus, Document, DocumentKind, Item, Loc, ReportOptions, Severity, layout_at_least
 from .findings_schema import LEGACY_SCHEMA_FILE, SCHEMA_FILE, SchemaError, check_schema, document_violations, is_baseline_document, schema_file_for
-from .scan_model import (
-    ActionPlan,
-    Assessment,
-    AttackPath,
-    AttackPathStep,
-    AuditArea,
-    AuditAreaResult,
-    AuditText,
-    CheckOutcome,
-    CheckSeverity,
-    DisplayStatus,
-    Finding,
-    FindingDefinition,
-    FindingTable,
-    Loc,
-    PlanPackage,
-    PlanPhase,
-    PostureScore,
-    PostureScoring,
-    ReportOptions,
-    ScanData,
-    ScanProfile,
-    display_status,
-)
+from .reader import SUPPORTED_MAJOR_VERSION, InvalidDataError, parse_document, read_document, read_document_checked
 
 __all__ = [
-    "AppliedGpo", "AreaSummary", "Baseline", "BaselineData", "BaselineResult", "BaselineStatus", "BaselineSummary", "ByImplementation", "CollectorStat",
-    "Display", "Explanation", "Implementation", "Kind", "LayerRef", "OverriddenValue", "PolicyInfo", "SUPPORTED_BASELINE_MAJOR_VERSION", "SettingSource",
-    "Severity", "parse_baseline", "parse_document", "read_document", "read_document_checked",
+    "DisplayStatus", "Document", "DocumentKind", "Item", "Loc", "ReportOptions", "Severity", "layout_at_least",
     "LEGACY_SCHEMA_FILE", "SCHEMA_FILE", "SchemaError", "check_schema", "document_violations", "is_baseline_document", "schema_file_for",
-    "ActionPlan", "Assessment", "AttackPath", "AttackPathStep", "AuditArea", "AuditAreaResult", "AuditText", "CheckOutcome",
-    "CheckSeverity", "DisplayStatus", "Finding", "FindingDefinition", "FindingTable", "InvalidDataError", "Loc", "PlanPackage",
-    "PlanPhase", "PostureScore", "PostureScoring", "ReportOptions", "SUPPORTED_MAJOR_VERSION", "ScanData", "ScanProfile",
-    "display_status", "parse", "read",
-    "AttackPathTexts", "GroupNote", "Hint", "IdentifierRow", "MethodStep", "ReportContent", "ScaleEntry", "layout_at_least",
+    "SUPPORTED_MAJOR_VERSION", "InvalidDataError", "parse_document", "read_document", "read_document_checked",
 ]

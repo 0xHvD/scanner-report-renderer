@@ -70,14 +70,18 @@ def baseline_css() -> str:
     return text("baseline.css")
 
 
-@functools.lru_cache(maxsize=1)
-def baseline_dashboard_files() -> tuple[str, str]:
-    """The style sheet and the script of the baseline dashboard: the look and the export library of the dashboard, then the parts of the baseline."""
-    css = _with_fonts(text("dashboard.css")) + "\n" + text("baseline-dashboard.css")
-    return css, text("dashboard-export.js") + "\n" + text("baseline-dashboard.js")
+#: The scanners that have a module of the dashboard: the key (DashboardRenderer) and whether the module has a style sheet of its own.
+DASHBOARD_MODULES = {"ad": False, "baseline": True}
 
 
-@functools.lru_cache(maxsize=1)
-def dashboard_files() -> tuple[str, str]:
-    """The style sheet and the script (export library first) of the dashboard."""
-    return _with_fonts(text("dashboard.css")), text("dashboard-export.js") + "\n" + text("dashboard.js")
+@functools.lru_cache(maxsize=4)
+def dashboard_files(kind: str) -> tuple[str, str]:
+    """The style sheet and the script of the dashboard of one scanner (kind: "ad" or "baseline"). The style sheet is dashboard.css, then the
+    one of the module (dashboard-baseline.css). The script is the export library, then the module of the scanner (dashboard-ad.js,
+    dashboard-baseline.js; it registers its hooks), then the common script dashboard.js, which draws the views."""
+    if kind not in DASHBOARD_MODULES:
+        raise ValueError(f"There is no dashboard module '{kind}'.")
+    css = _with_fonts(text("dashboard.css"))
+    if DASHBOARD_MODULES[kind]:
+        css += "\n" + text(f"dashboard-{kind}.css")
+    return css, text("dashboard-export.js") + "\n" + text(f"dashboard-{kind}.js") + "\n" + text("dashboard.js")

@@ -15,7 +15,7 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any, Iterator
 
-from .report_content import layout_at_least
+from .document import layout_at_least
 
 #: The schema of format 4.0 in adsr_report/resources; the same file as docs/schema/findings.schema.json of the scanner repository.
 SCHEMA_FILE = "findings.schema.json"

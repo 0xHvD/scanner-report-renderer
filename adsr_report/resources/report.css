@@ -14,7 +14,6 @@
   --violet: #6e2dc8;
   --violet-soft: #ded1eb;
   --st-fail: #ff0f28;
-  --st-warn: #fff000;
   --st-pass: #a0e128;
   --st-na: #c9c8c4;
   --st-acc: #6e2dc8;
@@ -94,11 +93,12 @@ h1, h2, h3, h4, p { margin: 0; }
 .row { display: grid; grid-template-columns: 19mm 9mm 1fr 1fr; gap: 0 3mm; padding: 3.2mm 0 3.4mm; border-bottom: 1px solid var(--hair); }
 .row .id { font: 7.4pt/1.5 var(--mono); color: var(--muted); }
 .sq { width: 5.2mm; height: 5.2mm; display: inline-block; border: 1px solid rgba(0,0,0,.25); }
-.sq.fail { background: var(--st-fail); } .sq.warn { background: var(--st-warn); } .sq.pass { background: var(--st-pass); }
-.sq.na { background: var(--st-na); } .sq.acc { background: var(--paper); border: 2px solid var(--st-acc); }
-/* partly assessed: half grey; not applicable: struck through */
-.sq.partial { background: linear-gradient(135deg, var(--st-na) 50%, var(--paper) 50%); }
-.sq.nr { background: linear-gradient(to top right, transparent calc(50% - .6px), var(--muted-2) calc(50% - .6px), var(--muted-2) calc(50% + .6px), transparent calc(50% + .6px)), var(--paper); }
+/* the classes are the display statuses of the entries (items[].displayStatus) */
+.sq.fail { background: var(--st-fail); } .sq.pass { background: var(--st-pass); }
+.sq.notAssessable { background: var(--st-na); } .sq.accepted { background: var(--paper); border: 2px solid var(--st-acc); }
+.sq.manual { background: #fff; border: 1px solid var(--ink); }
+/* not applicable: struck through */
+.sq.notApplicable { background: linear-gradient(to top right, transparent calc(50% - .6px), var(--muted-2) calc(50% - .6px), var(--muted-2) calc(50% + .6px), transparent calc(50% + .6px)), var(--paper); }
 .sq.sm { width: 3.6mm; height: 3.6mm; vertical-align: -0.6mm; }
 /* severity and CVSS that are not rated (partly assessed, not assessable, not applicable) */
 .unrated { color: var(--muted-2); }
@@ -170,6 +170,8 @@ h1, h2, h3, h4, p { margin: 0; }
 .manual li { list-style: none; position: relative; padding-left: 7mm; margin: 0 0 2mm; font-size: 8.4pt; }
 .manual li::before { content: ""; position: absolute; left: 0; top: .3mm; width: 3.4mm; height: 3.4mm; border: 1px solid var(--ink); background: #fff; }
 .manual ul { margin: 0; padding: 0; }
+.manual .mr-id { font: 6.8pt/1.5 var(--mono); color: var(--muted); margin-right: 1.4mm; }
+.manual .mr-text { display: block; color: var(--muted); font-size: 7.8pt; margin-top: .6mm; }
 .plan-row { display: grid; grid-template-columns: 11mm 1fr 42mm 34mm 22mm 20mm; gap: 0 3mm; padding: 2.4mm 0; border-bottom: 1px solid var(--hair); font-size: 8.1pt; }
 .plan-row.head { font: 7pt/1 var(--mono); color: var(--muted); border-bottom: 2px solid var(--ink); padding: 3mm 0 2mm; margin-top: 3mm; }
 .plan-row .ph { font: 700 13pt/1 var(--sans); }

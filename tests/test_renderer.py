@@ -15,8 +15,12 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from adsr_report.cli import main  # noqa: E402
-from adsr_report.model import CheckOutcome, InvalidDataError, ReportOptions, ScanData, ScanProfile, read  # noqa: E402
-from adsr_report.rendering import DashboardRenderer, ReportPart, ReportRenderer, markdown_lite  # noqa: E402
+from adsr_report.model.document import DisplayStatus, ReportOptions  # noqa: E402
+from adsr_report.model.reader import InvalidDataError, read_document as read  # noqa: E402
+from adsr_report.rendering import markdown_lite  # noqa: E402
+from adsr_report.rendering.ad_attack_paths import ATTACK_PATH_CHECK_ID  # noqa: E402
+from adsr_report.rendering.dashboard import DashboardRenderer  # noqa: E402
+from adsr_report.rendering.report import ReportPart, ReportRenderer  # noqa: E402
 from adsr_report.rendering.text import fmt_num, html_encode, json_default, json_relaxed  # noqa: E402
 
 FIXTURES = ROOT / "tests" / "fixtures"
@@ -40,12 +44,26 @@ class RendererTests(unittest.TestCase):
                 data = read(fixture(language))
 
                 self.assertEqual(language, data.language)
-                self.assertIs(ScanProfile.ADVANCED, data.profile)
+                self.assertEqual("advanced", data.profile)
+                self.assertFalse(data.is_baseline)
                 self.assertTrue(data.areas)
-                self.assertTrue(data.findings)
+                self.assertTrue(data.items)
                 self.assertTrue(data.plan.phases)
-                self.assertTrue(any(f.outcome is CheckOutcome.FAIL for f in data.findings))
-                self.assertTrue(any(f.attack_paths for f in data.findings))
+                self.assertTrue(any(i.status == "Fail" and i.display_status == DisplayStatus.FAIL for i in data.items))
+                self.assertTrue(data.item(ATTACK_PATH_CHECK_ID).data["data"]["attackPaths"])
+
+    def test_the_examples_of_format_4_are_read_completely(self):
+        for path in (EXAMPLES / "advanced-de" / "Advanced-de-Findings.json", EXAMPLES / "basic-en" / "Basic-en-Findings.json"):
+            with self.subTest(path.name):
+                data = read(str(path))
+                self.assertEqual("4.0", data.source_layout)
+                self.assertFalse(data.is_baseline)
+                self.assertEqual(data.rating.counts["total"], len(data.items))
+                self.assertEqual(data.rating.counts["fail"], sum(1 for i in data.items if i.is_open))
+                # a warning of the AD-Security Scanner is shown as not met; there is no partial display status
+                self.assertTrue(all(i.display_status == DisplayStatus.FAIL for i in data.items if i.status == "Warning"))
+                self.assertTrue({i.display_status for i in data.items} <= set(DisplayStatus.SCALE))
+                self.assertTrue(data.plan.phases)
 
     def test_report_appendix_and_dashboard_are_rendered_in_the_language_of_the_file(self):
         for language in LANGUAGES:
@@ -71,13 +89,13 @@ class RendererTests(unittest.TestCase):
     def test_without_options_the_domain_names_the_customer(self):
         data = read(fixture("en"))
 
-        self.assertIn(data.domain, ReportRenderer().render(data))
+        self.assertIn(data.target.domain, ReportRenderer().render(data))
 
     def test_findings_text_is_html_encoded(self):
         data = read(fixture("en"))
-        first = next(f for f in data.findings if f.outcome is CheckOutcome.FAIL and f.definition.id != ScanData.ATTACK_PATH_CHECK_ID)
+        first = next(i for i in data.items if i.status == "Fail" and i.id != ATTACK_PATH_CHECK_ID)
         hostile = dataclasses.replace(
-            data, findings=[dataclasses.replace(f, summary="<script>alert('x')</script>") if f is first else f for f in data.findings])
+            data, items=tuple(dataclasses.replace(i, summary="<script>alert('x')</script>") if i is first else i for i in data.items))
 
         report = ReportRenderer().render(hostile)
         appendix = ReportRenderer().render(hostile, None, ReportPart.APPENDIX)

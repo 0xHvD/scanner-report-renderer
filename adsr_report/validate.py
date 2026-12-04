@@ -14,6 +14,7 @@ import sys
 from decimal import Decimal
 
 from .model import findings_schema
+from .rendering.text import plural
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -41,7 +42,7 @@ def main(argv: list[str] | None = None) -> int:
         schema_file = findings_schema.schema_file_for(version if isinstance(version, str) else None)
         if found:
             failed = True
-            print(f"[FAIL] {path}: layout {version}, {len(found)} departure(s) from {schema_file}")
+            print(f"[FAIL] {path}: layout {version}, {plural(len(found), '1 departure', '{n} departures')} from {schema_file}")
             for violation in found:
                 print(f"[FAIL]   {violation}")
         else:

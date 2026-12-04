@@ -1,4 +1,4 @@
-/* AD-Security Scanner dashboard: the look of the report (paper, ink, magenta and violet accents, DM Mono labels) as an interactive page. */
+/* Dashboard of the r-tec Security Scanner (every scanner): the look of the report (paper, ink, magenta and violet accents, DM Mono labels) as an interactive page. */
 @font-face { font-family: "DM Mono"; font-weight: 400; src: url(data:font/woff2;base64,{{FONT400}}) format("woff2"); }
 @font-face { font-family: "DM Mono"; font-weight: 500; src: url(data:font/woff2;base64,{{FONT500}}) format("woff2"); }
 
@@ -17,10 +17,11 @@
   --violet: #6e2dc8;
   --violet-soft: #ece3f7;
   --st-fail: #ff0f28;
-  --st-warn: #fff000;
   --st-pass: #a0e128;
   --st-na: #c9c8c4;
   --st-acc: #6e2dc8;
+  /* the ratings of the auditor in the manual review: their own colours, never a display status */
+  --rv-partial: #fff000;
   --sev-critical: #3a137a;
   --sev-high: #6e2dc8;
   --sev-medium: #a27fdc;
@@ -106,19 +107,21 @@ nav { padding: 12px 0; flex: 1; }
 
 /* ---------- status squares, tags ---------- */
 .sq { width: 14px; height: 14px; display: inline-block; border: 1px solid rgba(0,0,0,.25); flex: none; vertical-align: -2px; }
-.sq.fail { background: var(--st-fail); } .sq.warn { background: var(--st-warn); } .sq.pass { background: var(--st-pass); }
-.sq.na { background: var(--st-na); } .sq.acc { background: var(--panel); border: 2px solid var(--st-acc); }
-/* partly assessed: half grey; not applicable: struck through */
-.sq.partial { background: linear-gradient(135deg, var(--st-na) 50%, var(--panel) 50%); }
-.sq.nr { background: linear-gradient(to top right, transparent calc(50% - 1px), var(--muted-2) calc(50% - 1px), var(--muted-2) calc(50% + 1px), transparent calc(50% + 1px)), var(--panel); }
+.sq.fail { background: var(--st-fail); } .sq.pass { background: var(--st-pass); }
+.sq.notAssessable { background: var(--st-na); } .sq.accepted { background: var(--panel); border: 2px solid var(--st-acc); }
+/* to check by hand: dashed; not applicable: struck through */
+.sq.manual { background: var(--panel); border: 2px dashed var(--st-acc); }
+.sq.notApplicable { background: linear-gradient(to top right, transparent calc(50% - 1px), var(--muted-2) calc(50% - 1px), var(--muted-2) calc(50% + 1px), transparent calc(50% + 1px)), var(--panel); }
 .sq.sm { width: 11px; height: 11px; vertical-align: -1px; }
 .unrated { display: inline-flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; opacity: .55; filter: grayscale(1); cursor: help; }
-.unrated .nr-txt { font: 11px/1 var(--mono); color: var(--muted); }
+.unrated .unrated-txt { font: 11px/1 var(--mono); color: var(--muted); }
 .status-chip { display: inline-flex; align-items: center; gap: 6px; font: 12px/1 var(--mono); white-space: nowrap; }
 .sev { display: inline-flex; align-items: center; gap: 6px; font: 12px/1 var(--mono); white-space: nowrap; }
 .sev i { width: 9px; height: 9px; display: inline-block; }
 .sev.critical i { background: var(--sev-critical); } .sev.high i { background: var(--sev-high); } .sev.medium i { background: var(--sev-medium); } .sev.low i { background: var(--sev-low); }
 .basic-tag { font: 10px/1 var(--mono); color: var(--magenta); border: 1px solid var(--magenta); padding: 2px 4px; margin-left: 8px; vertical-align: 2px; }
+/* a note on the collection of an entry ("only partly assessable"): not a rating */
+.assess-tag { font: 10.5px/1 var(--mono); color: var(--muted); border: 1px dashed var(--muted-2); padding: 2px 5px; white-space: nowrap; }
 .pill { font: 11px/1 var(--mono); border: 1px solid var(--hair); padding: 3px 6px; color: var(--muted); white-space: nowrap; }
 
 /* ---------- charts ---------- */
@@ -137,10 +140,10 @@ nav { padding: 12px 0; flex: 1; }
 .stack { display: flex; gap: 2px; height: 16px; }
 .stack i { display: block; height: 100%; min-width: 3px; }
 .stack i:first-child { border-radius: 4px 0 0 4px; } .stack i:last-child { border-radius: 0 4px 4px 0; } .stack i:only-child { border-radius: 4px; }
-.stack .fail { background: var(--st-fail); } .stack .warn { background: var(--st-warn); box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); } .stack .pass { background: var(--st-pass); }
-.stack .acc { background: var(--st-acc); } .stack .na { background: var(--st-na); }
-.stack .partial { background: repeating-linear-gradient(135deg, var(--st-na) 0 3px, var(--panel) 3px 6px); box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
-.stack .nr { background: #efeeea; box-shadow: inset 0 0 0 1px var(--st-na); }
+.stack .fail { background: var(--st-fail); } .stack .pass { background: var(--st-pass); }
+.stack .accepted { background: var(--st-acc); } .stack .notAssessable { background: var(--st-na); }
+.stack .manual { background: #fff; box-shadow: inset 0 0 0 2px var(--st-acc); }
+.stack .notApplicable { background: #efeeea; box-shadow: inset 0 0 0 1px var(--st-na); }
 .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .data-table th { text-align: left; font: 11px/1.2 var(--mono); color: var(--muted); font-weight: 400; padding: 8px 10px 8px 0; border-bottom: 1px solid var(--ink); }
 .data-table td { padding: 9px 10px 9px 0; border-bottom: 1px solid var(--hair); vertical-align: top; }
@@ -239,13 +242,17 @@ nav { padding: 12px 0; flex: 1; }
 .progress i { display: block; height: 100%; background: var(--violet); }
 
 /* ---------- manual review: ratings ---------- */
-.sq.open { background: var(--panel); border: 1px dashed var(--muted-2); }
-.warn-note { border-left: 3px solid var(--st-fail); background: var(--panel); padding: 10px 14px; margin-bottom: 18px; }
+.sq.rv-open { background: var(--panel); border: 1px dashed var(--muted-2); }
+.sq.rv-pass, .stack .rv-pass { background: var(--st-pass); } .sq.rv-fail, .stack .rv-fail { background: var(--st-fail); }
+.sq.rv-partial { background: var(--rv-partial); } .stack .rv-partial { background: var(--rv-partial); box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
+.sq.rv-na { background: linear-gradient(to top right, transparent calc(50% - 1px), var(--muted-2) calc(50% - 1px), var(--muted-2) calc(50% + 1px), transparent calc(50% + 1px)), var(--panel); }
+.stack .rv-na { background: #efeeea; box-shadow: inset 0 0 0 1px var(--st-na); }
+.storage-note { border-left: 3px solid var(--st-fail); background: var(--panel); padding: 10px 14px; margin-bottom: 18px; }
 .review-summary { display: flex; align-items: center; gap: 24px; }
 .review-summary .kpi { padding: 0; flex: none; }
 .review-summary .stack { flex: 1; height: 14px; background: var(--track); border-radius: 4px; }
 .review-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 22px; padding: 16px 0 14px 14px; border-bottom: 1px solid var(--hair); border-left: 3px solid transparent; }
-.review-item.rv-fail { border-left-color: var(--st-fail); } .review-item.rv-warn { border-left-color: #d6c800; } .review-item.rv-pass { border-left-color: var(--st-pass); } .review-item.rv-na { border-left-color: var(--st-na); }
+.review-item.rv-fail { border-left-color: var(--st-fail); } .review-item.rv-partial { border-left-color: #d6c800; } .review-item.rv-pass { border-left-color: var(--st-pass); } .review-item.rv-na { border-left-color: var(--st-na); }
 .rv-text { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 12px; }
 .rv-text .id { font: 12px/1.5 var(--mono); color: var(--muted); }
 .rv-controls { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }

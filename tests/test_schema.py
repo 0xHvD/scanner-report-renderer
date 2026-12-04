@@ -17,7 +17,8 @@ sys.path.insert(0, str(ROOT))
 
 from adsr_report import validate  # noqa: E402
 from adsr_report.cli import main  # noqa: E402
-from adsr_report.model import BaselineData, ScanData, parse_document, read_document_checked  # noqa: E402
+from adsr_report.model.document import Document  # noqa: E402
+from adsr_report.model.reader import parse_document, read_document_checked  # noqa: E402
 from adsr_report.model import findings_schema as fs  # noqa: E402
 
 EXAMPLES = ROOT / "example"
@@ -26,6 +27,13 @@ BASIC_EN = EXAMPLES / "basic-en" / "Basic-en-Findings.json"
 BASELINE_DE = EXAMPLES / "baseline-member-de" / "Baseline-de-Findings.json"
 BASELINE_EN = EXAMPLES / "baseline-win11-en" / "Baseline-en-Findings.json"
 CURRENT = (ADVANCED_DE, BASIC_EN, BASELINE_DE, BASELINE_EN)
+# the files of layout 3.4 and 1.4 that the scanners wrote in Phase 0 of format 4.0 (the references of tools/compare_reports.py)
+LEGACY = ROOT / "tests" / "fixtures" / "legacy"
+LEGACY_ADVANCED_DE = LEGACY / "ad-advanced-de" / "AD-Advanced-de-Findings.json"
+LEGACY_BASIC_EN = LEGACY / "ad-basic-en" / "AD-Basic-en-Findings.json"
+LEGACY_BASELINE_DE = LEGACY / "baseline-member-de" / "Baseline-de-Findings.json"
+LEGACY_BASELINE_EN = LEGACY / "baseline-win11-en" / "Baseline-en-Findings.json"
+LEGACY_CURRENT = (LEGACY_ADVANCED_DE, LEGACY_BASIC_EN, LEGACY_BASELINE_DE, LEGACY_BASELINE_EN)
 OLDER = sorted((ROOT / "tests" / "fixtures").glob("*-Findings.json"))
 # documents of format 4.0 made by hand from the examples of layout 3.4 and 1.4 (shortened), and the cases shared with the validator of the scanner
 # tests: a byte-for-byte copy of docs/schema/examples of the scanner repository
@@ -74,24 +82,33 @@ class SchemaFileTests(unittest.TestCase):
 
 
 class ExampleTests(unittest.TestCase):
-    def test_the_examples_of_layout_3_4_and_1_4_follow_the_legacy_schema(self):
+    def test_the_examples_follow_the_schema_of_format_4(self):
         for path in CURRENT:
+            with self.subTest(path.name):
+                document = load(path)
+                self.assertEqual(document["metadata"]["schemaVersion"], "4.0")
+                self.assertEqual(fs.violations(document), [])
+                self.assertEqual(fs.document_violations(document), [])
+
+    def test_the_files_of_layout_3_4_and_1_4_follow_the_legacy_schema(self):
+        for path in LEGACY_CURRENT:
             with self.subTest(path.name):
                 document = load(path)
                 self.assertEqual(legacy_violations(document), [])
                 self.assertEqual(fs.document_violations(document), [])
 
     def test_the_schema_of_format_4_does_not_take_a_legacy_file(self):
-        for path in CURRENT:
+        for path in LEGACY_CURRENT:
             with self.subTest(path.name):
                 self.assertIn("$: lacks the required field 'items'", fs.violations(load(path)))
 
     def test_the_kind_of_the_schema_is_the_kind_the_renderer_reads(self):
-        for path in CURRENT + tuple(OLDER):
+        for path in CURRENT + LEGACY_CURRENT + tuple(OLDER):
             with self.subTest(path.name):
                 document = load(path)
-                expected = BaselineData if fs.is_baseline_document(document) else ScanData
-                self.assertIsInstance(parse_document(document), expected)
+                data = parse_document(document)
+                self.assertIsInstance(data, Document)
+                self.assertEqual(fs.is_baseline_document(document), data.is_baseline)
 
     def test_a_layout_older_than_the_schema_is_not_checked(self):
         for path in OLDER:
@@ -106,7 +123,7 @@ class FindingsDocumentTests(unittest.TestCase):
     """The findings document of layout 3.4 by the legacy schema."""
 
     def setUp(self):
-        self.document = load(ADVANCED_DE)
+        self.document = load(LEGACY_ADVANCED_DE)
 
     def test_a_wrong_value_is_named_with_its_path(self):
         self.document["findings"][2]["severity"] = "Severe"
@@ -158,7 +175,7 @@ class BaselineDocumentTests(unittest.TestCase):
     """The baseline document of layout 1.4 by the legacy schema."""
 
     def setUp(self):
-        self.document = load(BASELINE_EN)
+        self.document = load(LEGACY_BASELINE_EN)
 
     def test_true_is_not_the_level_1(self):
         self.document["metadata"]["level"] = True
@@ -400,7 +417,7 @@ class ValidateCommandTests(unittest.TestCase):
         return code, out.getvalue()
 
     def test_files_of_both_schemas_are_checked_and_an_old_layout_is_skipped(self):
-        code, out = self.run_validate(AD_4, BASELINE_4, BASIC_EN, BASELINE_DE, OLDER[0])
+        code, out = self.run_validate(AD_4, BASELINE_4, LEGACY_BASIC_EN, LEGACY_BASELINE_DE, OLDER[0])
         self.assertEqual(code, 0)
         self.assertIn("layout 4.0, follows findings.schema.json", out)
         self.assertIn("layout 3.4, follows findings-legacy.schema.json", out)
@@ -417,7 +434,7 @@ class ValidateCommandTests(unittest.TestCase):
             code, out = self.run_validate(path)
         self.assertEqual(code, 1)
         # core enum, the enum of the AD-Security Scanner and its rule for a failed check each name the display status
-        self.assertIn("4 departure(s) from findings.schema.json", out)
+        self.assertIn("4 departures from findings.schema.json", out)
         self.assertIn("[FAIL]   $.rating.counts.partial: is not allowed here", out)
         self.assertIn("[FAIL]   $.items[0].displayStatus: is 'warn'", out)
 
@@ -436,33 +453,43 @@ class CommandLineTests(unittest.TestCase):
             return code, err.getvalue()
 
     def test_a_file_that_follows_the_schema_gives_no_warning(self):
-        for path in (BASIC_EN, BASELINE_DE):
+        for path in CURRENT + (LEGACY_BASIC_EN, LEGACY_BASELINE_DE):
             with self.subTest(path.name):
                 self.assertEqual(self.run_main(load(path)), (0, ""))
 
     def test_a_departure_is_listed_and_the_documents_are_written_anyway(self):
-        document = load(BASIC_EN)
+        document = load(LEGACY_BASIC_EN)
         del document["metadata"]["reportTitle"]
         document["findings"][0]["outcome"] = "Maybe"
         code, err = self.run_main(document)
         self.assertEqual(code, 0)
-        self.assertIn("departs from the schema of the findings file (findings-legacy.schema.json) in 2 place(s)", err)
+        self.assertIn("departs from the schema of the findings file (findings-legacy.schema.json) in 2 places", err)
         self.assertIn("[WARN]   $.metadata: lacks the required field 'reportTitle'", err)
         self.assertIn("[WARN]   $.findings[0].outcome: is 'Maybe'", err)
 
     def test_many_departures_are_cut_short(self):
-        document = load(BASELINE_EN)
+        document = load(LEGACY_BASELINE_EN)
         for result in document["baselines"][0]["results"][:25]:
             result["severity"] = "Severe"
         code, err = self.run_main(document)
         self.assertEqual(code, 0)
-        self.assertIn("in 25 place(s)", err)
+        self.assertIn("in 25 places", err)
         self.assertIn("[WARN]   ... and 5 more", err)
 
     def test_read_document_checked_gives_the_data_and_the_departures(self):
-        data, violations = read_document_checked(str(BASELINE_DE))
-        self.assertIsInstance(data, BaselineData)
-        self.assertEqual(violations, [])
+        for path in (BASELINE_DE, LEGACY_BASELINE_DE):
+            with self.subTest(path.name):
+                data, violations = read_document_checked(str(path))
+                self.assertTrue(data.is_baseline)
+                self.assertEqual(violations, [])
+
+    def test_a_file_of_format_4_that_departs_is_listed_against_its_own_schema(self):
+        document = load(BASIC_EN)
+        document["items"][0]["displayStatus"] = "warn"
+        code, err = self.run_main(document)
+        self.assertEqual(code, 0)
+        self.assertIn("(findings.schema.json)", err)
+        self.assertIn("[WARN]   $.items[0].displayStatus: is 'warn'", err)
 
 
 if __name__ == "__main__":

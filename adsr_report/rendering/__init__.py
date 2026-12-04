@@ -1,6 +1,7 @@
-from .baseline_dashboard_renderer import BaselineDashboardRenderer
-from .baseline_report_renderer import BaselineReportRenderer
-from .dashboard_renderer import DashboardRenderer
-from .report_renderer import ReportPart, ReportRenderer
+"""The documents of a findings document: report and appendix (report.py, with the module of the scanner: ad_attack_paths.py,
+baseline_implementation.py) and dashboard (dashboard.py)."""
 
-__all__ = ["BaselineDashboardRenderer", "BaselineReportRenderer", "DashboardRenderer", "ReportPart", "ReportRenderer"]
+from .dashboard import DashboardRenderer
+from .report import ReportPart, ReportRenderer
+
+__all__ = ["DashboardRenderer", "ReportPart", "ReportRenderer"]
