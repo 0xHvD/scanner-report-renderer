@@ -1,0 +1,934 @@
+{
+ "metadata": {
+  "schemaVersion": "4.0",
+  "documentKind": "baseline",
+  "tool": {
+   "product": "r-tec Security Scanner",
+   "name": "Baseline-Security Scanner",
+   "version": "v0.9.0"
+  },
+  "reportTitle": "Baseline Check",
+  "profileTitle": "Baseline-Check · CIS Microsoft Windows Server 2022 Benchmark v3.0.0",
+  "profile": "baseline",
+  "language": "de",
+  "startedAt": "2026-12-02T15:06:54.0198726+00:00",
+  "completedAt": "2026-12-02T15:06:54.1392207+00:00",
+  "simulation": true,
+  "anonymized": false,
+  "target": {
+   "kind": "host",
+   "name": "SIM-MS01",
+   "displayName": "SIM-MS01 (corp.example.com)",
+   "domain": "corp.example.com"
+  }
+ },
+ "managementSummary": {
+  "grade": "C",
+  "text": "Der Rechner entspricht der Baseline nur teilweise: In mehreren Bereichen bestehen Abweichungen. 77 % der bewerteten Einstellungen erfüllen sie (gewichtet nach Schwere 77 %, Note C). 55 weichen ab, davon 18 mit hoher Schwere; 24 sind nicht konfiguriert. Umgesetzt sind die Einstellungen durch: 223 Gruppenrichtlinie, 33 lokale Richtlinie, 43 lokale Einstellung, 35 Windows-Standard, 4 nicht ermittelbar. Die Abweichungen sollten zeitnah nach den Arbeitspaketen des Maßnahmenplans behoben werden."
+ },
+ "rating": {
+  "score": 77,
+  "scoreLabel": "Gewichtete Konformität",
+  "grade": "C",
+  "coverage": 100,
+  "counts": {
+   "total": 9,
+   "pass": 6,
+   "fail": 3,
+   "accepted": 0,
+   "manual": 0,
+   "notAssessable": 0,
+   "notApplicable": 0,
+   "manualReview": 0
+  },
+  "failBySeverity": {
+   "critical": 0,
+   "high": 2,
+   "medium": 1,
+   "low": 0,
+   "info": 0
+  },
+  "secondary": [
+   {
+    "key": "compliancePercent",
+    "label": "Konformität",
+    "value": 77
+   }
+  ]
+ },
+ "collection": {
+  "warnings": [],
+  "limitations": [
+   {
+    "key": "simulation",
+    "text": "Simulation.",
+    "banner": "Simulation"
+   }
+  ]
+ },
+ "reportContent": {
+  "subject": "Windows Security Baseline",
+  "claim": "Wissen, wo Ihr Rechner steht",
+  "closing": "Ihre Rechner.",
+  "profile": "Baseline",
+  "badge": "Baseline Check",
+  "mode": "Simulation · Administrator",
+  "filePrefix": "Baseline-Security-Scanner",
+  "areasLead": "Die Baseline „CIS Microsoft Windows Server 2022 Benchmark v3.0.0“ prüft 343 Einstellungen in 22 Bereichen. Der Erfüllungsgrad je Bereich ist der Anteil erfüllter, bewertbarer Einstellungen.",
+  "planLead": "Die offenen Einstellungen (Abweichung oder nicht konfiguriert) sind danach gruppiert, wo sie geändert werden müssen: zuerst die Gruppenrichtlinien, die einen Wert falsch setzen, dann lokale Werte, die eine Richtlinie übersteuern, dann lokale Richtlinie, MDM, lokale Einstellungen und fehlende Richtlinien.",
+  "planTitle": "Maßnahmenplan nach Gruppenrichtlinie",
+  "planTeaser": "Arbeitspakete nach Gruppenrichtlinie",
+  "controlsLabel": "CIS Controls v8.1",
+  "baselineLabel": "CIS Microsoft Windows Server 2022 Benchmark v3.0.0 · Stufe 1",
+  "implementationLead": "Zu jeder Einstellung zeigt das Werkzeug, woher der Wert kommt: aus einer Gruppenrichtlinie der Domäne, der lokalen Richtlinie, MDM, einer lokalen Einstellung oder dem Windows-Standard. Das ist unabhängig von der Bewertung und fließt nicht in die Note ein.",
+  "implementationKinds": {
+   "GroupPolicy": {
+    "label": "Gruppenrichtlinie",
+    "text": "Eine Gruppenrichtlinie der Domäne setzt den Wert; das Ergebnis nennt die GPO."
+   },
+   "LocalPolicy": {
+    "label": "Lokale Richtlinie",
+    "text": "Die lokale Gruppenrichtlinie (gpedit.msc) oder die lokale Sicherheitsrichtlinie (secpol.msc) setzt den Wert."
+   },
+   "Mdm": {
+    "label": "MDM",
+    "text": "Der Rechner wird per MDM (zum Beispiel Intune) verwaltet, und keine Gruppenrichtlinie setzt den Wert. Abgeleitet, nicht bewiesen."
+   },
+   "LocalSetting": {
+    "label": "Lokale Einstellung",
+    "text": "Der Wert wurde direkt gesetzt (Skript, Einstellungen-App, netsh, Installer): Keine Richtlinie beansprucht ihn, oder er weicht vom Wert der Richtlinie ab."
+   },
+   "Default": {
+    "label": "Windows-Standard",
+    "text": "Nichts ist konfiguriert; es gilt der Standardwert von Windows."
+   },
+   "Unknown": {
+    "label": "Nicht ermittelbar",
+    "text": "Die Quelle des Werts ließ sich nicht sicher bestimmen; das Werkzeug rät nicht."
+   }
+  },
+  "basis": {
+   "policy-cache": "In der Richtliniendatei der GPO gefunden.",
+   "local-gpo": "In der lokalen Gruppenrichtlinie gefunden.",
+   "local-security-policy": "Steht in der lokalen Sicherheitsrichtlinie.",
+   "no-policy-claims": "Keine Richtlinie beansprucht den Wert.",
+   "differs-from-policy": "Der Wert weicht vom Wert der Richtlinie ab.",
+   "mdm-enrollment": "Der Rechner ist per MDM verwaltet, keine GPO beansprucht den Wert.",
+   "windows-default": "Der Wert entspricht dem Windows-Standard.",
+   "not-set": "Der Wert ist nicht gesetzt.",
+   "policy-not-in-force": "Eine Richtlinie definiert den Wert, er ist aber noch nicht wirksam.",
+   "policy-sources-incomplete": "Nicht alle Richtliniendateien waren lesbar.",
+   "policy-sources-not-readable": "Die Richtlinienquellen waren nicht lesbar.",
+   "value-not-readable": "Der Wert war nicht lesbar.",
+   "no-profile-loaded": "Es ist kein Benutzerprofil geladen."
+  },
+  "roles": {
+   "workstation": "Arbeitsplatzrechner",
+   "member-server": "Mitgliedsserver",
+   "domain-controller": "Domänencontroller"
+  },
+  "securityPolicy": {
+   "merged": "Domäne und lokal zusammengeführt (Werte in Kraft)",
+   "localOnly": "nur lokal lesbar; Werte einer Domänenrichtlinie können fehlen",
+   "unavailable": "nicht lesbar"
+  },
+  "excludedReasons": {
+   "byLevel": "wegen des CIS-Levels",
+   "byRole": "wegen der Rolle",
+   "byVersion": "wegen der Windows-Version"
+  },
+  "manualReviewLead": "",
+  "noOpenItems": "Es gibt keine offenen Einstellungen.",
+  "unrated": {
+   "label": "nicht gewertet",
+   "tip": "Nicht gewertet."
+  },
+  "method": {
+   "title": "Durchführung des Baseline-Checks",
+   "steps": [
+    {
+     "title": "Vorbereitung",
+     "text": "Rechner und Baseline festgelegt, Start mit Administratorrechten"
+    },
+    {
+     "title": "Datenerhebung",
+     "text": "Nur lesend: Registry, Sicherheits- und Überwachungsrichtlinie, Richtliniendateien"
+    },
+    {
+     "title": "Analyse",
+     "text": "343 Einstellungen der Baseline"
+    },
+    {
+     "title": "Bewertung",
+     "text": "Nach Schwere gewichtete Konformität, Umsetzung je Einstellung"
+    },
+    {
+     "title": "Bericht",
+     "text": "Abweichungen, Maßnahmenpakete nach Gruppenrichtlinie, technischer Anhang"
+    }
+   ],
+   "scale": [
+    {
+     "status": "pass",
+     "label": "Erfüllt",
+     "text": "Erfüllt."
+    },
+    {
+     "status": "fail",
+     "label": "Nicht erfüllt",
+     "text": "Nicht erfüllt."
+    },
+    {
+     "status": "accepted",
+     "label": "Risiko akzeptiert",
+     "text": "Risiko akzeptiert."
+    },
+    {
+     "status": "manual",
+     "label": "Manuell",
+     "text": "Manuell."
+    },
+    {
+     "status": "notAssessable",
+     "label": "Nicht bewertbar",
+     "text": "Nicht bewertbar."
+    },
+    {
+     "status": "notApplicable",
+     "label": "Nicht zutreffend",
+     "text": "Nicht zutreffend."
+    }
+   ],
+   "notes": [
+    "Der Wert in Kraft wird lokal gelesen (Registry, Sicherheitsrichtlinie, Überwachungsrichtlinie) und mit dem Sollwert der Baseline verglichen. Das Werkzeug liest nur und ändert nichts.",
+    "Die Note ergibt sich aus dem nach Schwere gewichteten Anteil erfüllter Einstellungen (hoch 3, mittel 2, niedrig 1). Nicht bewertbare, nicht zutreffende, manuelle und akzeptierte Einstellungen zählen nicht; unter 50 % lesbaren Einstellungen gibt es keine Note.",
+    "Die Umsetzung (Gruppenrichtlinie, lokale Richtlinie, MDM, lokale Einstellung, Windows-Standard) sagt, woher ein Wert kommt. Sie ist unabhängig von der Bewertung und fließt nicht in die Note ein.",
+    "„Bestätigt“ heißt: Die Quelle steht in einer Richtliniendatei. „Abgeleitet“ heißt: Sie ergibt sich nur daraus, dass keine andere Quelle den Wert beansprucht. Was sich nicht sicher bestimmen lässt, ist „nicht ermittelbar“.",
+    "Einstellungen, die für andere Rollen, Windows-Versionen oder CIS-Level geschrieben sind, werden gezählt und nicht aufgeführt.",
+    "Nicht aufgeführt: 90 wegen des CIS-Levels, 27 wegen der Rolle, 0 wegen der Windows-Version."
+   ],
+   "identifiers": [
+    {
+     "id": "CIS-x.y.z",
+     "meaning": "Empfehlung des CIS Benchmarks (Nummer des Benchmarks)"
+    }
+   ],
+   "identifierNotes": []
+  },
+  "statusLabels": {
+   "Compliant": "Konform",
+   "DefaultCompliant": "Erfüllt (Windows-Standard)",
+   "Deviates": "Abweichung",
+   "NotConfigured": "Nicht konfiguriert"
+  }
+ },
+ "areas": [
+  {
+   "id": "account-policy",
+   "order": 1,
+   "title": "Account policy",
+   "shortTitle": "Account policy",
+   "summary": "",
+   "status": "fail",
+   "score": 80,
+   "grade": null,
+   "counts": {
+    "total": 5,
+    "pass": 3,
+    "fail": 2,
+    "accepted": 0,
+    "manual": 0,
+    "notAssessable": 0,
+    "notApplicable": 0,
+    "manualReview": 0
+   },
+   "itemIds": [
+    "CIS-1.1.1",
+    "CIS-1.1.2",
+    "CIS-1.1.3",
+    "CIS-1.1.4",
+    "CIS-1.1.5"
+   ],
+   "openItemIds": [
+    "CIS-1.1.4",
+    "CIS-1.1.5"
+   ],
+   "byImplementation": {
+    "groupPolicy": 8,
+    "localPolicy": 1,
+    "mdm": 0,
+    "localSetting": 0,
+    "default": 1,
+    "unknown": 0
+   }
+  },
+  {
+   "id": "advanced-audit-policy",
+   "order": 2,
+   "title": "Advanced audit policy",
+   "shortTitle": "Advanced audit policy",
+   "summary": "",
+   "status": "fail",
+   "score": 78,
+   "grade": null,
+   "counts": {
+    "total": 4,
+    "pass": 3,
+    "fail": 1,
+    "accepted": 0,
+    "manual": 0,
+    "notAssessable": 0,
+    "notApplicable": 0,
+    "manualReview": 0
+   },
+   "itemIds": [
+    "CIS-17.1.1",
+    "CIS-17.2.1",
+    "CIS-17.2.5",
+    "CIS-17.2.6"
+   ],
+   "openItemIds": [
+    "CIS-17.2.6"
+   ],
+   "byImplementation": {
+    "groupPolicy": 18,
+    "localPolicy": 3,
+    "mdm": 0,
+    "localSetting": 3,
+    "default": 3,
+    "unknown": 0
+   }
+  }
+ ],
+ "actionPlan": {
+  "scoreNow": 77,
+  "note": "",
+  "phases": []
+ },
+ "notes": [
+  {
+   "key": "default-only",
+   "count": 3,
+   "text": "3 Einstellungen erfüllen die Baseline nur durch den Windows-Standard. Das gilt, bis ein Windows-Update oder eine andere Version den Standard ändert; eine Richtlinie macht es verbindlich."
+  },
+  {
+   "key": "local-only",
+   "count": 38,
+   "text": "38 Einstellungen erfüllen die Baseline nur durch eine lokale Einstellung, die keine Richtlinie vorgibt. Sie sind nicht zentral erzwungen und können sich ändern."
+  },
+  {
+   "key": "overridden",
+   "count": 12,
+   "text": "12 Einstellungen weichen vom Wert einer Richtlinie ab: ein lokaler Wert übersteuert sie oder die Richtlinie ist nicht angewendet."
+  },
+  {
+   "key": "unknown",
+   "count": 4,
+   "text": "Bei 4 Einstellungen ließ sich die Quelle nicht sicher bestimmen (siehe Hinweis der Einstellung)."
+  }
+ ],
+ "items": [
+  {
+   "id": "CIS-1.1.1",
+   "kind": "setting",
+   "title": "(L1) Ensure 'Enforce password history' is set to '24 or more password(s)'",
+   "area": "account-policy",
+   "areas": [
+    "account-policy"
+   ],
+   "severity": "Medium",
+   "status": "Compliant",
+   "displayStatus": "pass",
+   "summary": "Verhindert, dass Benutzer zu einem früheren (möglicherweise abgeflossenen) Kennwort zurückkehren.",
+   "description": "Anzahl alter Kennwörter, die nicht wiederverwendet werden dürfen.",
+   "recommendation": "",
+   "controls": [
+    "5.2",
+    "4.1"
+   ],
+   "setting": {
+    "expected": "24",
+    "actual": "24",
+    "cisId": "1.1.1",
+    "profile": "L1",
+    "source": {
+     "collector": "secedit",
+     "path": "secedit [System Access]",
+     "name": "PasswordHistorySize",
+     "type": null,
+     "note": "The computer is a domain member: this is the policy of the local accounts; the domain policy applies to domain accounts."
+    },
+    "explanation": {
+     "title": "Kennwortchronik erzwingen",
+     "description": "Anzahl alter Kennwörter, die nicht wiederverwendet werden dürfen.",
+     "why": "Verhindert, dass Benutzer zu einem früheren (möglicherweise abgeflossenen) Kennwort zurückkehren.",
+     "impact": ""
+    },
+    "implementation": {
+     "kind": "GroupPolicy",
+     "confidence": "confirmed",
+     "basis": "policy-cache",
+     "layer": {
+      "kind": "domain-gpo",
+      "name": "CIS Member Server Hardening",
+      "id": "{8E3A5B21-4C7D-4F0A-9B1E-2D6F7A8C9E01}",
+      "link": "OU=Servers,DC=corp,DC=example,DC=com",
+      "precedence": 1
+     },
+     "overridden": [],
+     "note": null
+    },
+    "note": "The computer is a domain member: this is the policy of the local accounts; the domain policy applies to domain accounts."
+   }
+  },
+  {
+   "id": "CIS-1.1.2",
+   "kind": "setting",
+   "title": "(L1) Ensure 'Maximum password age' is set to '365 or fewer days, but not 0'",
+   "area": "account-policy",
+   "areas": [
+    "account-policy"
+   ],
+   "severity": "Medium",
+   "status": "Compliant",
+   "displayStatus": "pass",
+   "summary": "Begrenzt die Zeit, in der ein gestohlenes Kennwort gültig bleibt. Aktuelle Empfehlungen akzeptieren lange Zeiträume, wenn Kennwörter lang sind und gegen Listen kompromittierter Kennwörter geprüft werden.",
+   "description": "Tage, nach denen ein Kennwort geändert werden muss.",
+   "recommendation": "",
+   "controls": [
+    "5.2",
+    "4.1"
+   ],
+   "setting": {
+    "expected": "1 to 365",
+    "actual": "1",
+    "cisId": "1.1.2",
+    "profile": "L1",
+    "source": {
+     "collector": "secedit",
+     "path": "secedit [System Access]",
+     "name": "MaximumPasswordAge",
+     "type": null,
+     "note": "The computer is a domain member: this is the policy of the local accounts; the domain policy applies to domain accounts."
+    },
+    "explanation": {
+     "title": "Maximales Kennwortalter",
+     "description": "Tage, nach denen ein Kennwort geändert werden muss.",
+     "why": "Begrenzt die Zeit, in der ein gestohlenes Kennwort gültig bleibt. Aktuelle Empfehlungen akzeptieren lange Zeiträume, wenn Kennwörter lang sind und gegen Listen kompromittierter Kennwörter geprüft werden.",
+     "impact": ""
+    },
+    "implementation": {
+     "kind": "GroupPolicy",
+     "confidence": "confirmed",
+     "basis": "policy-cache",
+     "layer": {
+      "kind": "domain-gpo",
+      "name": "CIS Member Server Hardening",
+      "id": "{8E3A5B21-4C7D-4F0A-9B1E-2D6F7A8C9E01}",
+      "link": "OU=Servers,DC=corp,DC=example,DC=com",
+      "precedence": 1
+     },
+     "overridden": [],
+     "note": null
+    },
+    "note": "The computer is a domain member: this is the policy of the local accounts; the domain policy applies to domain accounts."
+   }
+  },
+  {
+   "id": "CIS-1.1.3",
+   "kind": "setting",
+   "title": "(L1) Ensure 'Minimum password age' is set to '1 or more day(s)'",
+   "area": "account-policy",
+   "areas": [
+    "account-policy"
+   ],
+   "severity": "Medium",
+   "status": "Compliant",
+   "displayStatus": "pass",
+   "summary": "Ohne sie durchlaufen Benutzer den Verlauf und verwenden ihr altes Kennwort wieder.",
+   "description": "Tage, bevor ein Kennwort erneut geändert werden darf.",
+   "recommendation": "",
+   "controls": [
+    "5.2",
+    "4.1"
+   ],
+   "setting": {
+    "expected": "at least 1",
+    "actual": "1",
+    "cisId": "1.1.3",
+    "profile": "L1",
+    "source": {
+     "collector": "secedit",
+     "path": "secedit [System Access]",
+     "name": "MinimumPasswordAge",
+     "type": null,
+     "note": "The computer is a domain member: this is the policy of the local accounts; the domain policy applies to domain accounts."
+    },
+    "explanation": {
+     "title": "Minimales Kennwortalter",
+     "description": "Tage, bevor ein Kennwort erneut geändert werden darf.",
+     "why": "Ohne sie durchlaufen Benutzer den Verlauf und verwenden ihr altes Kennwort wieder.",
+     "impact": ""
+    },
+    "implementation": {
+     "kind": "GroupPolicy",
+     "confidence": "confirmed",
+     "basis": "policy-cache",
+     "layer": {
+      "kind": "domain-gpo",
+      "name": "CIS Member Server Hardening",
+      "id": "{8E3A5B21-4C7D-4F0A-9B1E-2D6F7A8C9E01}",
+      "link": "OU=Servers,DC=corp,DC=example,DC=com",
+      "precedence": 1
+     },
+     "overridden": [],
+     "note": null
+    },
+    "note": "The computer is a domain member: this is the policy of the local accounts; the domain policy applies to domain accounts."
+   }
+  },
+  {
+   "id": "CIS-1.1.4",
+   "kind": "setting",
+   "title": "(L1) Ensure 'Minimum password length' is set to '14 or more character(s)'",
+   "area": "account-policy",
+   "areas": [
+    "account-policy"
+   ],
+   "severity": "High",
+   "status": "Deviates",
+   "displayStatus": "fail",
+   "summary": "Kurze Kennwörter werden schnell erraten oder geknackt; die Länge ist der stärkste Einzelfaktor gegen Offline-Knacken.",
+   "description": "Geringste Zeichenzahl, die ein Kennwort haben muss.",
+   "recommendation": "In der Gruppenrichtlinie „CIS Member Server Hardening“ (verknüpft mit OU=Servers,DC=corp,DC=example,DC=com) ändern. Sollwert: at least 14.",
+   "controls": [
+    "5.2",
+    "4.1"
+   ],
+   "setting": {
+    "expected": "at least 14",
+    "actual": "13",
+    "cisId": "1.1.4",
+    "profile": "L1",
+    "source": {
+     "collector": "secedit",
+     "path": "secedit [System Access]",
+     "name": "MinimumPasswordLength",
+     "type": null,
+     "note": "The computer is a domain member: this is the policy of the local accounts; the domain policy applies to domain accounts."
+    },
+    "explanation": {
+     "title": "Minimale Kennwortlänge",
+     "description": "Geringste Zeichenzahl, die ein Kennwort haben muss.",
+     "why": "Kurze Kennwörter werden schnell erraten oder geknackt; die Länge ist der stärkste Einzelfaktor gegen Offline-Knacken.",
+     "impact": "Vorhandene Kennwörter sind nicht betroffen, bis sie geändert werden."
+    },
+    "implementation": {
+     "kind": "GroupPolicy",
+     "confidence": "confirmed",
+     "basis": "policy-cache",
+     "layer": {
+      "kind": "domain-gpo",
+      "name": "CIS Member Server Hardening",
+      "id": "{8E3A5B21-4C7D-4F0A-9B1E-2D6F7A8C9E01}",
+      "link": "OU=Servers,DC=corp,DC=example,DC=com",
+      "precedence": 1
+     },
+     "overridden": [],
+     "note": null
+    },
+    "note": "The computer is a domain member: this is the policy of the local accounts; the domain policy applies to domain accounts."
+   }
+  },
+  {
+   "id": "CIS-1.1.5",
+   "kind": "setting",
+   "title": "(L1) Ensure 'Password must meet complexity requirements' is set to 'Enabled'",
+   "area": "account-policy",
+   "areas": [
+    "account-policy"
+   ],
+   "severity": "High",
+   "status": "NotConfigured",
+   "displayStatus": "fail",
+   "summary": "Erhöht die Entropie kurzer Kennwörter. Bei langen Passphrasen spielt sie eine geringere Rolle, gehört aber weiterhin zu jeder Baseline.",
+   "description": "Verlangt Zeichen aus mindestens drei von vier Klassen und verbietet den Kontonamen.",
+   "recommendation": "Nichts ist konfiguriert: per Richtlinie setzen. Sollwert: 1.",
+   "controls": [
+    "5.2",
+    "4.1"
+   ],
+   "setting": {
+    "expected": "1",
+    "actual": "not configured",
+    "cisId": "1.1.5",
+    "profile": "L1",
+    "source": {
+     "collector": "secedit",
+     "path": "secedit [System Access]",
+     "name": "PasswordComplexity",
+     "type": null,
+     "note": "The computer is a domain member: this is the policy of the local accounts; the domain policy applies to domain accounts."
+    },
+    "explanation": {
+     "title": "Kennwort muss Komplexitätsvoraussetzungen entsprechen",
+     "description": "Verlangt Zeichen aus mindestens drei von vier Klassen und verbietet den Kontonamen.",
+     "why": "Erhöht die Entropie kurzer Kennwörter. Bei langen Passphrasen spielt sie eine geringere Rolle, gehört aber weiterhin zu jeder Baseline.",
+     "impact": ""
+    },
+    "implementation": {
+     "kind": "Default",
+     "confidence": "confirmed",
+     "basis": "not-set",
+     "layer": null,
+     "overridden": [],
+     "note": null
+    },
+    "note": null
+   }
+  },
+  {
+   "id": "CIS-17.1.1",
+   "kind": "setting",
+   "title": "(L1) Ensure 'Audit Credential Validation' is set to 'Success and Failure'",
+   "area": "advanced-audit-policy",
+   "areas": [
+    "advanced-audit-policy"
+   ],
+   "severity": "Medium",
+   "status": "Compliant",
+   "displayStatus": "pass",
+   "summary": "Zeigt Kennwortraten und Spraying (Ereignisse 4776) gegen Domänenkonten.",
+   "description": "Protokolliert die Überprüfung von Anmeldeinformationen (NTLM) durch diesen Domänencontroller.",
+   "recommendation": "",
+   "controls": [
+    "8.2",
+    "8.5"
+   ],
+   "setting": {
+    "expected": "success and failure",
+    "actual": "success and failure",
+    "cisId": "17.1.1",
+    "profile": "L1",
+    "source": {
+     "collector": "auditpol",
+     "path": "Advanced Audit Policy",
+     "name": "Credential Validation",
+     "type": null,
+     "note": null
+    },
+    "explanation": {
+     "title": "Anmeldeinformationsüberprüfung überwachen",
+     "description": "Protokolliert die Überprüfung von Anmeldeinformationen (NTLM) durch diesen Domänencontroller.",
+     "why": "Zeigt Kennwortraten und Spraying (Ereignisse 4776) gegen Domänenkonten.",
+     "impact": ""
+    },
+    "implementation": {
+     "kind": "GroupPolicy",
+     "confidence": "confirmed",
+     "basis": "policy-cache",
+     "layer": {
+      "kind": "domain-gpo",
+      "name": "CIS Member Server Hardening",
+      "id": "{8E3A5B21-4C7D-4F0A-9B1E-2D6F7A8C9E01}",
+      "link": "OU=Servers,DC=corp,DC=example,DC=com",
+      "precedence": 1
+     },
+     "overridden": [],
+     "note": null
+    },
+    "note": null
+   }
+  },
+  {
+   "id": "CIS-17.2.1",
+   "kind": "setting",
+   "title": "(L1) Ensure 'Audit Application Group Management' is set to 'Success and Failure'",
+   "area": "advanced-audit-policy",
+   "areas": [
+    "advanced-audit-policy"
+   ],
+   "severity": "Medium",
+   "status": "Compliant",
+   "displayStatus": "pass",
+   "summary": "Selten genutzt; vervollständigt die Gruppenüberwachung.",
+   "description": "Protokolliert Änderungen an Anwendungsgruppen (4783–4791).",
+   "recommendation": "",
+   "controls": [
+    "8.2",
+    "8.5"
+   ],
+   "setting": {
+    "expected": "success and failure",
+    "actual": "success and failure",
+    "cisId": "17.2.1",
+    "profile": "L1",
+    "source": {
+     "collector": "auditpol",
+     "path": "Advanced Audit Policy",
+     "name": "Application Group Management",
+     "type": null,
+     "note": null
+    },
+    "explanation": {
+     "title": "Anwendungsgruppenverwaltung überwachen",
+     "description": "Protokolliert Änderungen an Anwendungsgruppen (4783–4791).",
+     "why": "Selten genutzt; vervollständigt die Gruppenüberwachung.",
+     "impact": ""
+    },
+    "implementation": {
+     "kind": "GroupPolicy",
+     "confidence": "confirmed",
+     "basis": "policy-cache",
+     "layer": {
+      "kind": "domain-gpo",
+      "name": "CIS Member Server Hardening",
+      "id": "{8E3A5B21-4C7D-4F0A-9B1E-2D6F7A8C9E01}",
+      "link": "OU=Servers,DC=corp,DC=example,DC=com",
+      "precedence": 1
+     },
+     "overridden": [],
+     "note": null
+    },
+    "note": null
+   }
+  },
+  {
+   "id": "CIS-17.2.5",
+   "kind": "setting",
+   "title": "(L1) Ensure 'Audit Security Group Management' is set to include 'Success'",
+   "area": "advanced-audit-policy",
+   "areas": [
+    "advanced-audit-policy"
+   ],
+   "severity": "Medium",
+   "status": "Compliant",
+   "displayStatus": "pass",
+   "summary": "Zeigt, wer Konten zu Domain Admins oder anderen privilegierten Gruppen hinzugefügt hat.",
+   "description": "Protokolliert Änderungen an Sicherheitsgruppen (4728, 4732, 4756).",
+   "recommendation": "",
+   "controls": [
+    "8.2",
+    "8.5"
+   ],
+   "setting": {
+    "expected": "success",
+    "actual": "success",
+    "cisId": "17.2.5",
+    "profile": "L1",
+    "source": {
+     "collector": "auditpol",
+     "path": "Advanced Audit Policy",
+     "name": "Security Group Management",
+     "type": null,
+     "note": null
+    },
+    "explanation": {
+     "title": "Sicherheitsgruppenverwaltung überwachen",
+     "description": "Protokolliert Änderungen an Sicherheitsgruppen (4728, 4732, 4756).",
+     "why": "Zeigt, wer Konten zu Domain Admins oder anderen privilegierten Gruppen hinzugefügt hat.",
+     "impact": ""
+    },
+    "implementation": {
+     "kind": "LocalPolicy",
+     "confidence": "confirmed",
+     "basis": "local-gpo",
+     "layer": {
+      "kind": "local-gpo",
+      "name": "Local Group Policy",
+      "id": null,
+      "link": null,
+      "precedence": 3
+     },
+     "overridden": [],
+     "note": null
+    },
+    "note": null
+   }
+  },
+  {
+   "id": "CIS-17.2.6",
+   "kind": "setting",
+   "title": "(L1) Ensure 'Audit User Account Management' is set to 'Success and Failure'",
+   "area": "advanced-audit-policy",
+   "areas": [
+    "advanced-audit-policy"
+   ],
+   "severity": "Medium",
+   "status": "Deviates",
+   "displayStatus": "fail",
+   "summary": "Zeigt Hintertürkonten und Kennwortzurücksetzungen durch Angreifer.",
+   "description": "Protokolliert das Erstellen, Ändern und Löschen von Benutzerkonten (4720, 4723, 4724, 4738).",
+   "recommendation": "Nichts ist konfiguriert: per Richtlinie setzen. Sollwert: success and failure.",
+   "controls": [
+    "8.2",
+    "8.5"
+   ],
+   "setting": {
+    "expected": "success and failure",
+    "actual": "no auditing",
+    "cisId": "17.2.6",
+    "profile": "L1",
+    "source": {
+     "collector": "auditpol",
+     "path": "Advanced Audit Policy",
+     "name": "User Account Management",
+     "type": null,
+     "note": null
+    },
+    "explanation": {
+     "title": "Benutzerkontenverwaltung überwachen",
+     "description": "Protokolliert das Erstellen, Ändern und Löschen von Benutzerkonten (4720, 4723, 4724, 4738).",
+     "why": "Zeigt Hintertürkonten und Kennwortzurücksetzungen durch Angreifer.",
+     "impact": ""
+    },
+    "implementation": {
+     "kind": "Default",
+     "confidence": "inferred",
+     "basis": "not-set",
+     "layer": null,
+     "overridden": [],
+     "note": null
+    },
+    "note": null
+   }
+  }
+ ],
+ "scannerData": {
+  "baseline": {
+   "id": "cis-server2022",
+   "name": "CIS Microsoft Windows Server 2022 Benchmark v3.0.0",
+   "source": "CIS Benchmark",
+   "catalogVersion": 1,
+   "level": 1,
+   "fitsComputer": true,
+   "excluded": {
+    "byLevel": 90,
+    "byRole": 27,
+    "byVersion": 0
+   }
+  },
+  "summary": {
+   "total": 343,
+   "assessed": 338,
+   "compliant": 258,
+   "deviates": 55,
+   "notConfigured": 24,
+   "defaultCompliant": 1,
+   "accepted": 0,
+   "manual": 0,
+   "notAssessable": 0,
+   "notApplicable": 5,
+   "compliancePercent": 77,
+   "deviatesBySeverity": {
+    "high": 18,
+    "medium": 22,
+    "low": 15
+   },
+   "byImplementation": {
+    "groupPolicy": 223,
+    "localPolicy": 33,
+    "mdm": 0,
+    "localSetting": 43,
+    "default": 35,
+    "unknown": 4
+   }
+  },
+  "host": {
+   "name": "SIM-MS01",
+   "domain": "corp.example.com",
+   "joined": true,
+   "role": "member-server",
+   "roleSetByUser": false
+  },
+  "os": {
+   "release": "server2022",
+   "family": "Windows Server 2022",
+   "caption": "Windows Server 2022 ServerStandard",
+   "edition": "ServerStandard",
+   "build": "20348.2527",
+   "architecture": "X64",
+   "windows11Release": null
+  },
+  "level": 1,
+  "elevated": true,
+  "policy": {
+   "readable": true,
+   "problem": null,
+   "domainJoined": true,
+   "securityPolicy": "merged",
+   "complete": true,
+   "mdm": {
+    "enrolled": false,
+    "provider": null
+   },
+   "appliedGpos": [
+    {
+     "layer": {
+      "kind": "domain-gpo",
+      "name": "CIS Member Server Hardening",
+      "id": "{8E3A5B21-4C7D-4F0A-9B1E-2D6F7A8C9E01}",
+      "link": "OU=Servers,DC=corp,DC=example,DC=com",
+      "precedence": 1
+     },
+     "settings": 244
+    },
+    {
+     "layer": {
+      "kind": "domain-gpo",
+      "name": "Corporate Security Baseline",
+      "id": "{1B9D4E62-7A3C-4D58-8F20-C5E6A1B7D302}",
+      "link": "DC=corp,DC=example,DC=com",
+      "precedence": 2
+     },
+     "settings": 72
+    }
+   ],
+   "localGpo": {
+    "present": true,
+    "settings": 37
+   },
+   "localSecurityPolicy": true
+  },
+  "installedRoles": [],
+  "exceptionsFile": null,
+  "collectors": [
+   {
+    "collector": "auditpol",
+    "read": 27,
+    "notFound": 0,
+    "failed": 0
+   },
+   {
+    "collector": "policy sources",
+    "read": 4,
+    "notFound": 0,
+    "failed": 0
+   },
+   {
+    "collector": "registry",
+    "read": 230,
+    "notFound": 23,
+    "failed": 0
+   },
+   {
+    "collector": "registry (effective)",
+    "read": 0,
+    "notFound": 2,
+    "failed": 0
+   },
+   {
+    "collector": "secedit",
+    "read": 42,
+    "notFound": 0,
+    "failed": 0
+   },
+   {
+    "collector": "user registry",
+    "read": 7,
+    "notFound": 1,
+    "failed": 0
+   }
+  ]
+ }
+}

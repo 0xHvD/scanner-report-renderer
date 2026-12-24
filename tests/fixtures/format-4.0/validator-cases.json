@@ -1,0 +1,1603 @@
+{
+  "description": "Shared cases of the two validators of the findings schema: the C# validator of the scanner tests (tests/ADSecurityScanner.Schema.Tests) and adsr_report/model/findings_schema.py of the renderer. The same file is docs/schema/examples/validator-cases.json in the scanner repository and tests/fixtures/format-4.0/validator-cases.json in the renderer repository, byte for byte. keywords: a small schema, a value, whether it is valid and the JSON paths of the violations. refused: a schema the validators must refuse (an unknown keyword, a reference outside the schema or one that leads nowhere). documents: an example file of this folder, edits (a JSON pointer and a new value, or remove), whether the result follows findings.schema.json and the paths of the violations. Read numbers with their text: 55.0 is not an integer.",
+  "keywords": [
+    {
+      "name": "type string accepts a string",
+      "schema": {
+        "type": "string"
+      },
+      "data": "x",
+      "valid": true,
+      "paths": []
+    },
+    {
+      "name": "type string refuses a number",
+      "schema": {
+        "type": "string"
+      },
+      "data": 1,
+      "valid": false,
+      "paths": [
+        "$"
+      ]
+    },
+    {
+      "name": "type integer accepts 55",
+      "schema": {
+        "type": "integer"
+      },
+      "data": 55,
+      "valid": true,
+      "paths": []
+    },
+    {
+      "name": "type integer refuses 55.0",
+      "schema": {
+        "type": "integer"
+      },
+      "data": 55.0,
+      "valid": false,
+      "paths": [
+        "$"
+      ]
+    },
+    {
+      "name": "type integer refuses 1E2",
+      "schema": {
+        "type": "integer"
+      },
+      "data": 1E2,
+      "valid": false,
+      "paths": [
+        "$"
+      ]
+    },
+    {
+      "name": "type number accepts 55.5",
+      "schema": {
+        "type": "number"
+      },
+      "data": 55.5,
+      "valid": true,
+      "paths": []
+    },
+    {
+      "name": "type number accepts 55",
+      "schema": {
+        "type": "number"
+      },
+      "data": 55,
+      "valid": true,
+      "paths": []
+    },
+    {
+      "name": "type number refuses true",
+      "schema": {
+        "type": "number"
+      },
+      "data": true,
+      "valid": false,
+      "paths": [
+        "$"
+      ]
+    },
+    {
+      "name": "type boolean refuses 0",
+      "schema": {
+        "type": "boolean"
+      },
+      "data": 0,
+      "valid": false,
+      "paths": [
+        "$"
+      ]
+    },
+    {
+      "name": "type null accepts null",
+      "schema": {
+        "type": "null"
+      },
+      "data": null,
+      "valid": true,
+      "paths": []
+    },
+    {
+      "name": "type list accepts null",
+      "schema": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "data": null,
+      "valid": true,
+      "paths": []
+    },
+    {
+      "name": "type list refuses a string",
+      "schema": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "data": "1",
+      "valid": false,
+      "paths": [
+        "$"
+      ]
+    },
+    {
+      "name": "type array refuses an object",
+      "schema": {
+        "type": "array"
+      },
+      "data": {},
+      "valid": false,
+      "paths": [
+        "$"
+      ]
+    },
+    {
+      "name": "type object refuses an array",
+      "schema": {
+        "type": "object"
+      },
+      "data": [],
+      "valid": false,
+      "paths": [
+        "$"
+      ]
+    },
+    {
+      "name": "a wrong type stops the other checks of the node",
+      "schema": {
+        "type": "object",
+        "required": [
+          "a"
+        ],
+        "minLength": 3
+      },
+      "data": "x",
+      "valid": false,
+      "paths": [
+        "$"
+      ]
+    },
+    {
+      "name": "enum accepts a listed value",
+      "schema": {
+        "enum": [
+          "pass",
+          "fail"
+        ]
+      },
+      "data": "fail",
+      "valid": true,
+      "paths": []
+    },
+    {
+      "name": "enum refuses another value",
+      "schema": {
+        "enum": [
+          "pass",
+          "fail"
+        ]
+      },
+      "data": "warn",
+      "valid": false,
+      "paths": [
+        "$"
+      ]
+    },
+    {
+      "name": "enum does not take true for 1",
+      "schema": {
+        "enum": [
+          1,
+          2
+        ]
+      },
+      "data": true,
+      "valid": false,
+      "paths": [
+        "$"
+      ]
+    },
+    {
+      "name": "enum takes 1.0 for 1",
+      "schema": {
+        "enum": [
+          1,
+          2
+        ]
+      },
+      "data": 1.0,
+      "valid": true,
+      "paths": []
+    },
+    {
+      "name": "const accepts the value",
+      "schema": {
+        "const": "4.0"
+      },
+      "data": "4.0",
+      "valid": true,
+      "paths": []
+    },
+    {
+      "name": "const refuses another value",
+      "schema": {
+        "const": ""
+      },
+      "data": "this week",
+      "valid": false,
+      "paths": [
+        "$"
+      ]
+    },
+    {
+      "name": "const compares objects by their members",
+      "schema": {
+        "const": {
+          "a": 1,
+          "b": [
+            1,
+            2
+          ]
+        }
+      },
+      "data": {
+        "b": [
+          1,
+          2
+        ],
+        "a": 1
+      },
+      "valid": true,
+      "paths": []
+    },
+    {
+      "name": "const refuses an object with another member",
+      "schema": {
+        "const": {
+          "a": 1
+        }
+      },
+      "data": {
+        "a": 1,
+        "b": 2
+      },
+      "valid": false,
+      "paths": [
+        "$"
+      ]
+    },
+    {
+      "name": "const refuses an array of another length",
+      "schema": {
+        "const": [
+          1,
+          2
+        ]
+      },
+      "data": [
+        1,
+        2,
+        3
+      ],
+      "valid": false,
+      "paths": [
+        "$"
+      ]
+    },
+    {
+      "name": "minLength 1 refuses an empty string",
+      "schema": {
+        "type": "string",
+        "minLength": 1
+      },
+      "data": "",
+      "valid": false,
+      "paths": [
+        "$"
+      ]
+    },
+    {
+      "name": "minLength counts characters, not UTF-16 units",
+      "schema": {
+        "type": "string",
+        "minLength": 2
+      },
+      "data": "😀",
+      "valid": false,
+      "paths": [
+        "$"
+      ]
+    },
+    {
+      "name": "minLength accepts an umlaut",
+      "schema": {
+        "type": "string",
+        "minLength": 1
+      },
+      "data": "ä",
+      "valid": true,
+      "paths": []
+    },
+    {
+      "name": "pattern accepts a match anywhere",
+      "schema": {
+        "type": "string",
+        "pattern": "[0-9]+"
+      },
+      "data": "ab12",
+      "valid": true,
+      "paths": []
+    },
+    {
+      "name": "pattern refuses a string without a match",
+      "schema": {
+        "pattern": "^[0-9]+\\.[0-9]+ \\S"
+      },
+      "data": "Account Management",
+      "valid": false,
+      "paths": [
+        "$"
+      ]
+    },
+    {
+      "name": "pattern accepts a safeguard",
+      "schema": {
+        "pattern": "^[0-9]+\\.[0-9]+ \\S"
+      },
+      "data": "5.4 Restrict administrator privileges",
+      "valid": true,
+      "paths": []
+    },
+    {
+      "name": "pattern is not applied to a number",
+      "schema": {
+        "pattern": "^x$"
+      },
+      "data": 5,
+      "valid": true,
+      "paths": []
+    },
+    {
+      "name": "minLength is not applied to a number",
+      "schema": {
+        "minLength": 3
+      },
+      "data": 5,
+      "valid": true,
+      "paths": []
+    },
+    {
+      "name": "minimum accepts the minimum",
+      "schema": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "data": 0,
+      "valid": true,
+      "paths": []
+    },
+    {
+      "name": "minimum refuses less",
+      "schema": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "data": -1,
+      "valid": false,
+      "paths": [
+        "$"
+      ]
+    },
+    {
+      "name": "maximum refuses more",
+      "schema": {
+        "type": "integer",
+        "maximum": 100
+      },
+      "data": 101,
+      "valid": false,
+      "paths": [
+        "$"
+      ]
+    },
+    {
+      "name": "maximum compares fractions",
+      "schema": {
+        "type": "number",
+        "maximum": 10
+      },
+      "data": 10.01,
+      "valid": false,
+      "paths": [
+        "$"
+      ]
+    },
+    {
+      "name": "minimum is not applied to a string",
+      "schema": {
+        "minimum": 5
+      },
+      "data": "1",
+      "valid": true,
+      "paths": []
+    },
+    {
+      "name": "required lists every missing field",
+      "schema": {
+        "type": "object",
+        "required": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      "data": {
+        "b": 1
+      },
+      "valid": false,
+      "paths": [
+        "$"
+      ]
+    },
+    {
+      "name": "properties check the members",
+      "schema": {
+        "properties": {
+          "a": {
+            "type": "integer"
+          },
+          "b": {
+            "type": "string"
+          }
+        }
+      },
+      "data": {
+        "a": "x",
+        "b": 2
+      },
+      "valid": false,
+      "paths": [
+        "$.a",
+        "$.b"
+      ]
+    },
+    {
+      "name": "properties ignore missing members",
+      "schema": {
+        "properties": {
+          "a": {
+            "type": "integer"
+          }
+        }
+      },
+      "data": {},
+      "valid": true,
+      "paths": []
+    },
+    {
+      "name": "additionalProperties false refuses another member",
+      "schema": {
+        "properties": {
+          "a": {}
+        },
+        "additionalProperties": false
+      },
+      "data": {
+        "a": 1,
+        "warnings": 2
+      },
+      "valid": false,
+      "paths": [
+        "$.warnings"
+      ]
+    },
+    {
+      "name": "additionalProperties checks the other members",
+      "schema": {
+        "properties": {
+          "a": {}
+        },
+        "additionalProperties": {
+          "type": "integer"
+        }
+      },
+      "data": {
+        "a": "x",
+        "b": 1,
+        "c": "y"
+      },
+      "valid": false,
+      "paths": [
+        "$.c"
+      ]
+    },
+    {
+      "name": "a member name that is no identifier is quoted in the path",
+      "schema": {
+        "additionalProperties": {
+          "type": "integer"
+        }
+      },
+      "data": {
+        "a b": "x",
+        "ok-name": "y"
+      },
+      "valid": false,
+      "paths": [
+        "$[\"a b\"]",
+        "$.ok-name"
+      ]
+    },
+    {
+      "name": "required is not applied to an array",
+      "schema": {
+        "required": [
+          "a"
+        ]
+      },
+      "data": [],
+      "valid": true,
+      "paths": []
+    },
+    {
+      "name": "minItems refuses fewer entries",
+      "schema": {
+        "type": "array",
+        "minItems": 5
+      },
+      "data": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "valid": false,
+      "paths": [
+        "$"
+      ]
+    },
+    {
+      "name": "maxItems refuses more entries",
+      "schema": {
+        "type": "array",
+        "maxItems": 1
+      },
+      "data": [
+        1,
+        2
+      ],
+      "valid": false,
+      "paths": [
+        "$"
+      ]
+    },
+    {
+      "name": "items checks every entry",
+      "schema": {
+        "type": "array",
+        "items": {
+          "type": "integer"
+        }
+      },
+      "data": [
+        1,
+        "x",
+        3,
+        "y"
+      ],
+      "valid": false,
+      "paths": [
+        "$[1]",
+        "$[3]"
+      ]
+    },
+    {
+      "name": "items false refuses any entry",
+      "schema": {
+        "items": false
+      },
+      "data": [
+        1
+      ],
+      "valid": false,
+      "paths": [
+        "$[0]"
+      ]
+    },
+    {
+      "name": "items false accepts an empty array",
+      "schema": {
+        "items": false
+      },
+      "data": [],
+      "valid": true,
+      "paths": []
+    },
+    {
+      "name": "$ref follows a definition",
+      "schema": {
+        "$defs": {
+          "n": {
+            "type": "integer"
+          }
+        },
+        "properties": {
+          "a": {
+            "$ref": "#/$defs/n"
+          }
+        }
+      },
+      "data": {
+        "a": "x"
+      },
+      "valid": false,
+      "paths": [
+        "$.a"
+      ]
+    },
+    {
+      "name": "$ref follows a nested pointer with ~1",
+      "schema": {
+        "$defs": {
+          "a/b": {
+            "type": "integer"
+          }
+        },
+        "$ref": "#/$defs/a~1b"
+      },
+      "data": 1,
+      "valid": true,
+      "paths": []
+    },
+    {
+      "name": "$ref and siblings both apply",
+      "schema": {
+        "$defs": {
+          "n": {
+            "type": "integer"
+          }
+        },
+        "$ref": "#/$defs/n",
+        "minimum": 5
+      },
+      "data": 1,
+      "valid": false,
+      "paths": [
+        "$"
+      ]
+    },
+    {
+      "name": "allOf applies every part",
+      "schema": {
+        "allOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "minimum": 5
+          },
+          {
+            "maximum": 7
+          }
+        ]
+      },
+      "data": 9,
+      "valid": false,
+      "paths": [
+        "$"
+      ]
+    },
+    {
+      "name": "not refuses a match",
+      "schema": {
+        "not": {
+          "const": "partial"
+        }
+      },
+      "data": "partial",
+      "valid": false,
+      "paths": [
+        "$"
+      ]
+    },
+    {
+      "name": "not accepts a value that does not match",
+      "schema": {
+        "not": {
+          "const": "partial"
+        }
+      },
+      "data": "pass",
+      "valid": true,
+      "paths": []
+    },
+    {
+      "name": "if then applies then on a match",
+      "schema": {
+        "if": {
+          "properties": {
+            "status": {
+              "const": "Warning"
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "displayStatus": {
+              "const": "fail"
+            }
+          }
+        }
+      },
+      "data": {
+        "status": "Warning",
+        "displayStatus": "pass"
+      },
+      "valid": false,
+      "paths": [
+        "$.displayStatus"
+      ]
+    },
+    {
+      "name": "if then does nothing without a match",
+      "schema": {
+        "if": {
+          "properties": {
+            "status": {
+              "const": "Warning"
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "displayStatus": {
+              "const": "fail"
+            }
+          }
+        }
+      },
+      "data": {
+        "status": "Pass",
+        "displayStatus": "pass"
+      },
+      "valid": true,
+      "paths": []
+    },
+    {
+      "name": "if else applies else without a match",
+      "schema": {
+        "if": {
+          "required": [
+            "x"
+          ]
+        },
+        "then": {
+          "type": "object"
+        },
+        "else": {
+          "required": [
+            "y"
+          ]
+        }
+      },
+      "data": {
+        "z": 1
+      },
+      "valid": false,
+      "paths": [
+        "$"
+      ]
+    },
+    {
+      "name": "if without then and else is no rule",
+      "schema": {
+        "if": {
+          "const": 1
+        }
+      },
+      "data": 2,
+      "valid": true,
+      "paths": []
+    },
+    {
+      "name": "a schema true accepts anything",
+      "schema": true,
+      "data": {
+        "a": [
+          1
+        ]
+      },
+      "valid": true,
+      "paths": []
+    },
+    {
+      "name": "a schema false refuses anything",
+      "schema": false,
+      "data": null,
+      "valid": false,
+      "paths": [
+        "$"
+      ]
+    },
+    {
+      "name": "annotations are no rules",
+      "schema": {
+        "title": "t",
+        "description": "d",
+        "$comment": "c",
+        "format": "date-time",
+        "default": 1,
+        "examples": [
+          1
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "x"
+      },
+      "data": "not a date",
+      "valid": true,
+      "paths": []
+    }
+  ],
+  "refused": [
+    {
+      "name": "an unknown keyword is refused",
+      "schema": {
+        "type": "object",
+        "oneOf": [
+          {
+            "type": "object"
+          }
+        ]
+      }
+    },
+    {
+      "name": "an unknown keyword deep in the schema is refused",
+      "schema": {
+        "properties": {
+          "a": {
+            "items": {
+              "anyOf": [
+                {}
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "an unknown keyword in a definition is refused",
+      "schema": {
+        "$defs": {
+          "x": {
+            "uniqueItems": true
+          }
+        }
+      }
+    },
+    {
+      "name": "a reference outside the schema is refused",
+      "schema": {
+        "$ref": "other.schema.json#/$defs/x"
+      }
+    },
+    {
+      "name": "a reference that leads nowhere is refused",
+      "schema": {
+        "$ref": "#/$defs/missing"
+      }
+    }
+  ],
+  "documents": [
+    {
+      "name": "the AD example follows the schema",
+      "base": "ad-advanced-en.json",
+      "edits": [],
+      "valid": true,
+      "paths": []
+    },
+    {
+      "name": "the baseline example follows the schema",
+      "base": "baseline-member-de.json",
+      "edits": [],
+      "valid": true,
+      "paths": []
+    },
+    {
+      "name": "warn is no display status",
+      "base": "ad-advanced-en.json",
+      "edits": [
+        {
+          "pointer": "/items/1/displayStatus",
+          "value": "warn"
+        }
+      ],
+      "valid": false,
+      "paths": [
+        "$.items[1].displayStatus"
+      ]
+    },
+    {
+      "name": "partial is no display status",
+      "base": "ad-advanced-en.json",
+      "edits": [
+        {
+          "pointer": "/items/6/displayStatus",
+          "value": "partial"
+        }
+      ],
+      "valid": false,
+      "paths": [
+        "$.items[6].displayStatus"
+      ]
+    },
+    {
+      "name": "an AD warning is not met",
+      "base": "ad-advanced-en.json",
+      "edits": [
+        {
+          "pointer": "/items/0/displayStatus",
+          "value": "pass"
+        }
+      ],
+      "valid": false,
+      "paths": [
+        "$.items[0].displayStatus"
+      ]
+    },
+    {
+      "name": "a partly assessed fail is not met",
+      "base": "ad-advanced-en.json",
+      "edits": [
+        {
+          "pointer": "/items/6/displayStatus",
+          "value": "pass"
+        }
+      ],
+      "valid": false,
+      "paths": [
+        "$.items[6].displayStatus"
+      ]
+    },
+    {
+      "name": "the assessment notReadable goes before the outcome",
+      "base": "ad-advanced-en.json",
+      "edits": [
+        {
+          "pointer": "/items/8/displayStatus",
+          "value": "notApplicable"
+        }
+      ],
+      "valid": false,
+      "paths": [
+        "$.items[8].displayStatus"
+      ]
+    },
+    {
+      "name": "the assessment notPresent makes a check not applicable",
+      "base": "ad-advanced-en.json",
+      "edits": [
+        {
+          "pointer": "/items/15/displayStatus",
+          "value": "notAssessable"
+        }
+      ],
+      "valid": false,
+      "paths": [
+        "$.items[15].displayStatus"
+      ]
+    },
+    {
+      "name": "the AD scanner writes no manual entries",
+      "base": "ad-advanced-en.json",
+      "edits": [
+        {
+          "pointer": "/items/1/status",
+          "value": "Manual"
+        },
+        {
+          "pointer": "/items/1/displayStatus",
+          "value": "manual"
+        }
+      ],
+      "valid": false,
+      "paths": [
+        "$.items[1].status",
+        "$.items[1].displayStatus"
+      ]
+    },
+    {
+      "name": "an AD control names the safeguard and its title",
+      "base": "ad-advanced-en.json",
+      "edits": [
+        {
+          "pointer": "/items/1/controls/0",
+          "value": "Use unique passwords"
+        }
+      ],
+      "valid": false,
+      "paths": [
+        "$.items[1].controls[0]"
+      ]
+    },
+    {
+      "name": "rating.counts has no warnings",
+      "base": "ad-advanced-en.json",
+      "edits": [
+        {
+          "pointer": "/rating/counts/warnings",
+          "value": 0
+        }
+      ],
+      "valid": false,
+      "paths": [
+        "$.rating.counts.warnings"
+      ]
+    },
+    {
+      "name": "rating.counts has no partial",
+      "base": "ad-advanced-en.json",
+      "edits": [
+        {
+          "pointer": "/rating/counts/partial",
+          "value": 0
+        }
+      ],
+      "valid": false,
+      "paths": [
+        "$.rating.counts.partial"
+      ]
+    },
+    {
+      "name": "rating.counts needs manualReview",
+      "base": "ad-advanced-en.json",
+      "edits": [
+        {
+          "pointer": "/rating/counts/manualReview",
+          "remove": true
+        }
+      ],
+      "valid": false,
+      "paths": [
+        "$.rating.counts"
+      ]
+    },
+    {
+      "name": "an area has no status warning",
+      "base": "ad-advanced-en.json",
+      "edits": [
+        {
+          "pointer": "/areas/0/status",
+          "value": "warning"
+        }
+      ],
+      "valid": false,
+      "paths": [
+        "$.areas[0].status"
+      ]
+    },
+    {
+      "name": "the score is at most 100",
+      "base": "ad-advanced-en.json",
+      "edits": [
+        {
+          "pointer": "/rating/score",
+          "value": 101
+        }
+      ],
+      "valid": false,
+      "paths": [
+        "$.rating.score"
+      ]
+    },
+    {
+      "name": "the score may be null",
+      "base": "ad-advanced-en.json",
+      "edits": [
+        {
+          "pointer": "/rating/score",
+          "value": null
+        }
+      ],
+      "valid": true,
+      "paths": []
+    },
+    {
+      "name": "the action plan scores may be null",
+      "base": "ad-advanced-en.json",
+      "edits": [
+        {
+          "pointer": "/actionPlan/scoreNow",
+          "value": null
+        },
+        {
+          "pointer": "/actionPlan/phases/0/scoreAfter",
+          "value": null
+        },
+        {
+          "pointer": "/actionPlan/phases/0/packages/0/scoreBefore",
+          "value": null
+        },
+        {
+          "pointer": "/actionPlan/phases/0/packages/0/scoreAfter",
+          "value": null
+        }
+      ],
+      "valid": true,
+      "paths": []
+    },
+    {
+      "name": "a score is a whole number",
+      "base": "ad-advanced-en.json",
+      "edits": [
+        {
+          "pointer": "/actionPlan/scoreNow",
+          "value": 12.5
+        }
+      ],
+      "valid": false,
+      "paths": [
+        "$.actionPlan.scoreNow"
+      ]
+    },
+    {
+      "name": "the kind of document is required",
+      "base": "ad-advanced-en.json",
+      "edits": [
+        {
+          "pointer": "/metadata/documentKind",
+          "remove": true
+        }
+      ],
+      "valid": false,
+      "paths": [
+        "$.metadata"
+      ]
+    },
+    {
+      "name": "the layout is 4.x",
+      "base": "ad-advanced-en.json",
+      "edits": [
+        {
+          "pointer": "/metadata/schemaVersion",
+          "value": "3.4"
+        }
+      ],
+      "valid": false,
+      "paths": [
+        "$.metadata.schemaVersion"
+      ]
+    },
+    {
+      "name": "a findings document holds checks only",
+      "base": "ad-advanced-en.json",
+      "edits": [
+        {
+          "pointer": "/items/1/kind",
+          "value": "setting"
+        }
+      ],
+      "valid": false,
+      "paths": [
+        "$.items[1]",
+        "$.items[1].kind"
+      ]
+    },
+    {
+      "name": "an area title is not empty",
+      "base": "ad-advanced-en.json",
+      "edits": [
+        {
+          "pointer": "/areas/0/title",
+          "value": ""
+        }
+      ],
+      "valid": false,
+      "paths": [
+        "$.areas[0].title"
+      ]
+    },
+    {
+      "name": "a manual review item is closed",
+      "base": "ad-advanced-en.json",
+      "edits": [
+        {
+          "pointer": "/areas/0/manualReview",
+          "value": [
+            {
+              "id": "PG01-MR-01",
+              "title": "t",
+              "de": "x"
+            }
+          ]
+        }
+      ],
+      "valid": false,
+      "paths": [
+        "$.areas[0].manualReview[0].de"
+      ]
+    },
+    {
+      "name": "a baseline NotConfigured is not met",
+      "base": "baseline-member-de.json",
+      "edits": [
+        {
+          "pointer": "/items/4/displayStatus",
+          "value": "pass"
+        }
+      ],
+      "valid": false,
+      "paths": [
+        "$.items[4].displayStatus"
+      ]
+    },
+    {
+      "name": "a baseline DefaultCompliant is met",
+      "base": "baseline-member-de.json",
+      "edits": [
+        {
+          "pointer": "/items/0/status",
+          "value": "DefaultCompliant"
+        },
+        {
+          "pointer": "/items/0/displayStatus",
+          "value": "fail"
+        }
+      ],
+      "valid": false,
+      "paths": [
+        "$.items[0].displayStatus"
+      ]
+    },
+    {
+      "name": "the baseline names its labels for Deviates",
+      "base": "baseline-member-de.json",
+      "edits": [
+        {
+          "pointer": "/reportContent/statusLabels/Deviates",
+          "remove": true
+        }
+      ],
+      "valid": false,
+      "paths": [
+        "$.reportContent.statusLabels"
+      ]
+    },
+    {
+      "name": "the baseline has no critical severity",
+      "base": "baseline-member-de.json",
+      "edits": [
+        {
+          "pointer": "/rating/failBySeverity/critical",
+          "value": 1
+        }
+      ],
+      "valid": false,
+      "paths": [
+        "$.rating.failBySeverity.critical"
+      ]
+    },
+    {
+      "name": "a baseline document holds settings only",
+      "base": "baseline-member-de.json",
+      "edits": [
+        {
+          "pointer": "/items/0/kind",
+          "value": "check"
+        }
+      ],
+      "valid": false,
+      "paths": [
+        "$.items[0]",
+        "$.items[0].kind"
+      ]
+    },
+    {
+      "name": "a baseline phase gives no time",
+      "base": "baseline-member-de.json",
+      "edits": [
+        {
+          "pointer": "/actionPlan/phases",
+          "value": [
+            {
+              "number": 1,
+              "title": "Gruppenrichtlinien anpassen",
+              "when": "diese Woche",
+              "scoreAfter": 90,
+              "packages": [
+                {
+                  "id": "gpo:x",
+                  "title": "x",
+                  "goal": "y",
+                  "fail": 1,
+                  "objects": 1,
+                  "scoreBefore": 77,
+                  "scoreAfter": 90,
+                  "itemIds": [
+                    "CIS-1.1.4"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "valid": false,
+      "paths": [
+        "$.actionPlan.phases[0].when"
+      ]
+    },
+    {
+      "name": "a baseline phase with an empty time follows the schema",
+      "base": "baseline-member-de.json",
+      "edits": [
+        {
+          "pointer": "/actionPlan/phases",
+          "value": [
+            {
+              "number": 1,
+              "title": "Gruppenrichtlinien anpassen",
+              "when": "",
+              "scoreAfter": null,
+              "packages": [
+                {
+                  "id": "gpo:x",
+                  "title": "x",
+                  "goal": "y",
+                  "fail": 1,
+                  "objects": 1,
+                  "scoreBefore": null,
+                  "scoreAfter": null,
+                  "itemIds": [
+                    "CIS-1.1.4"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "valid": true,
+      "paths": []
+    },
+    {
+      "name": "a limitation is closed",
+      "base": "baseline-member-de.json",
+      "edits": [
+        {
+          "pointer": "/collection/limitations",
+          "value": [
+            {
+              "key": "simulation",
+              "text": "t",
+              "level": "high"
+            }
+          ]
+        }
+      ],
+      "valid": false,
+      "paths": [
+        "$.collection.limitations[0].level"
+      ]
+    },
+    {
+      "name": "a baseline package names its Group Policy object",
+      "base": "baseline-member-de.json",
+      "edits": [
+        {
+          "pointer": "/actionPlan/phases",
+          "value": [
+            {
+              "number": 1,
+              "title": "Gruppenrichtlinien anpassen",
+              "when": "",
+              "scoreAfter": null,
+              "packages": [
+                {
+                  "id": "gpo:x",
+                  "title": "x",
+                  "goal": "y",
+                  "fail": 1,
+                  "objects": 1,
+                  "scoreBefore": null,
+                  "scoreAfter": null,
+                  "itemIds": [
+                    "CIS-1.1.4"
+                  ],
+                  "gpo": {
+                    "name": "Server Baseline",
+                    "id": "{8E3A5B21-4C7D-4F0A-9B1E-2D6F7A8C9E01}",
+                    "link": "OU=Servers,DC=corp,DC=example,DC=com"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "valid": true,
+      "paths": []
+    },
+    {
+      "name": "an anonymized Group Policy object of a package has no id and no link",
+      "base": "baseline-member-de.json",
+      "edits": [
+        {
+          "pointer": "/actionPlan/phases",
+          "value": [
+            {
+              "number": 1,
+              "title": "Gruppenrichtlinien anpassen",
+              "when": "",
+              "scoreAfter": null,
+              "packages": [
+                {
+                  "id": "gpo:x",
+                  "title": "x",
+                  "goal": "y",
+                  "fail": 1,
+                  "objects": 1,
+                  "scoreBefore": null,
+                  "scoreAfter": null,
+                  "itemIds": [
+                    "CIS-1.1.4"
+                  ],
+                  "gpo": {
+                    "name": "GPO-1",
+                    "id": null,
+                    "link": null
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "valid": true,
+      "paths": []
+    },
+    {
+      "name": "the Group Policy object of a package is closed",
+      "base": "baseline-member-de.json",
+      "edits": [
+        {
+          "pointer": "/actionPlan/phases",
+          "value": [
+            {
+              "number": 1,
+              "title": "Gruppenrichtlinien anpassen",
+              "when": "",
+              "scoreAfter": null,
+              "packages": [
+                {
+                  "id": "gpo:x",
+                  "title": "x",
+                  "goal": "y",
+                  "fail": 1,
+                  "objects": 1,
+                  "scoreBefore": null,
+                  "scoreAfter": null,
+                  "itemIds": [
+                    "CIS-1.1.4"
+                  ],
+                  "gpo": {
+                    "name": "GPO-1",
+                    "id": null,
+                    "link": null,
+                    "precedence": 1
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "valid": false,
+      "paths": [
+        "$.actionPlan.phases[0].packages[0].gpo.precedence"
+      ]
+    },
+    {
+      "name": "the Group Policy object of a package needs id and link",
+      "base": "baseline-member-de.json",
+      "edits": [
+        {
+          "pointer": "/actionPlan/phases",
+          "value": [
+            {
+              "number": 1,
+              "title": "Gruppenrichtlinien anpassen",
+              "when": "",
+              "scoreAfter": null,
+              "packages": [
+                {
+                  "id": "gpo:x",
+                  "title": "x",
+                  "goal": "y",
+                  "fail": 1,
+                  "objects": 1,
+                  "scoreBefore": null,
+                  "scoreAfter": null,
+                  "itemIds": [
+                    "CIS-1.1.4"
+                  ],
+                  "gpo": {
+                    "name": "GPO-1"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "valid": false,
+      "paths": [
+        "$.actionPlan.phases[0].packages[0].gpo"
+      ]
+    },
+    {
+      "name": "the id of the Group Policy object of a package is a GUID in braces",
+      "base": "baseline-member-de.json",
+      "edits": [
+        {
+          "pointer": "/actionPlan/phases",
+          "value": [
+            {
+              "number": 1,
+              "title": "Gruppenrichtlinien anpassen",
+              "when": "",
+              "scoreAfter": null,
+              "packages": [
+                {
+                  "id": "gpo:x",
+                  "title": "x",
+                  "goal": "y",
+                  "fail": 1,
+                  "objects": 1,
+                  "scoreBefore": null,
+                  "scoreAfter": null,
+                  "itemIds": [
+                    "CIS-1.1.4"
+                  ],
+                  "gpo": {
+                    "name": "GPO-1",
+                    "id": "8E3A5B21-4C7D-4F0A-9B1E-2D6F7A8C9E01",
+                    "link": null
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "valid": false,
+      "paths": [
+        "$.actionPlan.phases[0].packages[0].gpo.id"
+      ]
+    },
+    {
+      "name": "an AD package names no Group Policy object",
+      "base": "ad-advanced-en.json",
+      "edits": [
+        {
+          "pointer": "/actionPlan/phases/0/packages/0/gpo",
+          "value": {
+            "name": "x",
+            "id": null,
+            "link": null
+          }
+        }
+      ],
+      "valid": false,
+      "paths": [
+        "$.actionPlan.phases[0].packages[0]"
+      ]
+    }
+  ]
+}
