@@ -17,6 +17,7 @@ from typing import Any, Mapping, Optional
 
 from .. import output_protection
 from ..model.document import (
+    Application,
     Area,
     DisplayStatus,
     Document,
@@ -883,6 +884,43 @@ class _BaselineBuilder(_Builder):
             "explanation": None if explanation is None else {k: _text(explanation, k) for k in ("description", "why", "impact")},
             "impl": self._impl(s.get("implementation")),
             "settingNote": _text(s, "note"),
+            "section": _text(s, "section"),
+        }
+
+    def application(self, app: Application) -> dict[str, Any]:
+        """An application checked next to the baseline of the system (Microsoft Office): the installation, the rating, the products of the benchmark
+        with their results and the entries. The entries keep their own areas; they are not part of the list of all settings."""
+        l = self._l
+        inst = app.installation
+        install_type = _text(inst, "installType")
+        facts = [(l("Produkt", "Product"), _text(inst, "product")), ("Version", _text(inst, "version")),
+                 (l("Installation", "Installation"), "Click-to-Run" if install_type == "ClickToRun" else install_type),
+                 (l("Plattform", "Platform"), _text(inst, "platform")), (l("Updatekanal", "Update channel"), _text(inst, "channel")),
+                 ("Baseline", _text(app.baseline, "name"))]
+        r = app.rating
+        c = r.counts if r is not None else {}
+        percent = next((x.value for x in r.secondary if x.key == "compliancePercent"), None) if r is not None else None
+        items = sorted(app.items, key=lambda i: (DisplayStatus.rank(i.display_status), -i.severity_rank, _natural(i.id)))
+        models = []
+        for i in items:
+            m = self.item(i)
+            m["area"] = i.area
+            m["areas"] = [i.area]
+            models.append(m)
+        return {
+            "id": app.id,
+            "title": app.title,
+            "text": app.text,
+            "assessed": app.assessed,
+            "facts": [[k, v] for k, v in facts if v],
+            "posture": None if r is None else {
+                "index": r.shown_score, "grade": "–" if r.grade == "N/A" else r.grade, "percent": percent, "total": c.get("total", 0),
+                **{st: c.get(st, 0) for st in DisplayStatus.SCALE},
+                "failBySeverity": dict(r.fail_by_severity),
+            },
+            "areas": [{"id": a.id, "title": a.title, "index": a.score, "status": a.status_css, "total": a.counts.get("total", 0),
+                       **{st: a.counts.get(st, 0) for st in DisplayStatus.SCALE}} for a in app.areas],
+            "items": models,
         }
 
     def package_extra(self, k: Package) -> dict[str, Any]:
@@ -929,6 +967,7 @@ class _BaselineBuilder(_Builder):
                     names.add(_text(layer, "name"))
         collectors = [c for c in self.doc.scanner_data.get("collectors", []) if isinstance(c, dict)] if isinstance(self.doc.scanner_data.get("collectors"), list) else []
         return {"baseline": {
+            "office": [self.application(a) for a in self.doc.applications],
             "impl": {"enabled": self.has_implementation, "items": impl_items, "policy": policy, "gpos": sorted(names),
                      "hints": [{"key": n.key, "count": n.count, "text": n.text} for n in self.doc.notes if not n.ids]},
             "collectors": [{"collector": _text(c, "collector"), **{k: c.get(k) if isinstance(c.get(k), int) else 0 for k in ("read", "notFound", "failed")}}
@@ -1014,6 +1053,18 @@ class _BaselineBuilder(_Builder):
             "notes": l("Hinweise der Datenerhebung", "Collection warnings"),
             "collectors": l("Gelesene Werte je Datensammler", "Values read per collector"), "collector": l("Datensammler", "Collector"), "read": l("gelesen", "read"),
             "notFound": l("nicht gefunden", "not found"), "failed": l("fehlgeschlagen", "failed"),
+            "navOffice": "Microsoft Office",
+            "officeInstallation": l("Gefundene Installation", "Installation found"),
+            "officeRating": l("Ergebnis der Office-Baseline", "Result of the Office baseline"),
+            "officeRatingSub": l("Gewertet getrennt von der Baseline des Betriebssystems", "Rated apart from the baseline of the operating system"),
+            "officeProducts": l("Ergebnis je Anwendung", "Result per application"),
+            "officeProductsSub": l("Anteil erfüllter, bewertbarer Einstellungen · Klick filtert die Liste", "Share of met, assessable settings · click filters the list"),
+            "officeSettings": l("Einstellungen der Office-Baseline", "Settings of the Office baseline"),
+            "officeAllProducts": l("Alle Anwendungen", "All applications"),
+            "officeAllStatus": l("Jeder Status", "Every status"),
+            "officeOpenOnly": l("Nur offene", "Open only"),
+            "officeProduct": l("Anwendung", "Application"),
+            "officeSection": l("Abschnitt", "Section"),
         }
 
 

@@ -345,6 +345,8 @@ class Document:
     notes: Sequence[Note]
     items: Sequence[Item]
     scanner_data: Mapping[str, Any] = field(default_factory=dict)
+    #: applications checked in addition to the baseline of the operating system (applicationBaselines, Baseline-Security Scanner): Microsoft Office
+    applications: Sequence["Application"] = ()
     #: the layout of the file as it was read: "4.0", or the layout of an older file that the legacy adapter turned into 4.0 ("3.4", "1.3" ...)
     source_layout: str = "4.0"
 
@@ -396,6 +398,26 @@ class Document:
     @property
     def manual_review(self) -> list[tuple[Area, ReviewItem]]:
         return [(a, m) for a in self.areas for m in a.manual_review]
+
+
+@dataclass(frozen=True)
+class Application:
+    """An application checked in addition to the baseline of the operating system (applicationBaselines[]): what was found, the baseline, the
+    rating, the areas (for Office the products of the benchmark) and the entries. Its entries are not part of Document.items."""
+
+    id: str
+    title: str
+    text: str
+    installation: Mapping[str, Any]
+    assessed: bool
+    baseline: Mapping[str, Any]
+    rating: Optional[Rating]
+    areas: Sequence[Area]
+    items: Sequence[Item]
+
+    def items_of(self, area: Area) -> list[Item]:
+        by_id = {i.id.upper(): i for i in self.items}
+        return [by_id[x.upper()] for x in area.item_ids if x.upper() in by_id]
 
 
 class Loc:

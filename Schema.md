@@ -474,3 +474,14 @@ The smallest file the renderer accepts (it renders an empty report; the schema c
 | `... is not a findings file of the r-tec Security Scanner: ...` | A file of an older layout misses a key the adapter needs. |
 
 All errors end the run with exit code 1.
+
+
+## `applicationBaselines[]` (Baseline-Security Scanner, optional)
+
+Applications checked in addition to the baseline of the operating system; at present Microsoft Office. Files without the field have none. The
+renderer reads `id`, `title`, `text` (the lead, written by the scanner), `installation` (`product`, `version`, `installType`, `platform`,
+`channel`), `assessed`, `baseline.name`, `rating` (the layout of `rating`, or `null`), `areas[]` (the layout of `areas[]`: the products of the
+benchmark) and `items[]` (the layout of `items[]`, kind `setting`, with the optional `setting.section`). The entries are not part of `items` and
+do not enter the rating, the areas or the action plan of the document. The dashboard shows them on its own page "Microsoft Office"
+(`#/office`). The report has one chapter per application after the chapters of the areas (installation, rating, result per product, the settings
+not met by product), the cover names the product found, and the appendix has one chapter per application (B, C, ...) with the settings it lists.

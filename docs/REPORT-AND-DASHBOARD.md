@@ -118,17 +118,19 @@ Look. Der Renderer erkennt die Dateiart am Inhalt (`baselines` statt `findings`,
 
 | Kapitel des Berichts | Inhalt |
 | --- | --- |
-| Deckblatt | „Baseline Check“, darunter „r-tec Security Scanner · Baseline-Security Scanner“ (`metadata.tool`), Kunde (Standard: Rechnername), Infobox mit Datum, Rechner, Domäne, System, Rolle, Baseline mit Stufe, Version („Baseline-Security Scanner v0.9.0“), Autor, Modus (Simulation oder Live, mit oder ohne Administratorrechte); Thema über dem Titel und Motto im Fuß aus `reportContent.subject` und `.claim` |
+| Deckblatt | „Baseline Check“, darunter „r-tec Security Scanner · Baseline-Security Scanner“ (`metadata.tool`), Kunde (Standard: Rechnername), Infobox mit Datum, Rechner, Domäne, System, Rolle, Baseline mit Stufe, bei geprüftem Office das gefundene Office-Produkt, Version („Baseline-Security Scanner v0.9.0“), Autor, Modus (Simulation oder Live, mit oder ohne Administratorrechte); Thema über dem Titel und Motto im Fuß aus `reportContent.subject` und `.claim` |
 | 01 Management Summary | Konformität (nach Schwere gewichtet) und Note als Ring, Kennzahlen, Einschätzung, Verteilung nach Umsetzung, am schwächsten erfüllte Bereiche, wichtigste Abweichungen |
 | 02 Bereiche im Überblick | Erfüllungsgrad, Zähler (✓ erfüllt, ✗ Abweichung, ○ nicht konfiguriert, — übrige) und Kapitelverweis je Bereich |
 | 03 Umsetzung | Verteilung der sechs Arten (Gruppenrichtlinie, lokale Richtlinie, MDM, lokale Einstellung, Windows-Standard, nicht ermittelbar), Quellen auf dem Rechner, angewendete Gruppenrichtlinien, Hinweise ohne Wertung; fehlt bei Dateien ohne `implementation` |
 | 04 Maßnahmenplan | die offenen Einstellungen **nach Gruppenrichtlinie gruppiert** (Reihenfolge: GPO, die falsch setzt; lokaler Wert, der eine GPO übersteuert; lokale Richtlinie; MDM; lokale Einstellung; nichts konfiguriert; Quelle unbekannt) mit Verknüpfung, Anzahl und Schwere je Paket |
 | 05 … | ein Kapitel je Bereich: Score-Box, offene Einstellungen mit Soll, Ist, Umsetzung und Empfehlung, übrige und erfüllte Einstellungen |
+| Microsoft Office | nur wenn die Datei `applicationBaselines` hat: Einleitung des Scanners, gefundene Installation (Produkt, Version, Installationsart, Plattform, Updatekanal, Baseline, Note), Ergebnis je Anwendung des Benchmarks und die nicht erfüllten Einstellungen je Anwendung mit Abschnitt, Soll, Ist, Umsetzung und Empfehlung; erfüllte Einstellungen werden nur gezählt. Getrennt bewertet, geht nicht in Konformität, Bereiche und Maßnahmenplan des Systems ein. Bei nicht geprüftem Office (2013 und älter) nur Einleitung und Installation |
 | Methodik | Ablauf, Skala, Hinweise (Ehrlichkeitsregeln, „bestätigt“ und „abgeleitet“), Kennungen, Datensammler, Hinweise der Datenerhebung |
-| Anhang | je offener, akzeptierter, nicht bewertbarer oder manueller Einstellung: Soll und Ist, Quelle des Werts, Umsetzung mit Grundlage und Gruppenrichtlinie, Erläuterung (Beschreibung, Warum, Auswirkung), Empfehlung, CIS Controls |
+| Anhang | A: je offener, akzeptierter, nicht bewertbarer oder manueller Einstellung: Soll und Ist, Quelle des Werts, Umsetzung mit Grundlage und Gruppenrichtlinie, Erläuterung (Beschreibung, Warum, Auswirkung), Empfehlung, CIS Controls; B Microsoft Office: dasselbe für die Einstellungen der Office-Baseline, nach Anwendung |
 
 Das **Dashboard** hat die Ansichten Übersicht, Bereiche, Alle Einstellungen (Suche, Filter nach Status, Schwere, Bereich, Umsetzung und Gruppenrichtlinie, Sortierung,
-Export als CSV, JSON, XLSX, Markdown und XML), Umsetzung (Verteilung, Quellen, Matrix je Bereich), Maßnahmenplan und Methodik; ein Klick auf eine Einstellung öffnet
+Export als CSV, JSON, XLSX, Markdown und XML), Umsetzung (Verteilung, Quellen, Matrix je Bereich), Maßnahmenplan, Microsoft Office (nur mit
+`applicationBaselines`: Installation, Ergebnis, Ergebnis je Anwendung, Einstellungen nach Anwendung und Abschnitt) und Methodik; ein Klick auf eine Einstellung öffnet
 die Seitenleiste mit Soll, Ist, Empfehlung, Umsetzung, Quelle und Erläuterung.
 
 Die Umsetzung fließt in keine Zahl ein: Konformität, Note und Abdeckung stehen in der Datei und werden nur angezeigt. Titel, Soll- und Istwerte und die Hinweise des

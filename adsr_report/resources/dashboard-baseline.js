@@ -1,6 +1,6 @@
 /* r-tec Security Scanner dashboard, module of the Baseline-Security Scanner: how the settings are implemented (Group Policy, local policy,
    MDM ...), the details of a setting (expected and actual value, source, explanation), the work packages as cards and the export of the settings
-   as a table. Registered for dashboard.js, which is loaded after it. */
+   as a table, and the page of Microsoft Office (checked next to the baseline of the system). Registered for dashboard.js, which is loaded after it. */
 var ADSSDashboardModules = typeof ADSSDashboardModules !== 'undefined' ? ADSSDashboardModules : [];
 ADSSDashboardModules.push(function (api) {
   'use strict';
@@ -71,13 +71,72 @@ ADSSDashboardModules.push(function (api) {
     api.setList([]);
   }
 
+  // ------------------------------------------------------------ views: Microsoft Office
+
+  /* Microsoft Office, checked next to the baseline of the system: the installation, the rating of the Office baseline, the result per application
+     of the benchmark and the settings grouped by application and section. The settings are not part of the list of all settings; a row opens its
+     details in place. */
+  var OFFICE = (B.office || [])[0] || null;
+  function officeBar(pct) {
+    return pct == null ? '<span class="sub-line">–</span>' : '<div class="o-bar"><i style="width:' + pct + '%"></i></div><span class="o-pct">' + pct + ' %</span>';
+  }
+  function viewOffice(params) {
+    var main = api.main();
+    var app = OFFICE;
+    var area = params.get('area') || '';
+    var open = params.get('open') === '1';
+    var row = function (k, v) { return '<tr><td>' + esc(k) + '</td><td>' + esc(v) + '</td></tr>'; };
+    var html = api.head(M.profileTitle, app.title, api.metaRight()) + '<p class="lead">' + esc(app.text) + '</p><div class="grid g-12">' +
+      '<section class="panel span-5"><div class="panel-head"><div><h3>' + esc(L.officeInstallation) + '</h3></div></div><table class="info-table">' +
+      app.facts.map(function (f) { return row(f[0], f[1]); }).join('') + '</table></section>';
+    var p = app.posture;
+    if (p) {
+      var kpi = function (k, v, crit) { return '<div class="kpi" style="cursor:default"><div class="k">' + esc(k) + '</div><div class="v' + (crit ? ' crit' : '') + '">' + esc(v == null ? '–' : String(v)) + '</div></div>'; };
+      html += '<section class="panel span-7"><div class="panel-head"><div><h3>' + esc(L.officeRating) + '</h3><div class="sub">' + esc(L.officeRatingSub) + '</div></div></div>' +
+        '<div class="kpis" style="margin-top:0;border-top:0;grid-template-columns:repeat(3,1fr)">' + kpi(L.overallIndex, p.index) + kpi(L.grade, p.grade) + kpi(L.checks, p.total) +
+        kpi(api.SL.pass, p.pass) + kpi(api.SL.fail, p.fail, p.fail > 0) + kpi(api.SL.notAssessable, p.notAssessable) + '</div></section>' +
+        '<section class="panel span-12"><div class="panel-head"><div><h3>' + esc(L.officeProducts) + '</h3><div class="sub">' + esc(L.officeProductsSub) + '</div></div></div>' +
+        '<table class="data-table"><thead><tr><th>' + esc(L.officeProduct) + '</th><th>' + esc(L.areaScore) + '</th><th class="num">' + esc(L.checks) + '</th><th class="num">' + esc(api.SL.pass) +
+        '</th><th class="num">' + esc(api.SL.fail) + '</th><th class="num">' + esc(api.SL.notAssessable) + '</th></tr></thead><tbody>' + app.areas.map(function (a) {
+          return '<tr class="click" data-href="#/office?area=' + encodeURIComponent(a.id) + '"><td>' + sq(a.status, true) + ' ' + esc(a.title) + '</td><td class="o-cell">' + officeBar(a.index) +
+            '</td><td class="num">' + a.total + '</td><td class="num">' + a.pass + '</td><td class="num">' + a.fail + '</td><td class="num">' + a.notAssessable + '</td></tr>';
+        }).join('') + '</tbody></table></section>';
+    }
+    html += '</div>';
+    if (app.items.length) {
+      var filterHref = function (a, o) { var q = []; if (a) { q.push('area=' + encodeURIComponent(a)); } if (o) { q.push('open=1'); } return '#/office' + (q.length ? '?' + q.join('&') : ''); };
+      html += '<div class="subhead">' + esc(L.officeSettings) + '</div><div class="o-filters"><select id="o-area" aria-label="' + esc(L.officeProduct) + '"><option value="">' + esc(L.officeAllProducts) + '</option>' +
+        app.areas.map(function (a) { return '<option value="' + esc(a.id) + '"' + (a.id === area ? ' selected' : '') + '>' + esc(a.title) + '</option>'; }).join('') + '</select>' +
+        '<button type="button" class="chip" id="o-open" aria-pressed="' + open + '">' + esc(L.officeOpenOnly) + '</button></div>';
+      app.areas.filter(function (a) { return !area || a.id === area; }).forEach(function (a) {
+        var list = app.items.filter(function (f) { return f.area === a.id && (!open || f.status === 'fail'); });
+        if (!list.length) { return; }
+        html += '<section class="panel o-group"><div class="panel-head"><div><h3>' + esc(a.title) + '</h3><div class="sub">' + esc(cnt(list.length, 'nItems')) + '</div></div></div>' +
+          list.map(function (f) {
+            return '<details class="o-item"><summary>' + sq(f.status, true) + '<span class="id">' + esc(f.id) + '</span><span class="t">' + esc(f.title) +
+              (f.section ? '<span class="s">' + esc(f.section) + '</span>' : '') + '</span>' + values(f) + '</summary><div class="o-body">' + hooks.drawerBody(f) + '</div></details>';
+          }).join('') + '</section>';
+      });
+      main.innerHTML = html;
+      var sel = document.getElementById('o-area');
+      sel.addEventListener('change', function () { location.hash = filterHref(sel.value, open); });
+      document.getElementById('o-open').addEventListener('click', function () { location.hash = filterHref(area, !open); });
+    } else {
+      main.innerHTML = html;
+    }
+    api.setList([]);
+  }
+
   // ------------------------------------------------------------ hooks
 
   var hooks = {
-    icons: { impl: '<circle cx="5" cy="5" r="2"/><circle cx="15" cy="5" r="2"/><circle cx="10" cy="15" r="2"/><path d="M6.5 6.5L9 13M13.5 6.5L11 13M7 5h6"/>' },
-    nav: function () { return HAS_IMPL ? api.navItem('impl', 'impl', L.navImpl) : ''; },
-    views: HAS_IMPL ? { impl: viewImpl } : {},
-    titles: { impl: L.navImpl },
+    icons: { office: '<rect x="3" y="3" width="14" height="14"/><path d="M3 8h14M8 8v9"/>', impl: '<circle cx="5" cy="5" r="2"/><circle cx="15" cy="5" r="2"/><circle cx="10" cy="15" r="2"/><path d="M6.5 6.5L9 13M13.5 6.5L11 13M7 5h6"/>' },
+    nav: function () {
+      return (HAS_IMPL ? api.navItem('impl', 'impl', L.navImpl) : '') +
+        (OFFICE ? api.navItem('office', 'office', L.navOffice, OFFICE.posture ? OFFICE.posture.fail : null, OFFICE.posture && OFFICE.posture.fail > 0) : '');
+    },
+    views: (function () { var v = {}; if (HAS_IMPL) { v.impl = viewImpl; } if (OFFICE) { v.office = viewOffice; } return v; })(),
+    titles: { impl: L.navImpl, office: L.navOffice },
     /* the implementation in place of the action plan panel of the overview */
     overviewPanels: function (panels) {
       if (!HAS_IMPL) { return panels; }

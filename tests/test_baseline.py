@@ -586,5 +586,117 @@ class GoldenFileTests(unittest.TestCase):
                     self.assertEqual((EXAMPLES / folder / name).read_bytes(), (Path(out) / name).read_bytes(), name)
 
 
+
+def with_office(document: dict) -> dict:
+    """A baseline file of format 4.0 with Microsoft Office checked next to the baseline of the system (applicationBaselines): two settings of Excel."""
+    d = copy.deepcopy(document)
+    counts = {"total": 2, "pass": 1, "fail": 1, "accepted": 0, "manual": 0, "manualReview": 0, "notAssessable": 0, "notApplicable": 0}
+
+    def item(item_id: str, status: str, display: str) -> dict:
+        return {"id": item_id, "kind": "setting", "title": f"Ensure '{item_id}' is set to 'Enabled'", "area": "microsoft-excel", "areas": ["microsoft-excel"],
+                "severity": "High", "status": status, "displayStatus": display, "summary": "", "description": "", "recommendation": "", "controls": [],
+                "setting": {"expected": "1", "actual": "1" if display == "pass" else "0", "cisId": item_id[7:], "section": "Excel Options > Security",
+                            "profile": "L1", "source": {"collector": "registry", "path": "HKU\\S-1-5-21-1-2-3-1001\\software\\policies\\microsoft\\office\\16.0\\excel\\security",
+                                                        "name": "x", "type": "REG_DWORD", "note": None},
+                            "explanation": None, "implementation": None, "note": None}}
+
+    d["applicationBaselines"] = [{
+        "id": "microsoft-office", "title": "Microsoft Office", "assessed": True,
+        "text": "Gefunden: Microsoft 365 Apps for enterprise 16.0.1 (Click-to-Run).",
+        "installation": {"product": "Microsoft 365 Apps for enterprise", "version": "16.0.1", "installType": "ClickToRun", "registryVersion": "16.0",
+                         "platform": "x64", "channel": "Current Channel", "productIds": ["O365ProPlusRetail"]},
+        "baseline": {"id": "cis-office", "name": "CIS Microsoft Office Enterprise Benchmark v2.0.1", "source": "CIS Benchmark", "catalogVersion": 1, "level": 1,
+                     "excluded": {"byLevel": 11, "byRole": 0, "byVersion": 0}},
+        "rating": {"score": 75, "scoreLabel": "Gewichtete Konformität", "grade": "C", "coverage": 100, "counts": counts,
+                   "failBySeverity": {"critical": 0, "high": 1, "medium": 0, "low": 0, "info": 0},
+                   "secondary": [{"key": "compliancePercent", "label": "Konformität", "value": 50}]},
+        "areas": [{"id": "microsoft-excel", "order": 1, "title": "Microsoft Excel", "shortTitle": "Microsoft Excel", "summary": "", "status": "fail", "score": 50,
+                   "grade": None, "counts": counts, "itemIds": ["CISOFF-2.2.1", "CISOFF-2.2.2"], "openItemIds": ["CISOFF-2.2.2"]}],
+        "items": [item("CISOFF-2.2.1", "Compliant", "pass"), item("CISOFF-2.2.2", "Deviates", "fail")],
+    }]
+    return d
+
+
+class OfficeTests(unittest.TestCase):
+    """Microsoft Office, checked by the scanner next to the baseline of the operating system (applicationBaselines)."""
+
+    def test_office_is_read_apart_from_the_entries_of_the_system(self):
+        source = load_json(MEMBER_DE)
+        doc = parse_baseline_json(with_office(source))
+        office = doc.applications[0]
+        self.assertEqual("microsoft-office", office.id)
+        self.assertTrue(office.assessed)
+        self.assertEqual("C", office.rating.grade)
+        self.assertEqual(["CISOFF-2.2.1", "CISOFF-2.2.2"], [i.id for i in office.items_of(office.areas[0])])
+        self.assertIsNone(doc.item("CISOFF-2.2.1"))
+        self.assertEqual(len(source["items"]), len(doc.items))
+
+    def test_the_dashboard_has_a_page_of_microsoft_office_with_its_products_and_settings(self):
+        doc = parse_baseline_json(with_office(load_json(MEMBER_DE)))
+        html = DashboardRenderer().render(doc)
+        model = dashboard_model(html)
+        office = model["baseline"]["office"][0]
+        self.assertEqual("Microsoft Office", office["title"])
+        self.assertIn(["Updatekanal", "Current Channel"], office["facts"])
+        self.assertEqual(75, office["posture"]["index"])
+        self.assertEqual("Microsoft Excel", office["areas"][0]["title"])
+        # the open setting first, with its section and its own area
+        self.assertEqual(["CISOFF-2.2.2", "CISOFF-2.2.1"], [i["id"] for i in office["items"]])
+        self.assertEqual("Excel Options > Security", office["items"][0]["section"])
+        self.assertEqual("microsoft-excel", office["items"][0]["area"])
+        # the settings of Office are not in the list of all settings
+        self.assertNotIn("CISOFF-2.2.1", {i["id"] for i in model["items"]})
+        self.assertEqual("Microsoft Office", model["labels"]["navOffice"])
+
+    def test_a_file_without_office_has_no_page_of_office(self):
+        model = dashboard_model(DashboardRenderer().render(read_baseline()))
+        self.assertEqual([], model["baseline"]["office"])
+
+    def test_the_findings_file_with_office_follows_the_schema_copy(self):
+        from adsr_report.model.findings_schema import document_violations
+        self.assertEqual([], list(document_violations(with_office(load_json(MEMBER_DE))))[:5])
+
+    def render_office(self, part: ReportPart, assessed: bool = True) -> str:
+        data = with_office(load_json(MEMBER_DE))
+        if not assessed:
+            office = data["applicationBaselines"][0]
+            office.update(assessed=False, rating=None, areas=[], items=[])
+        return ReportRenderer().render(parse_baseline_json(data), ReportOptions(), part)
+
+    def test_the_report_has_a_chapter_of_microsoft_office_with_the_settings_not_met(self):
+        html = self.render_office(ReportPart.MAIN)
+        self.assertIn('data-title="Microsoft Office"', html)
+        self.assertIn("Gefunden: Microsoft 365 Apps for enterprise 16.0.1 (Click-to-Run).", html)
+        for text in ("Gefundene Installation", "Current Channel", "Ergebnis je Anwendung", "Microsoft Excel (1)", "Excel Options &gt; Security"):
+            self.assertIn(text, html, text)
+        # the open setting is listed, the setting met only counted
+        self.assertIn(">CISOFF-2.2.2<", html)
+        self.assertNotIn(">CISOFF-2.2.1<", html)
+        self.assertIn("1 erfüllte Einstellung ist hier nicht einzeln aufgeführt", html)
+        # after the chapters of the areas, before the method
+        self.assertLess(html.index('data-title="Microsoft Office"'), html.index('data-title="Methodik"'))
+        # the cover names the product found
+        self.assertIn("<tr><td>Microsoft Office</td><td>Microsoft 365 Apps for enterprise</td></tr>", html)
+
+    def test_the_appendix_has_a_chapter_of_microsoft_office(self):
+        html = self.render_office(ReportPart.APPENDIX)
+        self.assertIn('data-kicker="B · Microsoft Office"', html)
+        self.assertIn(">CISOFF-2.2.2<", html)
+        self.assertNotIn(">CISOFF-2.2.1<", html)
+        self.assertIn("HKU\\S-1-5-21-1-2-3-1001", html)
+
+    def test_office_that_was_not_assessed_shows_only_what_was_found(self):
+        html = self.render_office(ReportPart.MAIN, assessed=False)
+        self.assertIn('data-title="Microsoft Office"', html)
+        self.assertIn("Gefundene Installation", html)
+        self.assertNotIn("Ergebnis je Anwendung", html)
+        self.assertNotIn('data-kicker="B · Microsoft Office"', self.render_office(ReportPart.APPENDIX, assessed=False))
+
+    def test_a_file_without_office_has_no_chapter_of_office(self):
+        for part in (ReportPart.MAIN, ReportPart.APPENDIX):
+            html = ReportRenderer().render(read_baseline(), ReportOptions(), part)
+            self.assertNotIn("Microsoft Office", html)
+
+
 if __name__ == "__main__":
     unittest.main()

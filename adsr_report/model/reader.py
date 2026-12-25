@@ -12,6 +12,7 @@ from typing import Any, Optional
 
 from . import findings_schema, legacy_adapter
 from .document import (
+    Application,
     ActionPlan,
     Area,
     AttackPathTexts,
@@ -133,15 +134,7 @@ def parse(root: dict, source_layout: Optional[str] = None) -> Document:
         target=Target(_str(target, "kind"), _str(target, "name"), _str(target, "displayName") or _str(target, "name"),
                       _str(target, "domain"), _str(target, "forest")),
         management_summary=_str(summary, "text"),
-        rating=Rating(
-            score=_int(rating, "score"),
-            score_label=_str(rating, "scoreLabel"),
-            grade=_str(rating, "grade") or "N/A",
-            coverage=_int(rating, "coverage") or 0,
-            counts={k: _int(_obj(rating, "counts"), k) or 0 for k in _COUNTS},
-            fail_by_severity={k: _int(_obj(rating, "failBySeverity"), k) or 0 for k in ("critical", "high", "medium", "low", "info")},
-            secondary=tuple(Secondary(_str(s, "key"), _str(s, "label"), s.get("value")) for s in _objs(rating, "secondary")),
-        ),
+        rating=_rating(rating),
         collection_warnings=tuple(_strings(collection, "warnings")),
         limitations=tuple(Limitation(_str(x, "key"), _str(x, "text"), _str(x, "banner"), tuple(_strings(x, "ids")))
                           for x in _objs(collection, "limitations") if _str(x, "text")),
@@ -151,8 +144,30 @@ def parse(root: dict, source_layout: Optional[str] = None) -> Document:
         notes=tuple(Note(_str(n, "key"), _str(n, "text"), tuple(_strings(n, "ids")), _int(n, "count")) for n in _objs(root, "notes") if _str(n, "text")),
         items=tuple(_item(i) for i in _objs(root, "items")),
         scanner_data=_obj(root, "scannerData"),
+        applications=tuple(_application(a) for a in _objs(root, "applicationBaselines") if _str(a, "id")),
         source_layout=source_layout or _str(meta, "schemaVersion") or "4.0",
     )
+
+
+def _rating(rating: dict) -> Rating:
+    return Rating(
+        score=_int(rating, "score"),
+        score_label=_str(rating, "scoreLabel"),
+        grade=_str(rating, "grade") or "N/A",
+        coverage=_int(rating, "coverage") or 0,
+        counts={k: _int(_obj(rating, "counts"), k) or 0 for k in _COUNTS},
+        fail_by_severity={k: _int(_obj(rating, "failBySeverity"), k) or 0 for k in ("critical", "high", "medium", "low", "info")},
+        secondary=tuple(Secondary(_str(s, "key"), _str(s, "label"), s.get("value")) for s in _objs(rating, "secondary")),
+    )
+
+
+def _application(a: dict) -> Application:
+    """An entry of applicationBaselines (an optional addition of format 4.0): Microsoft Office checked next to the baseline of the system."""
+    rating = a.get("rating")
+    return Application(
+        id=_str(a, "id"), title=_str(a, "title") or _str(a, "id"), text=_str(a, "text"), installation=_obj(a, "installation"),
+        assessed=a.get("assessed") is True, baseline=_obj(a, "baseline"), rating=_rating(rating) if isinstance(rating, dict) else None,
+        areas=tuple(_area(x) for x in _objs(a, "areas")), items=tuple(_item(i) for i in _objs(a, "items")))
 
 
 _COUNTS = ("total", "pass", "fail", "accepted", "manual", "notAssessable", "notApplicable", "manualReview")

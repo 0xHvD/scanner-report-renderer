@@ -139,6 +139,9 @@ class Module:
     def extra_chapters(self) -> None:
         """Chapters of the scanner after the overview of the areas."""
 
+    def after_areas(self) -> None:
+        """Chapters of the scanner after the chapters of the areas and the action plan (baseline: the applications checked next to the system)."""
+
     def area_end(self, area: Area) -> None:
         """What the scanner adds at the end of the chapter of an area."""
 
@@ -170,6 +173,9 @@ class Module:
 
     def appendix_entry(self, item: Item) -> None:
         pass
+
+    def appendix_extra(self) -> None:
+        """Chapters of the scanner after the technical details of the appendix (baseline: the applications checked next to the system)."""
 
     def closing_line(self) -> str:
         return self.doc.profile_title
@@ -289,6 +295,7 @@ class Builder(PageBuilder):
                 self._area_chapter(area)
             if not self.m.plan_before_areas:
                 self._plan_chapter()
+            self.m.after_areas()
             self._manual_review_chapter()
             self._method_chapter()
             self._closing()
@@ -305,6 +312,10 @@ class Builder(PageBuilder):
 
     def begin_chapter(self, title: str, code: Optional[str] = None, score_box: Optional[str] = None, stacked: bool = True) -> None:
         self._begin_chapter(self._chapter_number(), title, code, score_box, stacked)
+
+    def begin_appendix_chapter(self, letter: str, title: str) -> None:
+        """A chapter of the appendix, numbered by letter (A is the technical details)."""
+        self._begin_chapter(letter, title, None, None, stacked=True)
 
     def end_chapter(self) -> None:
         self._end_chapter()
@@ -407,13 +418,17 @@ class Builder(PageBuilder):
     # ------------------------------------------------------------------ one chapter per area
 
     def _score_box(self, area: Area) -> str:
-        n = area.counts.get("total", 0)
-        assessed = self.assessed(area.counts)
+        return self.score_box(area.score, area.counts)
+
+    def score_box(self, score: Optional[int], counts) -> str:
+        """The box next to the title of a chapter: the share met, how many entries were assessed and the counters."""
+        n = counts.get("total", 0)
+        assessed = self.assessed(counts)
         one, many, en_one, en_many = self.m.noun
-        return ('<div class="scorebox"><div class="pct">' + (f"{area.score} %" if area.score is not None else "n. b.") + "</div>"
+        return ('<div class="scorebox"><div class="pct">' + (f"{score} %" if score is not None else "n. b.") + "</div>"
                 '<div class="sub">' + esc(self._p(n, f"{assessed} von 1 {one} bewertet", f"{assessed} von {{n}} {many} bewertet",
                                                   f"{assessed} of 1 {en_one} assessed", f"{assessed} of {{n}} {en_many} assessed")) + "</div>"
-                f'<div class="bar"><i style="width:{area.score or 0}%"></i></div><div class="counts">' + self.counter_text(area.counts, spaced=True) + "</div></div>")
+                f'<div class="bar"><i style="width:{score or 0}%"></i></div><div class="counts">' + self.counter_text(counts, spaced=True) + "</div></div>")
 
     def _area_chapter(self, area: Area) -> None:
         self.begin_chapter(area.title, self.m.area_code(area), self._score_box(area), stacked=False)
@@ -588,6 +603,7 @@ class Builder(PageBuilder):
             for item in items:
                 self.m.appendix_entry(item)
         self._end_chapter()
+        self.m.appendix_extra()
 
     # ------------------------------------------------------------------ closing page
 
