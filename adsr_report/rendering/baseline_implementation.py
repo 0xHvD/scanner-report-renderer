@@ -46,7 +46,13 @@ def _int(e: Any, key: str) -> int:
 
 
 def _natural(text: str) -> tuple:
-    return tuple((0, int(part)) if part.isdigit() else (1, part.lower()) for part in re.split(r"(\d+)", text) if part)
+    return tuple((0, int(part)) if part.isdecimal() else (1, part.lower()) for part in re.split(r"(\d+)", text) if part)
+
+
+def _overridden(impl: dict) -> list[dict]:
+    """The policies a value overrides (implementation.overridden); an entry without a policy says nothing and is left out."""
+    v = impl.get("overridden")
+    return [o for o in v if isinstance(o, dict) and isinstance(o.get("layer"), dict)] if isinstance(v, list) else []
 
 
 def setting(item: Item) -> dict:
@@ -117,7 +123,7 @@ class BaselineModule(Module):
         b = self.b
         by = ""
         layer = _obj(impl, "layer")
-        overridden = [o for o in impl.get("overridden", []) if isinstance(o, dict)] if isinstance(impl.get("overridden"), list) else []
+        overridden = _overridden(impl)
         if layer:
             by = f'<span class="by">{esc(_str(layer, "name"))}</span>'
         elif overridden:
@@ -228,7 +234,7 @@ class BaselineModule(Module):
             row(l("Sicherheitsrichtlinie", "Security policy"), self.doc.content.security_policy.get(sec) or sec)
             row("MDM", (l("eingeschrieben", "enrolled") + (f" ({_str(mdm, 'provider')})" if _str(mdm, "provider") else ""))
                 if mdm.get("enrolled") is True else l("nicht eingeschrieben", "not enrolled"))
-            complete = pol.get("complete") is True and pol.get("readable") is True
+            complete = pol.get("complete") is not False and pol.get("readable") is not False
             row(l("Quellen vollständig gelesen", "Sources read completely"), l("ja", "yes") if complete else l("nein", "no"))
             b.w("</tbody></table>")
             if not complete:
@@ -381,7 +387,7 @@ class BaselineModule(Module):
             if layer:
                 link = f" · {_str(layer, 'link')}" if _str(layer, "link") else ""
                 b.w('<div class="src">', esc(f"{_str(layer, 'name')}{link} · {l('Rang', 'precedence')} {_int(layer, 'precedence')}"), "</div>")
-            for o in (x for x in impl.get("overridden", []) if isinstance(x, dict)):
+            for o in _overridden(impl):
                 b.w('<div class="ov">', esc(f"{l('Weitere Quelle mit anderem Wert', 'Another source with a different value')}: {_str(_obj(o, 'layer'), 'name')} → {_str(o, 'value')}"), "</div>")
             if _str(impl, "note"):
                 b.w('<div class="ov">', esc(_str(impl, "note")), "</div>")
@@ -400,7 +406,7 @@ class BaselineModule(Module):
         b.w("</div></div>")
 
 
-    # ------------------------------------------------------------------ applications checked next to the system (Microsoft Office)
+    # ------------------------------------------------------------------ applications checked next to the system (Microsoft Office, ...)
 
     def after_areas(self) -> None:
         for app in self.doc.applications:
@@ -432,8 +438,10 @@ class BaselineModule(Module):
         b.w("</tbody></table></div>")
         areas = [a for a in app.areas if a.item_ids]
         if r is not None and areas:
-            b.w('<div class="box"><div class="t">', l("Ergebnis je Anwendung", "Result per application"), '</div><table class="data-table tight"><thead><tr><th></th><th>',
-                l("Anwendung", "Application"), '</th><th colspan="2">', l("Erfüllt", "Met"), '</th><th class="num">✓ / ✗ / —</th></tr></thead><tbody>')
+            products = app.areas_are_products
+            b.w('<div class="box"><div class="t">', l("Ergebnis je Anwendung", "Result per application") if products else l("Ergebnis je Bereich", "Result per area"),
+                '</div><table class="data-table tight"><thead><tr><th></th><th>',
+                l("Anwendung", "Application") if products else l("Bereich", "Area"), '</th><th colspan="2">', l("Erfüllt", "Met"), '</th><th class="num">✓ / ✗ / —</th></tr></thead><tbody>')
             for area in areas:
                 b.w('<tr><td><span class="sq sm ', area.status_css, '"></span></td><td>', esc(area.title), '</td><td style="width:30mm"><span class="bar" style="display:block">',
                     '<i style="width:', area.score or 0, '%"></i></span></td><td class="num">', esc(self.area_value(area)), '</td><td class="num">',
@@ -469,7 +477,7 @@ class BaselineModule(Module):
         return self.b.l(f"{r.shown_score} % gewichtet", f"{r.shown_score} % weighted") if r.shown_score is not None else "n. b."
 
     def appendix_extra(self) -> None:
-        """One chapter of the appendix per application that was assessed and has entries to list, by product."""
+        """One chapter of the appendix per application that was assessed and has entries to list, by area (for Office by product)."""
         b = self.b
         letter = ord("B")
         for app in self.doc.applications:
@@ -481,10 +489,11 @@ class BaselineModule(Module):
             b.begin_appendix_chapter(chr(letter), app.title)
             letter += 1
             name = _str(app.baseline, "name")
+            by_de, by_en = ("Anwendung", "application") if app.areas_are_products else ("Bereich", "area")
             b.w('<p class="lead">', esc(b.l(f"Für jede offene, akzeptierte, nicht bewertbare und manuell zu prüfende Einstellung der Baseline „{name}“, geordnet nach "
-                                            "Anwendung: Soll- und Istwert, Quelle des Werts und Umsetzung. Die Ergebnisse gehen nicht in die Bewertung des "
+                                            f"{by_de}: Soll- und Istwert, Quelle des Werts und Umsetzung. Die Ergebnisse gehen nicht in die Bewertung des "
                                             "Betriebssystems ein.",
-                                            f'For every open, accepted, not assessable and manual setting of the baseline "{name}", ordered by application: expected '
+                                            f'For every open, accepted, not assessable and manual setting of the baseline "{name}", ordered by {by_en}: expected '
                                             "and actual value, source of the value and implementation. The results do not enter the rating of the operating system.")), "</p>")
             for area in app.areas:
                 ids = {x.upper() for x in area.item_ids}

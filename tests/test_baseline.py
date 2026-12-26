@@ -635,7 +635,7 @@ class OfficeTests(unittest.TestCase):
         doc = parse_baseline_json(with_office(load_json(MEMBER_DE)))
         html = DashboardRenderer().render(doc)
         model = dashboard_model(html)
-        office = model["baseline"]["office"][0]
+        office = model["baseline"]["applications"][0]
         self.assertEqual("Microsoft Office", office["title"])
         self.assertIn(["Updatekanal", "Current Channel"], office["facts"])
         self.assertEqual(75, office["posture"]["index"])
@@ -646,11 +646,12 @@ class OfficeTests(unittest.TestCase):
         self.assertEqual("microsoft-excel", office["items"][0]["area"])
         # the settings of Office are not in the list of all settings
         self.assertNotIn("CISOFF-2.2.1", {i["id"] for i in model["items"]})
-        self.assertEqual("Microsoft Office", model["labels"]["navOffice"])
+        self.assertEqual("office", office["route"])
+        self.assertEqual("Anwendung", office["areaLabel"])
 
     def test_a_file_without_office_has_no_page_of_office(self):
         model = dashboard_model(DashboardRenderer().render(read_baseline()))
-        self.assertEqual([], model["baseline"]["office"])
+        self.assertEqual([], model["baseline"]["applications"])
 
     def test_the_findings_file_with_office_follows_the_schema_copy(self):
         from adsr_report.model.findings_schema import document_violations
@@ -691,6 +692,49 @@ class OfficeTests(unittest.TestCase):
         self.assertIn("Gefundene Installation", html)
         self.assertNotIn("Ergebnis je Anwendung", html)
         self.assertNotIn('data-kicker="B · Microsoft Office"', self.render_office(ReportPart.APPENDIX, assessed=False))
+
+    def with_browser(self) -> dict:
+        """Office and a second application with product and version only, its area a section of the benchmark."""
+        data = with_office(load_json(MEMBER_DE))
+        browser = copy.deepcopy(data["applicationBaselines"][0])
+        browser.update(id="google-chrome", title="Google Chrome", text="Gefunden: Google Chrome 128.0.6613.120.",
+                       installation={"product": "Google Chrome", "version": "128.0.6613.120"})
+        browser["baseline"]["name"] = "CIS Google Chrome Benchmark v3.0.0"
+        browser["areas"][0].update(id="google-chrome", title="Google Chrome", shortTitle="Google Chrome", itemIds=["CISCHR-1.1", "CISCHR-1.2"], openItemIds=["CISCHR-1.2"])
+        for item, new_id in zip(browser["items"], ("CISCHR-1.1", "CISCHR-1.2")):
+            item.update(id=new_id, area="google-chrome", areas=["google-chrome"])
+            item["setting"]["source"]["path"] = "HKLM\\software\\policies\\google\\chrome"
+        data["applicationBaselines"].append(browser)
+        return data
+
+    def test_a_second_application_has_its_own_page_chapter_and_appendix_chapter(self):
+        from adsr_report.model.findings_schema import document_violations
+        data = self.with_browser()
+        self.assertEqual([], list(document_violations(data))[:5])
+        doc = parse_baseline_json(data)
+        self.assertEqual(["microsoft-office", "google-chrome"], [a.id for a in doc.applications])
+        apps = dashboard_model(DashboardRenderer().render(doc))["baseline"]["applications"]
+        self.assertEqual(["office", "app-google-chrome"], [a["route"] for a in apps])
+        chrome = apps[1]
+        self.assertEqual("Bereich", chrome["areaLabel"])
+        self.assertEqual("Ergebnis je Bereich", chrome["areasTitle"])
+        # product and version only: no row for the kind of installation, the platform or the channel
+        self.assertEqual([["Produkt", "Google Chrome"], ["Version", "128.0.6613.120"], ["Baseline", "CIS Google Chrome Benchmark v3.0.0"]], chrome["facts"])
+
+        main = ReportRenderer().render(doc, ReportOptions(), ReportPart.MAIN)
+        self.assertLess(main.index('data-title="Microsoft Office"'), main.index('data-title="Google Chrome"'))
+        self.assertIn("Ergebnis je Bereich", main)
+        self.assertIn(">CISCHR-1.2<", main)
+        self.assertIn("<tr><td>Google Chrome</td><td>Google Chrome</td></tr>", main)
+        appendix = ReportRenderer().render(doc, ReportOptions(), ReportPart.APPENDIX)
+        self.assertIn('data-kicker="C · Google Chrome"', appendix)
+        self.assertIn("geordnet nach Bereich", appendix)
+
+    def test_an_unknown_application_departs_from_the_schema(self):
+        from adsr_report.model.findings_schema import document_violations
+        data = self.with_browser()
+        data["applicationBaselines"][1]["id"] = "notepad"
+        self.assertTrue(any("applicationBaselines[1].id" in v for v in document_violations(data)))
 
     def test_a_file_without_office_has_no_chapter_of_office(self):
         for part in (ReportPart.MAIN, ReportPart.APPENDIX):

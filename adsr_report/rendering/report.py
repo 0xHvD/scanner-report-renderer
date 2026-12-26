@@ -43,9 +43,7 @@ class ReportRenderer:
         directory = os.path.dirname(path)
         if directory.strip():
             os.makedirs(directory, exist_ok=True)
-        with open(path, "w", encoding="utf-8", newline="") as stream:
-            stream.write(html)
-        output_protection.restrict(path)
+        output_protection.write_restricted(path, html)
 
     def render(self, document: Document, options: Optional[ReportOptions] = None, part: ReportPart = ReportPart.MAIN) -> str:
         with Loc.use(document.language):
@@ -239,13 +237,14 @@ class Builder(PageBuilder):
         """Most urgent first; the entries of a note on a group follow each other."""
         ordered = sorted(items, key=self.m.sort_key)
         out: list[Item] = []
-        placed: set[str] = set()
+        # by the note itself, not by its key: the collective notes of a file share one key
+        placed: set[int] = set()
         for item in ordered:
             note = self.note_of(item)
             if note is None:
                 out.append(item)
-            elif note.key not in placed:
-                placed.add(note.key)
+            elif id(note) not in placed:
+                placed.add(id(note))
                 out.extend(sorted((x for x in ordered if self.note_of(x) is note), key=lambda x: _natural(x.id)))
         return out
 
@@ -445,14 +444,14 @@ class Builder(PageBuilder):
                 for item in members:
                     self.row(item, compact=caption is not None and item.display_status != DisplayStatus.MANUAL)
         else:
-            noted: set[str] = set()
+            noted: set[int] = set()
             for item in items:
                 if item.display_status == DisplayStatus.PASS:
                     continue
                 note = self.note_of(item)
-                if note is not None and note.key not in noted and sum(1 for i in items if self.note_of(i) is note) >= 2:
+                if note is not None and id(note) not in noted and sum(1 for i in items if self.note_of(i) is note) >= 2:
                     # one note above the entries of the group (kept on a page with the first of them); the entries stay separate
-                    noted.add(note.key)
+                    noted.add(id(note))
                     self._w('<div class="keep"><div class="group-note">', esc(note.text), "</div>")
                     self.row(item, compact=False)
                     self._w("</div>")
@@ -627,7 +626,7 @@ class Builder(PageBuilder):
 
 
 def _natural(text: str) -> tuple:
-    return tuple(int(p) if p.isdigit() else p.upper() for p in re.split(r"(\d+)", text))
+    return tuple(int(p) if p.isdecimal() else p.upper() for p in re.split(r"(\d+)", text))
 
 
 def short(html: str, limit: int) -> str:

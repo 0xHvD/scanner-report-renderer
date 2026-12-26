@@ -137,7 +137,7 @@
         id: m.id, manual: true, review: r.status, title: m.title, area: m.area, areas: [m.area],
         // the display status only sorts and filters the rating: not and partly met are open, not applicable is not applicable
         status: rvOpen(r.status) ? 'fail' : r.status === 'pass' ? 'pass' : 'notApplicable', label: rvLabel(r.status),
-        severity: r.severity, severityRank: SEVRANK[r.severity], summary: r.comment, comment: r.comment, updated: r.updated,
+        severity: rvOpen(r.status) ? r.severity : '', severityRank: rvOpen(r.status) ? SEVRANK[r.severity] : -1, summary: r.comment, comment: r.comment, updated: r.updated,
         cvss: 0, affected: 0, details: [], moreDetails: 0, references: [], mitre: [], category: L.manualSource, remediation: '', rec: ''
       };
     });
@@ -350,7 +350,8 @@
     var q = hash.indexOf('?');
     var path = q < 0 ? hash : hash.slice(0, q);
     var params = new URLSearchParams(q < 0 ? '' : hash.slice(q + 1));
-    return { path: decodeURIComponent(path || 'overview'), params: params };
+    try { path = decodeURIComponent(path); } catch (e) { path = ''; }   // a broken escape in a typed address: the overview
+    return { path: path || 'overview', params: params };
   }
 
   function go(path, params) { location.hash = hrefWith(path, params || new URLSearchParams()); }
@@ -457,7 +458,7 @@
   function areaIndexTable() {
     return '<table class="data-table"><thead><tr><th>' + esc(L.area) + '</th><th class="num">' + esc(L.areaScore) + '</th><th class="num">' + esc(L.grade) + '</th></tr></thead><tbody>' +
       D.areas.map(function (a) {
-        return '<tr class="click" data-go="area/' + esc(a.id) + '"><td><span class="id">' + esc(a.code) + '</span> ' + esc(a.title) + '</td><td class="num">' + scoreText(a.index) + '</td><td class="num">' + esc(a.grade) + '</td></tr>';
+        return '<tr class="click" tabindex="0" data-go="area/' + esc(a.id) + '"><td><span class="id">' + esc(a.code) + '</span> ' + esc(a.title) + '</td><td class="num">' + scoreText(a.index) + '</td><td class="num">' + esc(a.grade) + '</td></tr>';
       }).join('') + '</tbody></table>';
   }
 
@@ -513,7 +514,7 @@
     var parts = D.statusShown.map(function (k) { return { k: k, n: P[k] || 0 }; });
     return '<div class="stack" style="height:22px">' + stackSegments(parts, P.total || 1, 100) + '</div>' +
       '<table class="data-table" style="margin-top:12px">' + parts.map(function (p) {
-        return '<tr class="click" data-href="' + esc(itemsHref({ status: p.k })) + '"><td><span class="status-chip">' + sq(p.k, true) + esc(SL[p.k]) + '</span></td><td class="num">' + p.n + '</td><td class="num">' +
+        return '<tr class="click" tabindex="0" data-href="' + esc(itemsHref({ status: p.k })) + '"><td><span class="status-chip">' + sq(p.k, true) + esc(SL[p.k]) + '</span></td><td class="num">' + p.n + '</td><td class="num">' +
           Math.round(100 * p.n / (P.total || 1)) + ' %</td></tr>';
       }).join('') + '</table>';
   }
@@ -600,8 +601,8 @@
       (col ? th(col.key, col.label, col.cls) : '') + '</tr></thead><tbody>' + list.map(function (f) {
         var note = withNotes ? groupNoteBefore(f, list, noted) : null;
         var sub = f.manual ? (f.comment ? esc(L.comment) + ': ' + esc(f.comment) : '') : H.tableSub ? H.tableSub(f) : '<div class="s">' + esc(f.summary) + '</div>';
-        return (note ? '<tr class="group-note"><td></td><td colspan="' + (col ? 6 : 5) + '">' + esc(note) + '</td></tr>' : '') +
-          '<tr class="click" data-finding="' + esc(f.id) + '"><td>' + statusChip(f) + '</td><td class="id">' + esc(f.id) + '</td><td><div class="t">' + esc(f.title) +
+        return (note ? '<tr class="group-note"><td></td><td colspan="' + (col ? 5 : 4) + '">' + esc(note) + '</td></tr>' : '') +
+          '<tr class="click" tabindex="0" data-finding="' + esc(f.id) + '"><td>' + statusChip(f) + '</td><td class="id">' + esc(f.id) + '</td><td><div class="t">' + esc(f.title) +
           (f.manual ? '<span class="basic-tag">' + esc(L.manualTag) + '</span>' : '') + '</div>' + (f.manual ? '<div class="s">' + sub + '</div>' : sub) + '</td>' +
           '<td class="hide-sm">' + (D.listAreaCodes ? '<span class="id">' + esc(areaCode(f.area)) + '</span><br>' + esc(areaShort(f.area)) : esc(areaShort(f.area))) + '</td><td>' + sevCell(f) + '</td>' +
           (col ? '<td class="' + (col.cls || '') + '">' + (f.manual ? '<span class="muted">–</span>' : col.cell(f)) + '</td>' : '') + '</tr>';
@@ -615,7 +616,7 @@
       '<p class="lead">' + esc(L.areasLead) + '</p>' +
       '<section class="panel"><table class="data-table"><thead><tr><th>ID</th><th></th><th>' + esc(L.area) + '</th><th>' + esc(L.areaScore) + '</th><th class="hide-sm">' + esc(L.resultsPerAreaSub) +
       '</th><th class="num">' + esc(L.openItems) + '</th></tr></thead><tbody>' + D.areas.map(function (a) {
-        return '<tr class="click" data-go="area/' + esc(a.id) + '"><td class="id">' + esc(a.code) + '</td><td>' + sq(a.status) + '</td><td><div class="t">' + esc(a.title) +
+        return '<tr class="click" tabindex="0" data-go="area/' + esc(a.id) + '"><td class="id">' + esc(a.code) + '</td><td>' + sq(a.status) + '</td><td><div class="t">' + esc(a.title) +
           (a.basic ? '<span class="basic-tag">BASIC</span>' : '') + '</div>' + (a.summary ? '<div class="s">' + esc(a.summary) + '</div>' : '') + '</td>' +
           '<td><div class="bar-cell"><span class="bar"><i style="width:' + (a.index || 0) + '%"></i></span><span class="mono">' + esc(areaScore(a)) + '</span></div></td>' +
           '<td class="hide-sm" style="min-width:160px"><div class="stack">' + stackSegments(areaParts(a), a.total || 1, 100) + '</div><div class="s mono">' + esc(counts(a)) + '</div></td>' +
@@ -741,8 +742,8 @@
             // an unrated severity (not assessable, not applicable) sorts after low
             case 'severity': a = UNRATED[x.status] && !x.manual ? 1 : -x.severityRank; b = UNRATED[y.status] && !y.manual ? 1 : -y.severityRank; break;
             case 'area': a = x.area; b = y.area; break;
-            case 'title': a = x.title.toLowerCase(); b = y.title.toLowerCase(); break;
-            case 'id': a = x.id; b = y.id; break;
+            case 'title': a = x.title.localeCompare(y.title, M.language); b = 0; break;
+            case 'id': a = x.id.localeCompare(y.id, 'en', { numeric: true }); b = 0; break;
             default: a = H.column && !x.manual ? H.column.sort(x) : ''; b = H.column && !y.manual ? H.column.sort(y) : '';
           }
           return (a < b ? -1 : a > b ? 1 : 0) * d || x.id.localeCompare(y.id, 'en', { numeric: true });
@@ -932,7 +933,9 @@
     var r = reviewOf(id);
     el.className = 'review-item ' + RV_CSS[r.status];
     Array.prototype.forEach.call(el.querySelectorAll('[data-rv-status]'), function (b) { b.setAttribute('aria-checked', String(b.getAttribute('data-rv-status') === r.status)); });
-    el.querySelector('[data-rv-sev]').disabled = !rvOpen(r.status);
+    var sev = el.querySelector('[data-rv-sev]');
+    sev.disabled = !rvOpen(r.status);
+    sev.value = r.severity;
     el.querySelector('.rv-meta').textContent = r.updated ? L.lastChanged + ' ' + fmtTime(r.updated) : '';
     refreshManualSummary();
   }
@@ -952,7 +955,7 @@
       var id = b.closest('[data-review]').getAttribute('data-review');
       var status = b.getAttribute('data-rv-status');
       var change = { status: status };
-      if (rvOpen(status) && !reviews[id]) { change.severity = status === 'fail' ? 'high' : 'medium'; }
+      if (rvOpen(status) && reviewOf(id).status === 'open') { change.severity = status === 'fail' ? 'high' : 'medium'; }
       changeReview(id, change);
       return;
     }

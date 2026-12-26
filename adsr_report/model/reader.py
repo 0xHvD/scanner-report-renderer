@@ -16,6 +16,7 @@ from .document import (
     ActionPlan,
     Area,
     AttackPathTexts,
+    DisplayStatus,
     Document,
     IdentifierRow,
     Item,
@@ -43,12 +44,17 @@ class InvalidDataError(Exception):
     """The file is not a findings file of the scanner or has an unsupported version."""
 
 
+def refuse_constant(name: str) -> Any:
+    """NaN and Infinity are no JSON, although json.load takes them."""
+    raise ValueError(f"{name} is not a JSON value")
+
+
 def load(path: str) -> Any:
     try:
         with open(path, "r", encoding="utf-8-sig") as stream:
             # parse_float=Decimal keeps the scale of numbers such as 9.0
-            return json.load(stream, parse_float=Decimal)
-    except (json.JSONDecodeError, UnicodeDecodeError) as ex:
+            return json.load(stream, parse_float=Decimal, parse_constant=refuse_constant)
+    except (ValueError, RecursionError) as ex:
         raise InvalidDataError(f"'{path}' is not valid JSON: {ex}") from ex
 
 
@@ -223,10 +229,14 @@ def _phase(p: dict) -> Phase:
 
 def _item(i: dict) -> Item:
     kind = _str(i, "kind") or ("setting" if isinstance(i.get("setting"), dict) else "check")
+    # the status becomes a CSS class of the documents: only the values of the format are taken
+    display = _str(i, "displayStatus")
+    if display not in DisplayStatus.SCALE:
+        display = DisplayStatus.NOT_ASSESSABLE
     data = i.get(kind) if isinstance(i.get(kind), dict) else {}
     return Item(
         id=_str(i, "id"), kind=kind, title=_str(i, "title"), area=_str(i, "area"), areas=tuple(_strings(i, "areas")),
-        severity=(_str(i, "severity") or "low").lower(), status=_str(i, "status"), display_status=_str(i, "displayStatus") or "notAssessable",
+        severity=(_str(i, "severity") or "low").lower(), status=_str(i, "status"), display_status=display,
         summary=_str(i, "summary"), description=_str(i, "description"), recommendation=_str(i, "recommendation"),
         controls=tuple(_strings(i, "controls")), data=data)
 
@@ -239,8 +249,8 @@ def _date(value: Any, name: str, fallback: Optional[datetime] = None) -> datetim
     text = value.strip()
     if text.endswith(("Z", "z")):
         text = text[:-1] + "+00:00"
-    # the scanner writes up to 7 fractional digits, Python reads at most 6
-    text = re.sub(r"(\.\d{6})\d+", r"\1", text)
+    # the scanner writes up to 7 fractional digits, without trailing zeros; Python 3.10 reads only 3 or 6
+    text = re.sub(r"\.(\d+)", lambda m: "." + m.group(1)[:6].ljust(6, "0"), text, count=1)
     try:
         return datetime.fromisoformat(text)
     except ValueError as ex:

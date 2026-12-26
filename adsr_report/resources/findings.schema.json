@@ -18,7 +18,7 @@
     "scannerData": { "type": "object", "description": "the data of one scanner that has no place in the core; its content is described by the rules of the scanner (metadata.tool.name)" },
     "applicationBaselines": {
       "type": "array",
-      "description": "optional (4.0 addition, Baseline-Security Scanner only): applications checked in addition to the baseline of the operating system, at present Microsoft Office against the CIS Microsoft Office Enterprise Benchmark. Empty when none was found or --no-office was given; files without it have none. The entries of an application are not part of items, rating, areas or actionPlan of the document.",
+      "description": "optional (4.0 addition, Baseline-Security Scanner only): applications checked in addition to the baseline of the operating system, one entry per application found (for example Microsoft Office against the CIS Microsoft Office Enterprise Benchmark). Empty when none was found or the applications were left out (--skip-app, --no-office, --no-apps); files without it have none. The entries of an application are not part of items, rating, areas or actionPlan of the document.",
       "items": { "$ref": "#/$defs/applicationBaseline" }
     }
   },
@@ -787,22 +787,23 @@
     },
     "applicationBaseline": {
       "type": "object",
-      "description": "One application checked in addition to the baseline of the operating system: what was found, the baseline, the rating in the model of the baseline (weighted conformity), the areas (for Office the products of the benchmark: Microsoft Excel, Microsoft Word, ...) and the entries (kind setting, the layout of items). baseline and rating are null and areas and items empty when the installation is not covered by a catalog (assessed false); text then says why.",
+      "description": "One application checked in addition to the baseline of the operating system: what was found, the baseline, the rating in the model of the baseline (weighted conformity), the areas (for Office the products of the benchmark: Microsoft Excel, Microsoft Word, ...; for other applications the sections of the benchmark) and the entries (kind setting, the layout of items). baseline and rating are null and areas and items empty when the installation is not covered by a catalog (assessed false); text then says why.",
       "required": ["id", "title", "installation", "assessed", "text", "baseline", "rating", "areas", "items"],
       "properties": {
-        "id": { "$ref": "#/$defs/nonEmptyText", "description": "microsoft-office" },
+        "id": { "enum": ["microsoft-office", "microsoft-defender-antivirus", "microsoft-edge", "google-chrome", "mozilla-firefox"], "description": "the application; a new one is a change of this schema" },
         "title": { "$ref": "#/$defs/nonEmptyText" },
         "installation": {
           "type": "object",
-          "required": ["product", "version", "installType", "registryVersion", "platform", "channel", "productIds"],
+          "description": "what was found: product and version for every application, the other fields only where the application has them (Microsoft Office writes all of them)",
+          "required": ["product", "version"],
           "properties": {
-            "product": { "$ref": "#/$defs/nonEmptyText", "description": "for example Microsoft 365 Apps for enterprise or Microsoft Office 2016" },
-            "version": { "type": "string", "description": "the build, for example 16.0.18925.20158; may be empty" },
-            "installType": { "enum": ["ClickToRun", "MSI"] },
-            "registryVersion": { "type": "string", "description": "the version of the registry keys: 16.0 for Office 2016 and later" },
+            "product": { "$ref": "#/$defs/nonEmptyText", "description": "for example Microsoft 365 Apps for enterprise, Microsoft Office 2016 or Google Chrome" },
+            "version": { "type": "string", "description": "the version or build, for example 16.0.18925.20158; may be empty" },
+            "installType": { "enum": ["ClickToRun", "MSI"], "description": "Office: the kind of installation" },
+            "registryVersion": { "type": "string", "description": "Office: the version of the registry keys, 16.0 for Office 2016 and later" },
             "platform": { "type": ["string", "null"], "description": "x64 or x86" },
-            "channel": { "type": ["string", "null"], "description": "the update channel of Click-to-Run, for example Monthly Enterprise Channel" },
-            "productIds": { "type": "array", "items": { "type": "string" }, "description": "the product ids of Click-to-Run (ProductReleaseIds)" }
+            "channel": { "type": ["string", "null"], "description": "the update channel, for example Monthly Enterprise Channel of Office Click-to-Run" },
+            "productIds": { "type": "array", "items": { "type": "string" }, "description": "Office: the product ids of Click-to-Run (ProductReleaseIds)" }
           }
         },
         "assessed": { "type": "boolean" },

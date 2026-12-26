@@ -79,13 +79,13 @@ def major_of(document: Any) -> int | None:
     """The major number of metadata.schemaVersion, or None when the file has none."""
     meta = document.get("metadata") if isinstance(document, dict) else None
     version = meta.get("schemaVersion") if isinstance(meta, dict) else None
-    found = re.match(r"^(\d+)\.", version) if isinstance(version, str) else None
+    found = re.match(r"^(\d+)(?:\.|$)", version) if isinstance(version, str) else None
     return int(found.group(1)) if found else None
 
 
 def schema_file_for(schema_version: str | None) -> str:
     """The schema that describes a layout: format 4.0 and later, else the legacy schema."""
-    found = re.match(r"^(\d+)\.", schema_version or "")
+    found = re.match(r"^(\d+)(?:\.|$)", schema_version or "")
     return SCHEMA_FILE if found and int(found.group(1)) >= FORMAT_4_MAJOR else LEGACY_SCHEMA_FILE
 
 

@@ -19,10 +19,23 @@ def restrict(path: str) -> None:
         print(f"[WARNING] The permissions of '{path}' could not be restricted: {ex}. Protect the file yourself.", file=sys.stderr)
 
 
+def write_restricted(path: str, text: str) -> None:
+    """Writes a document that only the current user may read: the file never exists with wider permissions, not even while it is written."""
+    def opener(name: str, flags: int) -> int:
+        return os.open(name, flags, 0o600)
+
+    if sys.platform != "win32" and os.path.exists(path):
+        restrict(path)   # a document of an earlier run keeps its mode when it is opened
+    with open(path, "w", encoding="utf-8", newline="", opener=opener) as stream:
+        stream.write(text)
+    restrict(path)
+
+
 def _restrict_windows(path: str) -> None:
-    user = os.environ.get("USERDOMAIN", "") + "\\" + os.environ.get("USERNAME", "") if os.environ.get("USERNAME") else None
-    if user is None:
+    name, domain = os.environ.get("USERNAME"), os.environ.get("USERDOMAIN")
+    if not name:
         raise RuntimeError("the current user is unknown")
+    user = f"{domain}\\{name}" if domain else name
     # drop the permissions inherited from the folder, then grant full control to the user and to SYSTEM (S-1-5-18)
     result = subprocess.run(
         ["icacls", path, "/inheritance:r", "/grant:r", f"{user}:(F)", "*S-1-5-18:(F)"],

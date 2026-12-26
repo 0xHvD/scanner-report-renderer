@@ -1,6 +1,6 @@
 /* r-tec Security Scanner dashboard, module of the Baseline-Security Scanner: how the settings are implemented (Group Policy, local policy,
    MDM ...), the details of a setting (expected and actual value, source, explanation), the work packages as cards and the export of the settings
-   as a table, and the page of Microsoft Office (checked next to the baseline of the system). Registered for dashboard.js, which is loaded after it. */
+   as a table, and one page per application checked next to the baseline of the system (Microsoft Office, Google Chrome ...). Registered for dashboard.js, which is loaded after it. */
 var ADSSDashboardModules = typeof ADSSDashboardModules !== 'undefined' ? ADSSDashboardModules : [];
 ADSSDashboardModules.push(function (api) {
   'use strict';
@@ -47,7 +47,7 @@ ADSSDashboardModules.push(function (api) {
       '<section class="panel span-12"><div class="panel-head"><div><h3>' + esc(L.implSplit) + '</h3><div class="sub">' + esc(L.implSplitSub) + '</div></div></div>' + implStackBar() +
       '<table class="data-table" style="margin-top:14px"><thead><tr><th>' + esc(L.kind) + '</th><th class="num">' + esc(L.count) + '</th><th class="num">' + esc(L.share) + '</th><th>' + esc(L.meaning) + '</th></tr></thead><tbody>' +
       IMPL.items.filter(function (k) { return k.n > 0; }).map(function (k) {
-        return '<tr class="click" data-href="' + esc(api.itemsHref({ impl: k.kind })) + '"><td>' + badge(k.kind) + '</td><td class="num">' + k.n + '</td><td class="num">' + Math.round(100 * k.n / total) + ' %</td><td>' + esc(k.text) + '</td></tr>';
+        return '<tr class="click" tabindex="0" data-href="' + esc(api.itemsHref({ impl: k.kind })) + '"><td>' + badge(k.kind) + '</td><td class="num">' + k.n + '</td><td class="num">' + Math.round(100 * k.n / total) + ' %</td><td>' + esc(k.text) + '</td></tr>';
       }).join('') + '</tbody></table></section>';
     if (pol) {
       var row = function (k, v) { return '<tr><td>' + esc(k) + '</td><td>' + esc(v) + '</td></tr>'; };
@@ -59,30 +59,29 @@ ADSSDashboardModules.push(function (api) {
         ((!pol.readable || !pol.complete) && (pol.incompleteNote || pol.problem) ? '<div class="alert-box">' + esc([pol.incompleteNote, pol.problem].filter(Boolean).join(' ')) + '</div>' : '') + '</section>' +
         '<section class="panel span-6"><div class="panel-head"><div><h3>' + esc(L.appliedGpos) + '</h3></div></div>' + (pol.gpos.length ? '<table class="data-table"><thead><tr><th>#</th><th>' + esc(L.name) + '</th><th>' + esc(L.linkedTo) +
         '</th><th class="num">' + esc(L.count) + '</th></tr></thead><tbody>' + pol.gpos.map(function (g) {
-          return '<tr class="click" data-href="' + esc(api.itemsHref({ gpo: g.name })) + '"><td class="num">' + g.precedence + '</td><td>' + esc(g.name) + '</td><td class="id" style="white-space:normal">' + esc(g.link || '–') + '</td><td class="num">' + g.settings + '</td></tr>';
+          return '<tr class="click" tabindex="0" data-href="' + esc(api.itemsHref({ gpo: g.name })) + '"><td class="num">' + g.precedence + '</td><td>' + esc(g.name) + '</td><td class="id" style="white-space:normal">' + esc(g.link || '–') + '</td><td class="num">' + g.settings + '</td></tr>';
         }).join('') + '</tbody></table>' : '<p class="empty">' + esc(L.noGpos) + '</p>') + '</section>';
     }
     html += '<section class="panel span-12"><div class="panel-head"><div><h3>' + esc(L.matrix) + '</h3></div></div><table class="data-table mini-matrix"><thead><tr><th>' + esc(L.area) + '</th>' +
       IMPL.items.map(function (k) { return '<th class="num">' + esc(k.label) + '</th>'; }).join('') + '</tr></thead><tbody>' + D.areas.map(function (a) {
-        return '<tr class="click" data-href="' + esc(api.itemsHref({ area: a.id })) + '"><td>' + esc(a.title) + '</td>' + IMPL.items.map(function (k) { return '<td class="num">' + (a.impl && a.impl[k.kind] != null ? a.impl[k.kind] : '') + '</td>'; }).join('') + '</tr>';
+        return '<tr class="click" tabindex="0" data-href="' + esc(api.itemsHref({ area: a.id })) + '"><td>' + esc(a.title) + '</td>' + IMPL.items.map(function (k) { return '<td class="num">' + (a.impl && a.impl[k.kind] != null ? a.impl[k.kind] : '') + '</td>'; }).join('') + '</tr>';
       }).join('') + '</tbody></table></section></div>';
     if (IMPL.hints.length) { html += '<div class="subhead">' + esc(L.hints) + '</div>' + IMPL.hints.map(function (h) { return '<p class="hint">' + esc(h.text) + '</p>'; }).join(''); }
     main.innerHTML = html;
     api.setList([]);
   }
 
-  // ------------------------------------------------------------ views: Microsoft Office
+  // ------------------------------------------------------------ views: the applications (Microsoft Office, ...)
 
-  /* Microsoft Office, checked next to the baseline of the system: the installation, the rating of the Office baseline, the result per application
-     of the benchmark and the settings grouped by application and section. The settings are not part of the list of all settings; a row opens its
-     details in place. */
-  var OFFICE = (B.office || [])[0] || null;
+  /* An application checked next to the baseline of the system: the installation, the rating of its baseline, the result per area of the
+     benchmark (for Office per product) and the settings grouped by area and section. The settings are not part of the list of all settings; a
+     row opens its details in place. Each application has its own route (app.route: office, app-google-chrome ...). */
+  var APPS = B.applications || [];
   function officeBar(pct) {
     return pct == null ? '<span class="sub-line">–</span>' : '<div class="o-bar"><i style="width:' + pct + '%"></i></div><span class="o-pct">' + pct + ' %</span>';
   }
-  function viewOffice(params) {
+  function viewApp(app, params) {
     var main = api.main();
-    var app = OFFICE;
     var area = params.get('area') || '';
     var open = params.get('open') === '1';
     var row = function (k, v) { return '<tr><td>' + esc(k) + '</td><td>' + esc(v) + '</td></tr>'; };
@@ -95,17 +94,17 @@ ADSSDashboardModules.push(function (api) {
       html += '<section class="panel span-7"><div class="panel-head"><div><h3>' + esc(L.officeRating) + '</h3><div class="sub">' + esc(L.officeRatingSub) + '</div></div></div>' +
         '<div class="kpis" style="margin-top:0;border-top:0;grid-template-columns:repeat(3,1fr)">' + kpi(L.overallIndex, p.index) + kpi(L.grade, p.grade) + kpi(L.checks, p.total) +
         kpi(api.SL.pass, p.pass) + kpi(api.SL.fail, p.fail, p.fail > 0) + kpi(api.SL.notAssessable, p.notAssessable) + '</div></section>' +
-        '<section class="panel span-12"><div class="panel-head"><div><h3>' + esc(L.officeProducts) + '</h3><div class="sub">' + esc(L.officeProductsSub) + '</div></div></div>' +
-        '<table class="data-table"><thead><tr><th>' + esc(L.officeProduct) + '</th><th>' + esc(L.areaScore) + '</th><th class="num">' + esc(L.checks) + '</th><th class="num">' + esc(api.SL.pass) +
+        '<section class="panel span-12"><div class="panel-head"><div><h3>' + esc(app.areasTitle) + '</h3><div class="sub">' + esc(L.officeProductsSub) + '</div></div></div>' +
+        '<table class="data-table"><thead><tr><th>' + esc(app.areaLabel) + '</th><th>' + esc(L.areaScore) + '</th><th class="num">' + esc(L.checks) + '</th><th class="num">' + esc(api.SL.pass) +
         '</th><th class="num">' + esc(api.SL.fail) + '</th><th class="num">' + esc(api.SL.notAssessable) + '</th></tr></thead><tbody>' + app.areas.map(function (a) {
-          return '<tr class="click" data-href="#/office?area=' + encodeURIComponent(a.id) + '"><td>' + sq(a.status, true) + ' ' + esc(a.title) + '</td><td class="o-cell">' + officeBar(a.index) +
+          return '<tr class="click" tabindex="0" data-href="#/' + app.route + '?area=' + encodeURIComponent(a.id) + '"><td>' + sq(a.status, true) + ' ' + esc(a.title) + '</td><td class="o-cell">' + officeBar(a.index) +
             '</td><td class="num">' + a.total + '</td><td class="num">' + a.pass + '</td><td class="num">' + a.fail + '</td><td class="num">' + a.notAssessable + '</td></tr>';
         }).join('') + '</tbody></table></section>';
     }
     html += '</div>';
     if (app.items.length) {
-      var filterHref = function (a, o) { var q = []; if (a) { q.push('area=' + encodeURIComponent(a)); } if (o) { q.push('open=1'); } return '#/office' + (q.length ? '?' + q.join('&') : ''); };
-      html += '<div class="subhead">' + esc(L.officeSettings) + '</div><div class="o-filters"><select id="o-area" aria-label="' + esc(L.officeProduct) + '"><option value="">' + esc(L.officeAllProducts) + '</option>' +
+      var filterHref = function (a, o) { var q = []; if (a) { q.push('area=' + encodeURIComponent(a)); } if (o) { q.push('open=1'); } return '#/' + app.route + (q.length ? '?' + q.join('&') : ''); };
+      html += '<div class="subhead">' + esc(L.officeSettings) + '</div><div class="o-filters"><select id="o-area" aria-label="' + esc(app.areaLabel) + '"><option value="">' + esc(app.allAreas) + '</option>' +
         app.areas.map(function (a) { return '<option value="' + esc(a.id) + '"' + (a.id === area ? ' selected' : '') + '>' + esc(a.title) + '</option>'; }).join('') + '</select>' +
         '<button type="button" class="chip" id="o-open" aria-pressed="' + open + '">' + esc(L.officeOpenOnly) + '</button></div>';
       app.areas.filter(function (a) { return !area || a.id === area; }).forEach(function (a) {
@@ -130,19 +129,24 @@ ADSSDashboardModules.push(function (api) {
   // ------------------------------------------------------------ hooks
 
   var hooks = {
-    icons: { office: '<rect x="3" y="3" width="14" height="14"/><path d="M3 8h14M8 8v9"/>', impl: '<circle cx="5" cy="5" r="2"/><circle cx="15" cy="5" r="2"/><circle cx="10" cy="15" r="2"/><path d="M6.5 6.5L9 13M13.5 6.5L11 13M7 5h6"/>' },
+    icons: { office: '<rect x="3" y="3" width="14" height="14"/><path d="M3 8h14M8 8v9"/>', app: '<circle cx="10" cy="10" r="7"/><path d="M3 10h14M10 3c2.5 2.2 2.5 11.8 0 14M10 3c-2.5 2.2-2.5 11.8 0 14"/>', impl: '<circle cx="5" cy="5" r="2"/><circle cx="15" cy="5" r="2"/><circle cx="10" cy="15" r="2"/><path d="M6.5 6.5L9 13M13.5 6.5L11 13M7 5h6"/>' },
     nav: function () {
       return (HAS_IMPL ? api.navItem('impl', 'impl', L.navImpl) : '') +
-        (OFFICE ? api.navItem('office', 'office', L.navOffice, OFFICE.posture ? OFFICE.posture.fail : null, OFFICE.posture && OFFICE.posture.fail > 0) : '');
+        APPS.map(function (app) { return api.navItem(app.route, app.icon, app.title, app.posture ? app.posture.fail : null, app.posture && app.posture.fail > 0); }).join('');
     },
-    views: (function () { var v = {}; if (HAS_IMPL) { v.impl = viewImpl; } if (OFFICE) { v.office = viewOffice; } return v; })(),
-    titles: { impl: L.navImpl, office: L.navOffice },
+    views: (function () {
+      var v = {};
+      if (HAS_IMPL) { v.impl = viewImpl; }
+      APPS.forEach(function (app) { v[app.route] = function (params) { viewApp(app, params); }; });
+      return v;
+    })(),
+    titles: (function () { var t = { impl: L.navImpl }; APPS.forEach(function (app) { t[app.route] = app.title; }); return t; })(),
     /* the implementation in place of the action plan panel of the overview */
     overviewPanels: function (panels) {
       if (!HAS_IMPL) { return panels; }
       return ['<section class="panel span-4"><div class="panel-head"><div><h3>' + esc(L.implSplit) + '</h3><div class="sub">' + esc(L.implSplitSub) + '</div></div><a class="link-btn" href="#/impl">' + esc(L.showAll) + ' →</a></div>' +
         implStackBar() + '<table class="data-table" style="margin-top:12px">' + IMPL.items.filter(function (k) { return k.n > 0; }).map(function (k) {
-          return '<tr class="click" data-href="' + esc(api.itemsHref({ impl: k.kind })) + '"><td>' + badge(k.kind) + '</td><td class="num">' + k.n + '</td><td class="num">' + Math.round(100 * k.n / total) + ' %</td></tr>';
+          return '<tr class="click" tabindex="0" data-href="' + esc(api.itemsHref({ impl: k.kind })) + '"><td>' + badge(k.kind) + '</td><td class="num">' + k.n + '</td><td class="num">' + Math.round(100 * k.n / total) + ' %</td></tr>';
         }).join('') + '</table></section>', panels[0], panels[1]];
     },
     tableSub: function (f) { return values(f); },
@@ -196,7 +200,7 @@ ADSSDashboardModules.push(function (api) {
     exportItems: function (format, list) {
       var columns = [L.idCol, L.cisCol, L.area, L.title, L.status, L.severity, L.expected, L.actual, L.implementation, L.gpoCol, L.confidence, L.recCol];
       var rows = list.filter(function (f) { return !f.manual; }).map(function (f) {
-        return [f.id, f.cisId, api.areaShort(f.area), f.title, f.label, api.sevLabel(f.severity), f.expected, f.actual, f.impl ? f.impl.label : '',
+        return [f.id, f.cisId, api.areaShort(f.area), f.title, f.label, api.UNRATED[f.status] ? '' : api.sevLabel(f.severity), f.expected, f.actual, f.impl ? f.impl.label : '',
           f.impl && f.impl.layer ? f.impl.layer.name : '', f.impl ? f.impl.confLabel : '', f.recommendation];
       });
       var out = ADSSExport.buildTable(format, { meta: M, labels: L, exportedAt: new Date().toISOString() }, { id: M.baselineId, title: M.baseline, columns: columns, rows: rows, omitted: 0 });
@@ -211,7 +215,7 @@ ADSSDashboardModules.push(function (api) {
         (p.gpo && p.gpo.link ? '<div class="link">' + esc(p.gpo.link) + '</div>' : '') + courseLine + '</span><span class="cnt">' + (p.css ? '<span class="impl ' + p.css + '">' + esc(p.kindLabel) + '</span><br>' : '') +
         esc(cnt(p.items.length, 'nItems')) + '<br>' + p.high + ' ' + esc(L.sevHigh.toLowerCase()) + ' · ' + p.medium + ' ' + esc(L.sevMedium.toLowerCase()) + ' · ' + p.low + ' ' + esc(L.sevLow.toLowerCase()) + '</span></div>' +
         '<table class="data-table"><tbody>' + items.map(function (r) {
-          return '<tr class="click" data-finding="' + esc(r.id) + '"><td>' + sq(r.status, true) + '</td><td class="id">' + esc(r.id) + '</td><td>' + esc(r.title) + '</td><td class="id" style="white-space:normal">' +
+          return '<tr class="click" tabindex="0" data-finding="' + esc(r.id) + '"><td>' + sq(r.status, true) + '</td><td class="id">' + esc(r.id) + '</td><td>' + esc(r.title) + '</td><td class="id" style="white-space:normal">' +
             esc(L.expected) + ': ' + esc(r.expected) + ' · ' + esc(L.actual) + ': ' + esc(r.actual) + '</td></tr>';
         }).join('') + '</tbody></table><p style="margin-top:8px"><a class="link-btn" href="' + esc(href) + '">' + esc(L.openInList) + (p.items.length > 15 ? ' (' + p.items.length + ')' : '') + ' →</a></p></section>';
     },

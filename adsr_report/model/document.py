@@ -415,6 +415,11 @@ class Application:
     areas: Sequence[Area]
     items: Sequence[Item]
 
+    @property
+    def areas_are_products(self) -> bool:
+        """The areas of the Office benchmark are its products (Microsoft Excel, Microsoft Word ...); those of other benchmarks are sections."""
+        return self.id == "microsoft-office"
+
     def items_of(self, area: Area) -> list[Item]:
         by_id = {i.id.upper(): i for i in self.items}
         return [by_id[x.upper()] for x in area.item_ids if x.upper() in by_id]

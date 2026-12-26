@@ -67,7 +67,7 @@ def _blank(text: Optional[str]) -> bool:
 
 
 def _natural(item_id: str) -> tuple:
-    return tuple((0, int(p), "") if p.isdigit() else (1, 0, p.upper()) for p in re.split(r"(\d+)", item_id))
+    return tuple((0, int(p), "") if p.isdecimal() else (1, 0, p.upper()) for p in re.split(r"(\d+)", item_id))
 
 
 class DashboardRenderer:
@@ -78,9 +78,7 @@ class DashboardRenderer:
         directory = os.path.dirname(path)
         if directory.strip():
             os.makedirs(directory, exist_ok=True)
-        with open(path, "w", encoding="utf-8", newline="") as stream:
-            stream.write(html)
-        output_protection.restrict(path)
+        output_protection.write_restricted(path, html)
 
     def render(self, document: Document, options: Optional[ReportOptions] = None) -> str:
         options = options or ReportOptions()
@@ -88,7 +86,7 @@ class DashboardRenderer:
             assets = _assets.shared()
             builder = (_BaselineBuilder if document.is_baseline else _AdBuilder)(document, assets, options)
             model = builder.build()
-            data = json_relaxed(model).replace("</", "<\\/").replace("<!--", "<\\!--")
+            data = json_relaxed(model).replace("</", "<\\/").replace("<!--", "\\u003c!--")
             de = document.german
             title = f"{document.report_title} · Dashboard · {model['meta']['customer']}"
             css, script = _assets.dashboard_files(builder.MODULE)
@@ -888,8 +886,9 @@ class _BaselineBuilder(_Builder):
         }
 
     def application(self, app: Application) -> dict[str, Any]:
-        """An application checked next to the baseline of the system (Microsoft Office): the installation, the rating, the products of the benchmark
-        with their results and the entries. The entries keep their own areas; they are not part of the list of all settings."""
+        """An application checked next to the baseline of the system (Microsoft Office, Google Chrome ...): the installation, the rating, the areas
+        of its benchmark (for Office the products) with their results and the entries. The entries keep their own areas; they are not part of the
+        list of all settings. Each application has its own page: Microsoft Office at #/office, the others at #/app-<id>."""
         l = self._l
         inst = app.installation
         install_type = _text(inst, "installType")
@@ -907,9 +906,16 @@ class _BaselineBuilder(_Builder):
             m["area"] = i.area
             m["areas"] = [i.area]
             models.append(m)
+        office = app.id == "microsoft-office"
         return {
             "id": app.id,
+            "route": "office" if office else f"app-{app.id}",
+            "icon": "office" if office else "app",
             "title": app.title,
+            # the areas of the Office benchmark are its products (Microsoft Excel, ...), those of the other benchmarks their sections
+            "areaLabel": l("Anwendung", "Application") if office else l("Bereich", "Area"),
+            "areasTitle": l("Ergebnis je Anwendung", "Result per application") if office else l("Ergebnis je Bereich", "Result per area"),
+            "allAreas": l("Alle Anwendungen", "All applications") if office else l("Alle Bereiche", "All areas"),
             "text": app.text,
             "assessed": app.assessed,
             "facts": [[k, v] for k, v in facts if v],
@@ -962,12 +968,12 @@ class _BaselineBuilder(_Builder):
             impl = i.data.get("implementation") if isinstance(i.data.get("implementation"), dict) else None
             if impl is None:
                 continue
-            for layer in [impl.get("layer"), *(o.get("layer") for o in impl.get("overridden", []) if isinstance(o, dict))]:
+            for layer in [impl.get("layer"), *(o.get("layer") for o in _dicts(impl.get("overridden")))]:
                 if isinstance(layer, dict) and layer.get("kind") == "domain-gpo" and _text(layer, "name"):
                     names.add(_text(layer, "name"))
         collectors = [c for c in self.doc.scanner_data.get("collectors", []) if isinstance(c, dict)] if isinstance(self.doc.scanner_data.get("collectors"), list) else []
         return {"baseline": {
-            "office": [self.application(a) for a in self.doc.applications],
+            "applications": [self.application(a) for a in self.doc.applications],
             "impl": {"enabled": self.has_implementation, "items": impl_items, "policy": policy, "gpos": sorted(names),
                      "hints": [{"key": n.key, "count": n.count, "text": n.text} for n in self.doc.notes if not n.ids]},
             "collectors": [{"collector": _text(c, "collector"), **{k: c.get(k) if isinstance(c.get(k), int) else 0 for k in ("read", "notFound", "failed")}}
@@ -1053,17 +1059,13 @@ class _BaselineBuilder(_Builder):
             "notes": l("Hinweise der Datenerhebung", "Collection warnings"),
             "collectors": l("Gelesene Werte je Datensammler", "Values read per collector"), "collector": l("Datensammler", "Collector"), "read": l("gelesen", "read"),
             "notFound": l("nicht gefunden", "not found"), "failed": l("fehlgeschlagen", "failed"),
-            "navOffice": "Microsoft Office",
             "officeInstallation": l("Gefundene Installation", "Installation found"),
-            "officeRating": l("Ergebnis der Office-Baseline", "Result of the Office baseline"),
+            "officeRating": l("Ergebnis der Baseline der Anwendung", "Result of the baseline of the application"),
             "officeRatingSub": l("Gewertet getrennt von der Baseline des Betriebssystems", "Rated apart from the baseline of the operating system"),
-            "officeProducts": l("Ergebnis je Anwendung", "Result per application"),
             "officeProductsSub": l("Anteil erfüllter, bewertbarer Einstellungen · Klick filtert die Liste", "Share of met, assessable settings · click filters the list"),
-            "officeSettings": l("Einstellungen der Office-Baseline", "Settings of the Office baseline"),
-            "officeAllProducts": l("Alle Anwendungen", "All applications"),
+            "officeSettings": l("Einstellungen der Baseline der Anwendung", "Settings of the baseline of the application"),
             "officeAllStatus": l("Jeder Status", "Every status"),
             "officeOpenOnly": l("Nur offene", "Open only"),
-            "officeProduct": l("Anwendung", "Application"),
             "officeSection": l("Abschnitt", "Section"),
         }
 
@@ -1073,6 +1075,11 @@ class _BaselineBuilder(_Builder):
 def _obj(e: Any, name: str) -> dict:
     v = e.get(name) if isinstance(e, Mapping) else None
     return v if isinstance(v, dict) else {}
+
+
+def _dicts(value: Any) -> list[dict]:
+    """The objects of a list; a missing or null list has none."""
+    return [x for x in value if isinstance(x, dict)] if isinstance(value, list) else []
 
 
 def _raw(e: Any, name: str) -> str:
