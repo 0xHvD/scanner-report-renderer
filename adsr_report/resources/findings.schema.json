@@ -648,7 +648,7 @@
             "failBySeverity": { "properties": { "critical": { "const": 0 }, "info": { "const": 0 } }, "description": "a setting is High, Medium or Low; NotConfigured counts as fail" }
           }
         },
-        "collection": { "properties": { "limitations": { "items": { "properties": { "key": { "enum": ["simulation", "notElevated", "policySourcesIncomplete", "baselineDoesNotFit"] } } } } } },
+        "collection": { "properties": { "limitations": { "items": { "properties": { "key": { "enum": ["simulation", "fromExport", "unsupportedOs", "notElevated", "policySourcesIncomplete", "baselineDoesNotFit"] } } } } } },
         "reportContent": {
           "required": ["baselineLabel", "implementationLead", "implementationKinds", "basis", "roles", "securityPolicy", "excludedReasons"],
           "properties": {
@@ -894,7 +894,7 @@
           "type": "object",
           "required": ["release", "family", "caption", "edition", "build", "architecture"],
           "properties": {
-            "release": { "enum": ["win10", "win11", "server2019", "server20h2", "server2022", "server2025", null] },
+            "release": { "enum": ["winxp", "win7", "win81", "win10", "win11", "server2019", "server20h2", "server2022", "server2025", null] },
             "family": { "type": "string" },
             "caption": { "type": "string" },
             "edition": { "type": "string" },

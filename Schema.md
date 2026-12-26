@@ -125,7 +125,7 @@ The renderer computes neither the score nor the grade. Each scanner computes the
 | Key | Type | Content |
 | --- | --- | --- |
 | `warnings` | string[] | What the scanner could not read. The report lists them in the method chapter, the dashboard under "Collection notes". |
-| `limitations[]` | array | `{ key, text, banner?, ids? }`: limits of the run as a whole. `text` is the whole note, `banner` a short form for the banner of the dashboard, `ids` the entries the limitation is about. The dashboard shows every `text` and every `banner`. Keys: AD `simulation`, `passiveMode`, `partialAssessment`; baseline `simulation`, `notElevated`, `policySourcesIncomplete` (also in the chapter on the implementation), `baselineDoesNotFit`. |
+| `limitations[]` | array | `{ key, text, banner?, ids? }`: limits of the run as a whole. `text` is the whole note, `banner` a short form for the banner of the dashboard, `ids` the entries the limitation is about. The dashboard shows every `text` and every `banner`. Keys: AD `simulation`, `passiveMode`, `partialAssessment`; baseline `simulation`, `fromExport` (values from a file of the legacy collector, `--from-export`), `unsupportedOs` (Windows 7, 8.1 or XP, no security updates), `notElevated`, `policySourcesIncomplete` (also in the chapter on the implementation), `baselineDoesNotFit`. |
 
 ## `reportContent`
 
