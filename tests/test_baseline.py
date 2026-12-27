@@ -666,6 +666,9 @@ class OfficeTests(unittest.TestCase):
         # the list of all settings holds those of the applications as well, with a filter by baseline
         self.assertIn("moreItems: checked.length", script)
         self.assertIn('id="f-base"', (resources / "dashboard.js").read_text(encoding="utf-8"))
+        # a setting of an application opens the drawer, like one of the system: the styles of its headings belong to the drawer
+        self.assertIn('class="o-item" data-finding=', script)
+        self.assertIn("api.setList(shown)", script)
         # a cell with display: flex leaves the row of the table and breaks its line
         self.assertNotIn('<td class="o-cell"', script)
 

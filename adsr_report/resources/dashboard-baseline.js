@@ -74,8 +74,8 @@ ADSSDashboardModules.push(function (api) {
   // ------------------------------------------------------------ views: the applications (Microsoft Office, ...)
 
   /* An application checked next to the baseline of the system: the installation, the rating of its baseline, the result per area of the
-     benchmark (for Office per product) and the settings grouped by area and section. The settings are not part of the list of all settings; a
-     row opens its details in place. Each application has its own route (app.route: office, app-google-chrome ...). */
+     benchmark (for Office per product) and the settings grouped by area and section. A row opens its details in
+     the drawer, like a setting of the system. Each application has its own route (app.route: office, app-google-chrome ...). */
   var APPS = B.applications || [];
   function officeBar(pct) {
     return pct == null ? '<span class="sub-line">–</span>' : '<div class="o-bar"><i style="width:' + pct + '%"></i></div><span class="o-pct">' + pct + ' %</span>';
@@ -84,6 +84,7 @@ ADSSDashboardModules.push(function (api) {
     var main = api.main();
     var area = params.get('area') || '';
     var open = params.get('open') === '1';
+    var shown = [];
     var row = function (k, v) { return '<tr><td>' + esc(k) + '</td><td>' + esc(v) + '</td></tr>'; };
     var html = api.head(M.profileTitle, app.title, api.metaRight()) + '<p class="lead">' + esc(app.text) + '</p><div class="grid g-12">' +
       '<section class="panel span-5"><div class="panel-head"><div><h3>' + esc(L.officeInstallation) + '</h3></div></div><table class="info-table">' +
@@ -110,10 +111,11 @@ ADSSDashboardModules.push(function (api) {
       app.areas.filter(function (a) { return !area || a.id === area; }).forEach(function (a) {
         var list = app.items.filter(function (f) { return f.area === a.id && (!open || f.status === 'fail'); });
         if (!list.length) { return; }
+        shown = shown.concat(list.map(function (f) { return f.id; }));
         html += '<section class="panel o-group"><div class="panel-head"><div><h3>' + esc(a.title) + '</h3><div class="sub">' + esc(cnt(list.length, 'nItems')) + '</div></div></div>' +
           list.map(function (f) {
-            return '<details class="o-item"><summary>' + sq(f.status, true) + '<span class="id">' + esc(f.id) + '</span><span class="t">' + esc(f.title) +
-              (f.section ? '<span class="s">' + esc(f.section) + '</span>' : '') + '</span>' + values(f) + '</summary><div class="o-body">' + hooks.drawerBody(f) + '</div></details>';
+            return '<button type="button" class="o-item" data-finding="' + esc(f.id) + '">' + sq(f.status, true) + '<span class="id">' + esc(f.id) + '</span><span class="t">' + esc(f.title) +
+              (f.section ? '<span class="s">' + esc(f.section) + '</span>' : '') + '</span>' + values(f) + '</button>';
           }).join('') + '</section>';
       });
       main.innerHTML = html;
@@ -123,7 +125,7 @@ ADSSDashboardModules.push(function (api) {
     } else {
       main.innerHTML = html;
     }
-    api.setList([]);
+    api.setList(shown);
   }
 
   // ------------------------------------------------------------ hooks
