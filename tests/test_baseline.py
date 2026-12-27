@@ -775,6 +775,23 @@ class OfficeTests(unittest.TestCase):
         self.assertIn('data-kicker="C · Microsoft Edge"', appendix)
         self.assertIn("A user policy sets the value", appendix)
 
+    def test_defender_in_passive_mode_has_a_chapter_with_the_reason_and_no_entries(self):
+        # the scanner lists Microsoft Defender Antivirus without a rating in passive mode, or next to a baseline that is not from CIS
+        from adsr_report.model.findings_schema import document_violations
+        data = self.with_browser()
+        reason = "Defender ist auf den passiven Modus gestellt: Den Echtzeitschutz übernimmt ein anderes Produkt."
+        data["applicationBaselines"][1].update(
+            id="microsoft-defender-antivirus", title="Microsoft Defender Antivirus", text=reason, assessed=False, baseline=None, rating=None, areas=[], items=[],
+            installation={"product": "Microsoft Defender Antivirus", "version": "4.18.24090.11"})
+        self.assertEqual([], list(document_violations(data))[:5])
+        doc = parse_baseline_json(data)
+        apps = dashboard_model(DashboardRenderer().render(doc))["baseline"]["applications"]
+        self.assertEqual("app-microsoft-defender-antivirus", apps[1]["route"])
+        main = ReportRenderer().render(doc, ReportOptions(), ReportPart.MAIN)
+        self.assertIn('data-title="Microsoft Defender Antivirus"', main)
+        self.assertIn(reason, main)
+        self.assertNotIn("· Microsoft Defender Antivirus", ReportRenderer().render(doc, ReportOptions(), ReportPart.APPENDIX))
+
     def test_an_unknown_application_departs_from_the_schema(self):
         from adsr_report.model.findings_schema import document_violations
         data = self.with_browser()
