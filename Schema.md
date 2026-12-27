@@ -401,7 +401,7 @@ an empty phase is left out:
 ### `scannerData` (baseline)
 
 The renderer reads `baseline` (`id`, `name`, `level`, `excluded`), `summary` (`total`, `assessed`, `deviates`, `notConfigured`,
-`deviatesBySeverity`, `byImplementation`), `host` (`name`, `domain`, `joined`, `role`), `os` (`family`, `caption`, `build`), `policy`
+`deviatesBySeverity`, `byImplementation`), `host` (`name`, `domain`, `joined`, `role`), `os` (`family`, `caption`, `build`, `featureRelease`, `windows11Release`), `policy`
 (sources on the computer, applied Group Policy objects, MDM) and `collectors` (values read per collector).
 
 ## Schema check

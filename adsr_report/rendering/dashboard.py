@@ -783,6 +783,10 @@ class _BaselineBuilder(_Builder):
         caption = _text(self.os, "caption")
         return f"{caption} ({_text(self.os, 'build')})".strip() if caption else _text(self.os, "family")
 
+    def system_name(self) -> str:
+        """The system that was checked without its edition, for example Windows 10 1809 (the side bar). Older files name the version of Windows 11 only."""
+        return f"{_text(self.os, 'family')} {_text(self.os, 'featureRelease') or _text(self.os, 'windows11Release')}".strip()
+
     def role(self) -> str:
         role = _text(self.host, "role")
         return self.content.roles.get(role) or role
@@ -964,7 +968,7 @@ class _BaselineBuilder(_Builder):
                 "incompleteNote": incomplete.text if incomplete is not None else "",
             }
         names: set[str] = set()
-        for i in self.doc.items:
+        for i in [*self.doc.items, *(x for a in self.doc.applications for x in a.items)]:
             impl = i.data.get("implementation") if isinstance(i.data.get("implementation"), dict) else None
             if impl is None:
                 continue
@@ -985,6 +989,8 @@ class _BaselineBuilder(_Builder):
         return {
             **super().labels(),
             "navAreas": l("Bereiche", "Areas"),
+            "allBaselines": l("Alle Baselines", "All baselines"),
+            "navSystem": self.system_name() or l("Bereiche", "Areas"),
             "navItems": l("Alle Einstellungen", "All settings"),
             "navImpl": l("Umsetzung", "Implementation"),
             "overallIndex": l("Konformität (gewichtet)", "Conformity (weighted)"),

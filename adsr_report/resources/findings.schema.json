@@ -901,7 +901,8 @@
             "edition": { "type": "string" },
             "build": { "type": "string" },
             "architecture": { "type": "string" },
-            "windows11Release": { "type": ["string", "null"] }
+            "windows11Release": { "type": ["string", "null"] },
+            "featureRelease": { "type": ["string", "null"], "description": "the feature update of Windows 10 or 11 (1809, 22H2, 25H2), null for another system or an unknown build; missing in older files" }
           }
         },
         "level": { "enum": [1, 2], "description": "CIS level of the run" },

@@ -649,6 +649,33 @@ class OfficeTests(unittest.TestCase):
         self.assertEqual("office", office["route"])
         self.assertEqual("Anwendung", office["areaLabel"])
 
+    def test_the_side_bar_names_the_system_and_folds_the_areas(self):
+        data = load_json(MEMBER_DE)
+        self.assertEqual("Windows Server 2022", dashboard_model(DashboardRenderer().render(parse_baseline_json(data)))["labels"]["navSystem"])
+        data["scannerData"]["os"].update(family="Windows 11", windows11Release="26H2")
+        self.assertEqual("Windows 11 26H2", dashboard_model(DashboardRenderer().render(parse_baseline_json(data)))["labels"]["navSystem"])
+        data["scannerData"]["os"].update(family="Windows 10", windows11Release=None, featureRelease="1809")
+        self.assertEqual("Windows 10 1809", dashboard_model(DashboardRenderer().render(parse_baseline_json(data)))["labels"]["navSystem"])
+        data["scannerData"]["os"].update(family=None, featureRelease=None)
+        self.assertEqual("Bereiche", dashboard_model(DashboardRenderer().render(parse_baseline_json(data)))["labels"]["navSystem"])
+        resources = ROOT / "adsr_report" / "resources"
+        script = (resources / "dashboard-baseline.js").read_text(encoding="utf-8")
+        self.assertIn("api.navGroup('areas', 'areas', L.navSystem", script)
+        self.assertIn("api.navGroup(app.route", script)
+        self.assertIn('aria-expanded="false"', (resources / "dashboard.js").read_text(encoding="utf-8"))
+        # the list of all settings holds those of the applications as well, with a filter by baseline
+        self.assertIn("moreItems: checked.length", script)
+        self.assertIn('id="f-base"', (resources / "dashboard.js").read_text(encoding="utf-8"))
+        # a cell with display: flex leaves the row of the table and breaks its line
+        self.assertNotIn('<td class="o-cell"', script)
+
+    def test_the_open_settings_of_the_areas_add_up_to_those_of_the_application(self):
+        # the side bar shows the number of settings that are not met: per area and, as their sum, per application
+        for app in dashboard_model(DashboardRenderer().render(parse_baseline_json(self.with_browser())))["baseline"]["applications"]:
+            self.assertEqual(sum(1 for i in app["items"] if i["status"] == "fail"), app["posture"]["fail"])
+            for area in app["areas"]:
+                self.assertEqual(sum(1 for i in app["items"] if i["status"] == "fail" and i["area"] == area["id"]), area["fail"])
+
     def test_a_file_without_office_has_no_page_of_office(self):
         model = dashboard_model(DashboardRenderer().render(read_baseline()))
         self.assertEqual([], model["baseline"]["applications"])

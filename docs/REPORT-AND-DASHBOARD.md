@@ -133,5 +133,12 @@ Export als CSV, JSON, XLSX, Markdown und XML), Umsetzung (Verteilung, Quellen, M
 `applicationBaselines`: Installation, Ergebnis, Ergebnis je Anwendung, Einstellungen nach Anwendung und Abschnitt) und Methodik; ein Klick auf eine Einstellung öffnet
 die Seitenleiste mit Soll, Ist, Empfehlung, Umsetzung, Quelle und Erläuterung.
 
+In der Navigation steht unter der Übersicht statt „Bereiche“ das geprüfte Betriebssystem (`scannerData.os`: `family` und `featureRelease`, in älteren Dateien `windows11Release`; z. B. „Windows 11 26H2“ oder „Windows 10 1809“),
+darunter jede geprüfte Anwendung. Die Bereiche sind zugeklappt: Ein Klick auf den Namen öffnet die Seite und die Liste der Bereiche, ein weiterer Klick klappt sie
+wieder zu. Die Zahl neben jedem Betriebssystem, jeder Anwendung und jedem Bereich ist die der nicht erfüllten Einstellungen; im AD-Dashboard ist es neben den
+Prüfgebieten die der nicht erfüllten Prüfungen (eine Prüfung kann zu mehreren Gebieten gehören, die Summe der Gebiete ist dann höher). „Alle Einstellungen“ enthält
+die Einstellungen des Betriebssystems und aller Anwendungen, mit einem Filter nach Baseline; Übersicht, Umsetzung und Maßnahmenplan gelten nur für das
+Betriebssystem. Eine Anwendung ohne Bewertung hat keine Liste. Fehlt der Name des Betriebssystems in der Datei, heißt der Eintrag „Bereiche“.
+
 Die Umsetzung fließt in keine Zahl ein: Konformität, Note und Abdeckung stehen in der Datei und werden nur angezeigt. Titel, Soll- und Istwerte und die Hinweise des
 Scanners sind englisch (auch im deutschen Dokument); die deutschen Titel und Maßnahmentexte folgen in einer späteren Fassung des Scanners.

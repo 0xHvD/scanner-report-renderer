@@ -97,8 +97,8 @@ ADSSDashboardModules.push(function (api) {
         '<section class="panel span-12"><div class="panel-head"><div><h3>' + esc(app.areasTitle) + '</h3><div class="sub">' + esc(L.officeProductsSub) + '</div></div></div>' +
         '<table class="data-table"><thead><tr><th>' + esc(app.areaLabel) + '</th><th>' + esc(L.areaScore) + '</th><th class="num">' + esc(L.checks) + '</th><th class="num">' + esc(api.SL.pass) +
         '</th><th class="num">' + esc(api.SL.fail) + '</th><th class="num">' + esc(api.SL.notAssessable) + '</th></tr></thead><tbody>' + app.areas.map(function (a) {
-          return '<tr class="click" tabindex="0" data-href="#/' + app.route + '?area=' + encodeURIComponent(a.id) + '"><td>' + sq(a.status, true) + ' ' + esc(a.title) + '</td><td class="o-cell">' + officeBar(a.index) +
-            '</td><td class="num">' + a.total + '</td><td class="num">' + a.pass + '</td><td class="num">' + a.fail + '</td><td class="num">' + a.notAssessable + '</td></tr>';
+          return '<tr class="click" tabindex="0" data-href="#/' + app.route + '?area=' + encodeURIComponent(a.id) + '"><td>' + sq(a.status, true) + ' ' + esc(a.title) + '</td><td><div class="o-cell">' + officeBar(a.index) +
+            '</div></td><td class="num">' + a.total + '</td><td class="num">' + a.pass + '</td><td class="num">' + a.fail + '</td><td class="num">' + a.notAssessable + '</td></tr>';
         }).join('') + '</tbody></table></section>';
     }
     html += '</div>';
@@ -128,19 +128,37 @@ ADSSDashboardModules.push(function (api) {
 
   // ------------------------------------------------------------ hooks
 
+  /* the entries and areas of the applications for the list of all settings; the id of an area names the application, so it is never one of the system */
+  var checked = APPS.filter(function (app) { return app.items.length; });
+  function flat(list) { return [].concat.apply([], list); }
+
   var hooks = {
+    baselines: checked.length ? [{ id: 'system', title: L.navSystem }].concat(checked.map(function (app) { return { id: app.id, title: app.title }; })) : null,
+    moreItems: checked.length ? flat(checked.map(function (app) {
+      return app.items.map(function (f) { return Object.assign({}, f, { base: app.id, area: app.id + '/' + f.area, areas: [app.id + '/' + f.area] }); });
+    })) : null,
+    moreAreas: flat(checked.map(function (app) {
+      return app.areas.map(function (a) {
+        var name = a.title === app.title ? a.title : app.title + ': ' + a.title;
+        return { id: app.id + '/' + a.id, code: '', title: name, short: name, route: app.route + '?area=' + encodeURIComponent(a.id) };
+      });
+    })),
     icons: { office: '<rect x="3" y="3" width="14" height="14"/><path d="M3 8h14M8 8v9"/>', app: '<circle cx="10" cy="10" r="7"/><path d="M3 10h14M10 3c2.5 2.2 2.5 11.8 0 14M10 3c-2.5 2.2-2.5 11.8 0 14"/>', impl: '<circle cx="5" cy="5" r="2"/><circle cx="15" cy="5" r="2"/><circle cx="10" cy="15" r="2"/><path d="M6.5 6.5L9 13M13.5 6.5L11 13M7 5h6"/>' },
-    nav: function () {
-      return (HAS_IMPL ? api.navItem('impl', 'impl', L.navImpl) : '') +
-        APPS.map(function (app) { return api.navItem(app.route, app.icon, app.title, app.posture ? app.posture.fail : null, app.posture && app.posture.fail > 0); }).join('');
+    /* the system and every application checked next to it, each with the list of its areas */
+    navAreas: function () {
+      return api.navGroup('areas', 'areas', L.navSystem, api.countOpen(api.allFindings()), api.areaRows()) + APPS.map(function (app) {
+        if (!app.areas.length) { return api.navItem(app.route, app.icon, app.title); }
+        return api.navGroup(app.route, app.icon, app.title, api.countOpen(app.items), app.areas.map(function (a) { return api.navRow(app.route + '?area=', a, '', a.title); }).join(''));
+      }).join('');
     },
+    nav: function () { return HAS_IMPL ? api.navItem('impl', 'impl', L.navImpl) : ''; },
     views: (function () {
       var v = {};
       if (HAS_IMPL) { v.impl = viewImpl; }
       APPS.forEach(function (app) { v[app.route] = function (params) { viewApp(app, params); }; });
       return v;
     })(),
-    titles: (function () { var t = { impl: L.navImpl }; APPS.forEach(function (app) { t[app.route] = app.title; }); return t; })(),
+    titles: (function () { var t = { impl: L.navImpl, areas: L.navSystem }; APPS.forEach(function (app) { t[app.route] = app.title; }); return t; })(),
     /* the implementation in place of the action plan panel of the overview */
     overviewPanels: function (panels) {
       if (!HAS_IMPL) { return panels; }
