@@ -743,6 +743,38 @@ class OfficeTests(unittest.TestCase):
         source["collector"] = "preferences"
         self.assertTrue(any("collector" in v for v in document_violations(data)))
 
+    def test_microsoft_edge_has_a_chapter_per_benchmark_chapter_and_shows_the_note_on_a_user_policy(self):
+        # the scanner checks Edge against the CIS Microsoft Edge Benchmark: two areas (Microsoft Edge, Microsoft Edge Update), the first with the
+        # id of the application; a computer policy that is missing while a user policy sets it carries a note
+        from adsr_report.model.findings_schema import document_violations
+        data = self.with_browser()
+        edge = data["applicationBaselines"][1]
+        edge.update(id="microsoft-edge", title="Microsoft Edge", text="Gefunden: Microsoft Edge 131.0.2903.112.",
+                    installation={"product": "Microsoft Edge", "version": "131.0.2903.112"})
+        edge["baseline"]["name"] = "CIS Microsoft Edge Benchmark v5.0.1"
+        update_area = copy.deepcopy(edge["areas"][0])
+        edge["areas"][0].update(id="microsoft-edge", title="Microsoft Edge", shortTitle="Microsoft Edge", itemIds=["CISEDGE-1.11.1"], openItemIds=["CISEDGE-1.11.1"])
+        update_area.update(id="microsoft-edge-update", title="Microsoft Edge Update", shortTitle="Microsoft Edge Update", order=2,
+                           itemIds=["CISEDGE-3.1.1"], openItemIds=[])
+        edge["areas"].append(update_area)
+        note = ("A user policy sets the value (profile S-1-5-21-1-2-3-1001: 1); the application applies it to these users only. "
+                "The benchmark checks the computer policy, so the rating follows the computer policy.")
+        # the second item is the open one
+        for item, new_id, area in zip(edge["items"], ("CISEDGE-3.1.1", "CISEDGE-1.11.1"), ("microsoft-edge-update", "microsoft-edge")):
+            item.update(id=new_id, area=area, areas=[area])
+            item["setting"]["source"]["path"] = "HKLM\\software\\policies\\microsoft\\edge"
+        edge["items"][1]["setting"]["note"] = note
+        self.assertEqual([], list(document_violations(data))[:5])
+        doc = parse_baseline_json(data)
+        apps = dashboard_model(DashboardRenderer().render(doc))["baseline"]["applications"]
+        self.assertEqual(["office", "app-microsoft-edge"], [a["route"] for a in apps])
+        main = ReportRenderer().render(doc, ReportOptions(), ReportPart.MAIN)
+        self.assertIn('data-title="Microsoft Edge"', main)
+        self.assertIn("Microsoft Edge Update", main)
+        appendix = ReportRenderer().render(doc, ReportOptions(), ReportPart.APPENDIX)
+        self.assertIn('data-kicker="C · Microsoft Edge"', appendix)
+        self.assertIn("A user policy sets the value", appendix)
+
     def test_an_unknown_application_departs_from_the_schema(self):
         from adsr_report.model.findings_schema import document_violations
         data = self.with_browser()
