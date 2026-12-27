@@ -730,6 +730,19 @@ class OfficeTests(unittest.TestCase):
         self.assertIn('data-kicker="C · Google Chrome"', appendix)
         self.assertIn("geordnet nach Bereich", appendix)
 
+    def test_a_firefox_preference_is_a_known_collector_and_shows_its_file(self):
+        from adsr_report.model.findings_schema import document_violations
+        data = self.with_browser()
+        firefox = data["applicationBaselines"][1]
+        firefox.update(id="mozilla-firefox", title="Mozilla Firefox", installation={"product": "Mozilla Firefox ESR", "version": "102.15.1", "platform": "x64", "channel": "ESR"})
+        source = firefox["items"][1]["setting"]["source"]
+        source.update(collector="firefox-prefs", path="C:\\Program Files\\Mozilla Firefox\\mozilla.cfg", name="signon.rememberSignons", type="bool")
+        self.assertEqual([], list(document_violations(data))[:5])
+        appendix = ReportRenderer().render(parse_baseline_json(data), ReportOptions(), ReportPart.APPENDIX)
+        self.assertIn("firefox-prefs · C:\\Program Files\\Mozilla Firefox\\mozilla.cfg · signon.rememberSignons · bool", appendix)
+        source["collector"] = "preferences"
+        self.assertTrue(any("collector" in v for v in document_violations(data)))
+
     def test_an_unknown_application_departs_from_the_schema(self):
         from adsr_report.model.findings_schema import document_violations
         data = self.with_browser()

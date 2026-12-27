@@ -370,7 +370,7 @@ Module of the renderer: [`baseline_implementation.py`](adsr_report/rendering/bas
 | --- | --- |
 | `expected`, `actual` | Expected and actual value, always English. |
 | `cisId`, `profile` | Id in the benchmark and its profile. |
-| `source` | `{ collector, path, name, type, note }`: where the value was read ("Source of the value" in the appendix). |
+| `source` | `{ collector, path, name, type, note }`: where the value was read ("Source of the value" in the appendix). `collector` is `registry`, `secedit`, `auditpol` or `firefox-prefs` (an about:config preference of Firefox: `path` is the file that sets the value in force, mozilla.cfg, a file of `defaults\pref` or prefs.js of a profile, `type` bool, int or string); the renderer shows the fields as they are. |
 | `explanation` | `{ title, description, why, impact }`. `title` in the language of the file is preferred to `items[].title`. |
 | `implementation` | How the setting is implemented: `kind` (`GroupPolicy`, `LocalPolicy`, `Mdm`, `LocalSetting`, `Default`, `Unknown`), `confidence` (`confirmed` or `inferred`), `basis`, `layer` `{ kind, name, id, link, precedence }`, `overridden[]`, `note`. `null` for a setting that was not assessed. It is never part of the score. |
 | `note` | A note of the scanner on the setting. |

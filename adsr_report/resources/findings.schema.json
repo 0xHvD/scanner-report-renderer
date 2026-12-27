@@ -755,7 +755,7 @@
         "source": {
           "type": ["object", "null"],
           "properties": {
-            "collector": { "enum": ["registry", "secedit", "auditpol"] },
+            "collector": { "enum": ["registry", "secedit", "auditpol", "firefox-prefs"], "description": "firefox-prefs: an about:config preference of Mozilla Firefox; path is the file that sets the value in force (mozilla.cfg, a file of defaults\\pref, prefs.js of a profile), name the preference, type bool, int or string" },
             "path": { "type": "string" },
             "name": { "type": "string" },
             "type": { "type": ["string", "null"] },

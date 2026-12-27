@@ -53,9 +53,22 @@ def load(path: str) -> Any:
     try:
         with open(path, "r", encoding="utf-8-sig") as stream:
             # parse_float=Decimal keeps the scale of numbers such as 9.0
-            return json.load(stream, parse_float=Decimal, parse_constant=refuse_constant)
+            text = stream.read()
+        root = json.loads(text, parse_float=Decimal, parse_constant=refuse_constant)
+        return _without_lone_surrogates(root) if "\\ud" in text.lower() else root
     except (ValueError, RecursionError) as ex:
         raise InvalidDataError(f"'{path}' is not valid JSON: {ex}") from ex
+
+
+def _without_lone_surrogates(value: Any) -> Any:
+    """Half of a surrogate pair ("\\ud800") is valid in JSON, but no document can be written with it: it becomes the replacement character."""
+    if isinstance(value, str):
+        return value.encode("utf-16-le", "surrogatepass").decode("utf-16-le", "replace")
+    if isinstance(value, list):
+        return [_without_lone_surrogates(x) for x in value]
+    if isinstance(value, dict):
+        return {_without_lone_surrogates(k): _without_lone_surrogates(v) for k, v in value.items()}
+    return value
 
 
 def read_document(path: str) -> Document:

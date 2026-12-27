@@ -114,6 +114,14 @@ class RobustnessTests(unittest.TestCase):
             with redirect_stdout(io.StringIO()):
                 self.assertEqual(1, validate.main([path]))
 
+    def test_half_a_surrogate_pair_does_not_keep_the_documents_from_being_written(self) -> None:
+        self.ad["items"][0]["title"] = "a \ud800 b \U0001f512"
+        with tempfile.TemporaryDirectory() as folder, redirect_stderr(io.StringIO()), redirect_stdout(io.StringIO()):
+            path = os.path.join(folder, "x-Findings.json")
+            Path(path).write_text(json.dumps(self.ad, default=float), encoding="utf-8")
+            self.assertEqual("a \ufffd b \U0001f512", reader.read_document(path).items[0].title)
+            self.assertEqual(0, cli.main([path, "--output-dir", folder]))
+
     def test_an_option_is_not_taken_as_the_value_of_the_option_before(self) -> None:
         with redirect_stderr(io.StringIO()) as err, redirect_stdout(io.StringIO()):
             self.assertEqual(2, cli.main([str(AD), "--customer", "--only", "report"]))
