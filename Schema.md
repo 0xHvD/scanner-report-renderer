@@ -125,7 +125,7 @@ The renderer computes neither the score nor the grade. Each scanner computes the
 | Key | Type | Content |
 | --- | --- | --- |
 | `warnings` | string[] | What the scanner could not read. The report lists them in the method chapter, the dashboard under "Collection notes". |
-| `limitations[]` | array | `{ key, text, banner?, ids? }`: limits of the run as a whole. `text` is the whole note, `banner` a short form for the banner of the dashboard, `ids` the entries the limitation is about. The dashboard shows every `text` and every `banner`. Keys: AD `simulation`, `passiveMode`, `partialAssessment`; baseline `simulation`, `notElevated`, `policySourcesIncomplete` (also in the chapter on the implementation), `baselineDoesNotFit`. |
+| `limitations[]` | array | `{ key, text, banner?, ids? }`: limits of the run as a whole. `text` is the whole note, `banner` a short form for the banner of the dashboard, `ids` the entries the limitation is about. The dashboard shows every `text` and every `banner`. Keys: AD `simulation`, `passiveMode`, `partialAssessment`; baseline `simulation`, `fromExport` (values from a file of the legacy collector, `--from-export`), `unsupportedOs` (Windows 7, 8.1 or XP, no security updates), `notElevated`, `policySourcesIncomplete` (also in the chapter on the implementation), `baselineDoesNotFit`. |
 
 ## `reportContent`
 
@@ -370,7 +370,7 @@ Module of the renderer: [`baseline_implementation.py`](adsr_report/rendering/bas
 | --- | --- |
 | `expected`, `actual` | Expected and actual value, always English. |
 | `cisId`, `profile` | Id in the benchmark and its profile. |
-| `source` | `{ collector, path, name, type, note }`: where the value was read ("Source of the value" in the appendix). |
+| `source` | `{ collector, path, name, type, note }`: where the value was read ("Source of the value" in the appendix). `collector` is `registry`, `secedit`, `auditpol` or `firefox-prefs` (an about:config preference of Firefox: `path` is the file that sets the value in force, mozilla.cfg, a file of `defaults\pref` or prefs.js of a profile, `type` bool, int or string); the renderer shows the fields as they are. |
 | `explanation` | `{ title, description, why, impact }`. `title` in the language of the file is preferred to `items[].title`. |
 | `implementation` | How the setting is implemented: `kind` (`GroupPolicy`, `LocalPolicy`, `Mdm`, `LocalSetting`, `Default`, `Unknown`), `confidence` (`confirmed` or `inferred`), `basis`, `layer` `{ kind, name, id, link, precedence }`, `overridden[]`, `note`. `null` for a setting that was not assessed. It is never part of the score. |
 | `note` | A note of the scanner on the setting. |
@@ -401,7 +401,7 @@ an empty phase is left out:
 ### `scannerData` (baseline)
 
 The renderer reads `baseline` (`id`, `name`, `level`, `excluded`), `summary` (`total`, `assessed`, `deviates`, `notConfigured`,
-`deviatesBySeverity`, `byImplementation`), `host` (`name`, `domain`, `joined`, `role`), `os` (`family`, `caption`, `build`), `policy`
+`deviatesBySeverity`, `byImplementation`), `host` (`name`, `domain`, `joined`, `role`), `os` (`family`, `caption`, `build`, `featureRelease`, `windows11Release`), `policy`
 (sources on the computer, applied Group Policy objects, MDM) and `collectors` (values read per collector).
 
 ## Schema check
@@ -474,3 +474,17 @@ The smallest file the renderer accepts (it renders an empty report; the schema c
 | `... is not a findings file of the r-tec Security Scanner: ...` | A file of an older layout misses a key the adapter needs. |
 
 All errors end the run with exit code 1.
+
+
+## `applicationBaselines[]` (Baseline-Security Scanner, optional)
+
+Applications checked in addition to the baseline of the operating system, one entry per application found, in the order of the file. `id` is one
+of `microsoft-office`, `microsoft-defender-antivirus`, `microsoft-edge`, `google-chrome` and `mozilla-firefox` (a new one is a change of the schema).
+Files without the field have none. The renderer reads `id`, `title`, `text` (the lead, written by the scanner), `installation` (`product` and
+`version` always; `installType`, `platform` and `channel` where the application has them, today Microsoft Office), `assessed`, `baseline.name`,
+`rating` (the layout of `rating`, or `null`), `areas[]` (the layout of `areas[]`: for Office the products of the benchmark, for the others its
+sections) and `items[]` (the layout of `items[]`, kind `setting`, with the optional `setting.section`). The entries are not part of `items` and
+do not enter the rating, the areas or the action plan of the document. The dashboard has one page per application: Microsoft Office at
+`#/office`, every other one at `#/app-<id>`. The report has one chapter per application after the chapters of the areas (installation, rating,
+result per product or area, the settings not met), the cover names the product found, and the appendix has one chapter per application (B, C,
+...) with the settings it lists.

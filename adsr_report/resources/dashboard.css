@@ -62,6 +62,9 @@ nav { padding: 12px 0; flex: 1; }
 .nav-item .n.crit { color: #c4001a; }
 .nav-item svg { flex: none; }
 .nav-sub { padding: 2px 0 6px; }
+.nav-group::after { content: ""; flex: none; width: 6px; height: 6px; margin: 0 2px; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); }
+.nav-group[aria-expanded="true"]::after { transform: rotate(45deg); }
+.nav-group.within[aria-expanded="false"] { border-left-color: var(--magenta); font-weight: 700; }
 .nav-sub .nav-item { font-size: 13px; padding: 6px 22px 6px 30px; }
 .nav-sub .nav-item .code { font: 11px/1 var(--mono); color: var(--muted); width: 34px; flex: none; }
 .nav-sub .nav-item .label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -15,7 +15,12 @@
     "actionPlan": { "$ref": "#/$defs/coreActionPlan" },
     "notes": { "type": "array", "description": "notes on groups of entries, not rated (AD: the collective notes; baseline: the hints on the implementation); may be empty", "items": { "$ref": "#/$defs/coreNote" } },
     "items": { "type": "array", "description": "every entry of the run: a check (AD-Security Scanner) or a setting (Baseline-Security Scanner)", "items": { "$ref": "#/$defs/coreItem" } },
-    "scannerData": { "type": "object", "description": "the data of one scanner that has no place in the core; its content is described by the rules of the scanner (metadata.tool.name)" }
+    "scannerData": { "type": "object", "description": "the data of one scanner that has no place in the core; its content is described by the rules of the scanner (metadata.tool.name)" },
+    "applicationBaselines": {
+      "type": "array",
+      "description": "optional (4.0 addition, Baseline-Security Scanner only): applications checked in addition to the baseline of the operating system, one entry per application found (for example Microsoft Office against the CIS Microsoft Office Enterprise Benchmark). Empty when none was found or the applications were left out (--skip-app, --no-office, --no-apps); files without it have none. The entries of an application are not part of items, rating, areas or actionPlan of the document.",
+      "items": { "$ref": "#/$defs/applicationBaseline" }
+    }
   },
   "allOf": [
     { "if": { "$ref": "#/$defs/isFindingsKind" }, "then": { "$ref": "#/$defs/documentKindFindings" } },
@@ -643,7 +648,7 @@
             "failBySeverity": { "properties": { "critical": { "const": 0 }, "info": { "const": 0 } }, "description": "a setting is High, Medium or Low; NotConfigured counts as fail" }
           }
         },
-        "collection": { "properties": { "limitations": { "items": { "properties": { "key": { "enum": ["simulation", "notElevated", "policySourcesIncomplete", "baselineDoesNotFit"] } } } } } },
+        "collection": { "properties": { "limitations": { "items": { "properties": { "key": { "enum": ["simulation", "fromExport", "unsupportedOs", "notElevated", "policySourcesIncomplete", "baselineDoesNotFit"] } } } } } },
         "reportContent": {
           "required": ["baselineLabel", "implementationLead", "implementationKinds", "basis", "roles", "securityPolicy", "excludedReasons"],
           "properties": {
@@ -745,11 +750,12 @@
         "expected": { "type": "string" },
         "actual": { "type": "string" },
         "cisId": { "type": ["string", "null"] },
+        "section": { "type": ["string", "null"], "description": "optional: the headings of the benchmark below the area, joined by ' > ' (for example Excel Options > Security > Trust Center)" },
         "profile": { "type": ["string", "null"], "description": "CIS profile: L1, L2, BL (BitLocker), NG (Next Generation Windows Security)" },
         "source": {
           "type": ["object", "null"],
           "properties": {
-            "collector": { "enum": ["registry", "secedit", "auditpol"] },
+            "collector": { "enum": ["registry", "secedit", "auditpol", "firefox-prefs"], "description": "firefox-prefs: an about:config preference of Mozilla Firefox; path is the file that sets the value in force (mozilla.cfg, a file of defaults\\pref, prefs.js of a profile), name the preference, type bool, int or string" },
             "path": { "type": "string" },
             "name": { "type": "string" },
             "type": { "type": ["string", "null"] },
@@ -777,6 +783,53 @@
           }
         },
         "note": { "type": ["string", "null"] }
+      }
+    },
+    "applicationBaseline": {
+      "type": "object",
+      "description": "One application checked in addition to the baseline of the operating system: what was found, the baseline, the rating in the model of the baseline (weighted conformity), the areas (for Office the products of the benchmark: Microsoft Excel, Microsoft Word, ...; for other applications the sections of the benchmark) and the entries (kind setting, the layout of items). baseline and rating are null and areas and items empty when the installation is not covered by a catalog (assessed false); text then says why.",
+      "required": ["id", "title", "installation", "assessed", "text", "baseline", "rating", "areas", "items"],
+      "properties": {
+        "id": { "enum": ["microsoft-office", "microsoft-defender-antivirus", "microsoft-edge", "google-chrome", "mozilla-firefox"], "description": "the application; a new one is a change of this schema" },
+        "title": { "$ref": "#/$defs/nonEmptyText" },
+        "installation": {
+          "type": "object",
+          "description": "what was found: product and version for every application, the other fields only where the application has them (Microsoft Office writes all of them)",
+          "required": ["product", "version"],
+          "properties": {
+            "product": { "$ref": "#/$defs/nonEmptyText", "description": "for example Microsoft 365 Apps for enterprise, Microsoft Office 2016 or Google Chrome" },
+            "version": { "type": "string", "description": "the version or build, for example 16.0.18925.20158; may be empty" },
+            "installType": { "enum": ["ClickToRun", "MSI"], "description": "Office: the kind of installation" },
+            "registryVersion": { "type": "string", "description": "Office: the version of the registry keys, 16.0 for Office 2016 and later" },
+            "platform": { "type": ["string", "null"], "description": "x64 or x86" },
+            "channel": { "type": ["string", "null"], "description": "the update channel, for example Monthly Enterprise Channel of Office Click-to-Run" },
+            "productIds": { "type": "array", "items": { "type": "string" }, "description": "Office: the product ids of Click-to-Run (ProductReleaseIds)" }
+          }
+        },
+        "assessed": { "type": "boolean" },
+        "text": { "$ref": "#/$defs/nonEmptyText", "description": "the lead of the chapter, in the language of metadata.language" },
+        "baseline": {
+          "type": ["object", "null"],
+          "required": ["id", "name", "source", "catalogVersion", "level", "excluded"],
+          "properties": {
+            "id": { "$ref": "#/$defs/nonEmptyText" },
+            "name": { "$ref": "#/$defs/nonEmptyText" },
+            "source": { "type": "string" },
+            "catalogVersion": { "type": "integer" },
+            "level": { "enum": [1, 2] },
+            "excluded": {
+              "type": "object",
+              "required": ["byLevel", "byRole", "byVersion"],
+              "properties": { "byLevel": { "$ref": "#/$defs/count" }, "byRole": { "$ref": "#/$defs/count" }, "byVersion": { "$ref": "#/$defs/count" } }
+            }
+          }
+        },
+        "rating": { "type": ["object", "null"], "description": "the rating of the application (the layout of rating); null when it was not assessed", "if": { "type": "object" }, "then": { "$ref": "#/$defs/coreRating" } },
+        "areas": { "type": "array", "items": { "$ref": "#/$defs/coreArea" } },
+        "items": {
+          "type": "array",
+          "items": { "allOf": [{ "$ref": "#/$defs/coreItem" }, { "$ref": "#/$defs/baselineItem" }, { "properties": { "kind": { "const": "setting" } } }] }
+        }
       }
     },
     "baselineScannerData": {
@@ -842,13 +895,14 @@
           "type": "object",
           "required": ["release", "family", "caption", "edition", "build", "architecture"],
           "properties": {
-            "release": { "enum": ["win10", "win11", "server2019", "server2022", "server2025", null] },
+            "release": { "enum": ["winxp", "win7", "win81", "win10", "win11", "server2019", "server20h2", "server2022", "server2025", null] },
             "family": { "type": "string" },
             "caption": { "type": "string" },
             "edition": { "type": "string" },
             "build": { "type": "string" },
             "architecture": { "type": "string" },
-            "windows11Release": { "type": ["string", "null"] }
+            "windows11Release": { "type": ["string", "null"] },
+            "featureRelease": { "type": ["string", "null"], "description": "the feature update of Windows 10 or 11 (1809, 22H2, 25H2), null for another system or an unknown build; missing in older files" }
           }
         },
         "level": { "enum": [1, 2], "description": "CIS level of the run" },

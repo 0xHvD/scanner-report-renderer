@@ -12,9 +12,11 @@ from typing import Any, Optional
 
 from . import findings_schema, legacy_adapter
 from .document import (
+    Application,
     ActionPlan,
     Area,
     AttackPathTexts,
+    DisplayStatus,
     Document,
     IdentifierRow,
     Item,
@@ -42,13 +44,31 @@ class InvalidDataError(Exception):
     """The file is not a findings file of the scanner or has an unsupported version."""
 
 
+def refuse_constant(name: str) -> Any:
+    """NaN and Infinity are no JSON, although json.load takes them."""
+    raise ValueError(f"{name} is not a JSON value")
+
+
 def load(path: str) -> Any:
     try:
         with open(path, "r", encoding="utf-8-sig") as stream:
             # parse_float=Decimal keeps the scale of numbers such as 9.0
-            return json.load(stream, parse_float=Decimal)
-    except (json.JSONDecodeError, UnicodeDecodeError) as ex:
+            text = stream.read()
+        root = json.loads(text, parse_float=Decimal, parse_constant=refuse_constant)
+        return _without_lone_surrogates(root) if "\\ud" in text.lower() else root
+    except (ValueError, RecursionError) as ex:
         raise InvalidDataError(f"'{path}' is not valid JSON: {ex}") from ex
+
+
+def _without_lone_surrogates(value: Any) -> Any:
+    """Half of a surrogate pair ("\\ud800") is valid in JSON, but no document can be written with it: it becomes the replacement character."""
+    if isinstance(value, str):
+        return value.encode("utf-16-le", "surrogatepass").decode("utf-16-le", "replace")
+    if isinstance(value, list):
+        return [_without_lone_surrogates(x) for x in value]
+    if isinstance(value, dict):
+        return {_without_lone_surrogates(k): _without_lone_surrogates(v) for k, v in value.items()}
+    return value
 
 
 def read_document(path: str) -> Document:
@@ -133,15 +153,7 @@ def parse(root: dict, source_layout: Optional[str] = None) -> Document:
         target=Target(_str(target, "kind"), _str(target, "name"), _str(target, "displayName") or _str(target, "name"),
                       _str(target, "domain"), _str(target, "forest")),
         management_summary=_str(summary, "text"),
-        rating=Rating(
-            score=_int(rating, "score"),
-            score_label=_str(rating, "scoreLabel"),
-            grade=_str(rating, "grade") or "N/A",
-            coverage=_int(rating, "coverage") or 0,
-            counts={k: _int(_obj(rating, "counts"), k) or 0 for k in _COUNTS},
-            fail_by_severity={k: _int(_obj(rating, "failBySeverity"), k) or 0 for k in ("critical", "high", "medium", "low", "info")},
-            secondary=tuple(Secondary(_str(s, "key"), _str(s, "label"), s.get("value")) for s in _objs(rating, "secondary")),
-        ),
+        rating=_rating(rating),
         collection_warnings=tuple(_strings(collection, "warnings")),
         limitations=tuple(Limitation(_str(x, "key"), _str(x, "text"), _str(x, "banner"), tuple(_strings(x, "ids")))
                           for x in _objs(collection, "limitations") if _str(x, "text")),
@@ -151,8 +163,30 @@ def parse(root: dict, source_layout: Optional[str] = None) -> Document:
         notes=tuple(Note(_str(n, "key"), _str(n, "text"), tuple(_strings(n, "ids")), _int(n, "count")) for n in _objs(root, "notes") if _str(n, "text")),
         items=tuple(_item(i) for i in _objs(root, "items")),
         scanner_data=_obj(root, "scannerData"),
+        applications=tuple(_application(a) for a in _objs(root, "applicationBaselines") if _str(a, "id")),
         source_layout=source_layout or _str(meta, "schemaVersion") or "4.0",
     )
+
+
+def _rating(rating: dict) -> Rating:
+    return Rating(
+        score=_int(rating, "score"),
+        score_label=_str(rating, "scoreLabel"),
+        grade=_str(rating, "grade") or "N/A",
+        coverage=_int(rating, "coverage") or 0,
+        counts={k: _int(_obj(rating, "counts"), k) or 0 for k in _COUNTS},
+        fail_by_severity={k: _int(_obj(rating, "failBySeverity"), k) or 0 for k in ("critical", "high", "medium", "low", "info")},
+        secondary=tuple(Secondary(_str(s, "key"), _str(s, "label"), s.get("value")) for s in _objs(rating, "secondary")),
+    )
+
+
+def _application(a: dict) -> Application:
+    """An entry of applicationBaselines (an optional addition of format 4.0): Microsoft Office checked next to the baseline of the system."""
+    rating = a.get("rating")
+    return Application(
+        id=_str(a, "id"), title=_str(a, "title") or _str(a, "id"), text=_str(a, "text"), installation=_obj(a, "installation"),
+        assessed=a.get("assessed") is True, baseline=_obj(a, "baseline"), rating=_rating(rating) if isinstance(rating, dict) else None,
+        areas=tuple(_area(x) for x in _objs(a, "areas")), items=tuple(_item(i) for i in _objs(a, "items")))
 
 
 _COUNTS = ("total", "pass", "fail", "accepted", "manual", "notAssessable", "notApplicable", "manualReview")
@@ -208,10 +242,14 @@ def _phase(p: dict) -> Phase:
 
 def _item(i: dict) -> Item:
     kind = _str(i, "kind") or ("setting" if isinstance(i.get("setting"), dict) else "check")
+    # the status becomes a CSS class of the documents: only the values of the format are taken
+    display = _str(i, "displayStatus")
+    if display not in DisplayStatus.SCALE:
+        display = DisplayStatus.NOT_ASSESSABLE
     data = i.get(kind) if isinstance(i.get(kind), dict) else {}
     return Item(
         id=_str(i, "id"), kind=kind, title=_str(i, "title"), area=_str(i, "area"), areas=tuple(_strings(i, "areas")),
-        severity=(_str(i, "severity") or "low").lower(), status=_str(i, "status"), display_status=_str(i, "displayStatus") or "notAssessable",
+        severity=(_str(i, "severity") or "low").lower(), status=_str(i, "status"), display_status=display,
         summary=_str(i, "summary"), description=_str(i, "description"), recommendation=_str(i, "recommendation"),
         controls=tuple(_strings(i, "controls")), data=data)
 
@@ -224,8 +262,8 @@ def _date(value: Any, name: str, fallback: Optional[datetime] = None) -> datetim
     text = value.strip()
     if text.endswith(("Z", "z")):
         text = text[:-1] + "+00:00"
-    # the scanner writes up to 7 fractional digits, Python reads at most 6
-    text = re.sub(r"(\.\d{6})\d+", r"\1", text)
+    # the scanner writes up to 7 fractional digits, without trailing zeros; Python 3.10 reads only 3 or 6
+    text = re.sub(r"\.(\d+)", lambda m: "." + m.group(1)[:6].ljust(6, "0"), text, count=1)
     try:
         return datetime.fromisoformat(text)
     except ValueError as ex:

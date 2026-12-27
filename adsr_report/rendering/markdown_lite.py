@@ -10,8 +10,8 @@ from .text import html_encode
 
 _BOLD = re.compile(r"\*\*(.+?)\*\*")
 _CODE = re.compile(r"`([^`]+)`")
-_LINK = re.compile(r"\[([^\]]+)\]\((https?://[^)\s]+)\)")
-_BARE_URL = re.compile(r"https?://[^\s<>\"'`]+")
+_LINK = re.compile(r"\[([^\]]+)\]\((https?://(?:[^()\s\u0001\u0002]|\([^()\s\u0001\u0002]*\))+)\)")
+_BARE_URL = re.compile(r"https?://[^\s<>\"'`\u0001\u0002]+")
 _LIST_ITEM = re.compile(r"^(\s*)([-*]|\d+[.)])\s+(.*)$")
 _HEADING = re.compile(r"^#{1,6}\s+(.*)$")
 _RULE = re.compile(r"^(-{3,}|\*{3,})$")
@@ -149,7 +149,10 @@ def _inline(text: str) -> str:
 
     encoded = html_encode(work)
     encoded = _BOLD.sub(lambda m: "<strong>" + m.group(1) + "</strong>", encoded)
-    return _PLACEHOLDER.sub(lambda m: parts[int(m.group(1))], encoded)
+    # a held link can hold a code span of its label: put the fragments back until none is left
+    while _PLACEHOLDER.search(encoded):
+        encoded = _PLACEHOLDER.sub(lambda m: parts[int(m.group(1))], encoded)
+    return encoded
 
 
 def _anchor(url: str, label: str) -> str:

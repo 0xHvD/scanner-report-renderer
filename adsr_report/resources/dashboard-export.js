@@ -156,7 +156,7 @@ var ADSSExport = (function () {
     out.push('| --- | --- | --- | --- | --- | ---: |');
     findings.forEach(function (f) {
       var r = row(ctx, f);
-      out.push('| ' + [r.id, r.status, r.severity, r.area, r.title + (f.manual ? ' (' + L.manualSource + ')' : ''), r.affected].map(mdCell).join(' | ') + ' |');
+      out.push('| ' + [r.id, r.status, r.severity, r.area, r.title + (f.manual ? ' (' + L.manualSource + ')' : ''), r.affected].map(mdTableCell).join(' | ') + ' |');
     });
     out.push('');
     out.push('## ' + mdText(L.details));

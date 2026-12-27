@@ -14,6 +14,7 @@ import sys
 from decimal import Decimal
 
 from .model import findings_schema
+from .model.reader import refuse_constant
 from .rendering.text import plural
 
 
@@ -27,14 +28,18 @@ def main(argv: list[str] | None = None) -> int:
     for path in paths:
         try:
             with open(path, "r", encoding="utf-8-sig") as stream:
-                document = json.load(stream, parse_float=Decimal)
-        except (OSError, ValueError) as ex:
+                document = json.load(stream, parse_float=Decimal, parse_constant=refuse_constant)
+        except (OSError, ValueError, RecursionError) as ex:
             print(f"[ERROR] {path}: cannot be read: {ex}")
             failed = True
             continue
 
         meta = document.get("metadata") if isinstance(document, dict) else None
         version = meta.get("schemaVersion") if isinstance(meta, dict) else None
+        if findings_schema.major_of(document) is None:
+            print(f"[FAIL] {path}: is not a findings file: metadata.schemaVersion is missing or no version")
+            failed = True
+            continue
         if not findings_schema.is_described(document):
             print(f"[SKIP] {path}: layout {version} is older than every schema and is not checked")
             continue
