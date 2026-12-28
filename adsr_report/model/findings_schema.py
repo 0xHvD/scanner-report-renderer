@@ -9,10 +9,10 @@ a new keyword. `format` is an annotation and is not checked."""
 from __future__ import annotations
 
 import functools
+import importlib.resources
 import json
 import re
 from decimal import Decimal
-from pathlib import Path
 from typing import Any, Iterator
 
 from .document import layout_at_least
@@ -25,7 +25,8 @@ LEGACY_SCHEMA_FILE = "findings-legacy.schema.json"
 
 SCHEMA_FILES = (SCHEMA_FILE, LEGACY_SCHEMA_FILE)
 
-_RESOURCES = Path(__file__).resolve().parent.parent / "resources"
+# importlib.resources, not __file__: the resources must also load from a zip application (.pyz).
+_RESOURCES = importlib.resources.files("adsr_report") / "resources"
 
 #: The pointer of the test of the legacy schema that tells a baseline document from a findings document (layouts 3.x and 1.x).
 BASELINE_DOCUMENT = "#/$defs/isBaselineDocument"
@@ -50,7 +51,7 @@ class SchemaError(Exception):
 def schema(name: str = SCHEMA_FILE) -> dict:
     """A schema as read from the resources of the renderer: format 4.0 (SCHEMA_FILE) or the legacy layouts (LEGACY_SCHEMA_FILE)."""
     try:
-        with open(_RESOURCES / name, "r", encoding="utf-8-sig") as stream:
+        with (_RESOURCES / name).open("r", encoding="utf-8-sig") as stream:
             return json.load(stream)
     except OSError as ex:
         raise RuntimeError(f"The schema of the findings file ({name}) is missing from the resources of the renderer.") from ex

@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import base64
 import functools
+import importlib.resources
 import json
 from dataclasses import dataclass
-from pathlib import Path
 
-_RESOURCES = Path(__file__).resolve().parent.parent / "resources"
+# importlib.resources, not __file__: the resources must also load from a zip application (.pyz).
+_RESOURCES = importlib.resources.files("adsr_report") / "resources"
 
 
 def _bytes(name: str) -> bytes:
