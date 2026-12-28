@@ -4,4 +4,4 @@ Its only input is a findings file (JSON) of the AD-Security Scanner (Basic or Ad
 For each file it writes the report, the technical appendix and the interactive dashboard.
 """
 
-__version__ = "1.0.0"
+__version__ = "0.9.0"

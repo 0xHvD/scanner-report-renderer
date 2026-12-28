@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "adsr-report"
-version = "1.1.0"
+version = "0.9.0"
 description = "Report, technical appendix and dashboard from the findings file of the r-tec Security Scanner: of the AD-Security Scanner (Active Directory) and of the Baseline-Security Scanner (local computer)"
 requires-python = ">=3.10"
 license = { text = "Proprietary" }
