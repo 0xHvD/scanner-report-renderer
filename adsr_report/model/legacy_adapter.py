@@ -115,11 +115,11 @@ def _layout_at_least(schema: str, major: int, minor: int) -> bool:
 
 
 def _ad_natural(text: str) -> tuple:
-    return tuple(int(p) if p.isdigit() else p.upper() for p in re.split(r"(\d+)", text))
+    return tuple(int(p) if p.isdecimal() else p.upper() for p in re.split(r"(\d+)", text))
 
 
 def _baseline_natural(text: str) -> tuple:
-    return tuple((0, int(p)) if p.isdigit() else (1, p.lower()) for p in re.split(r"(\d+)", text) if p)
+    return tuple((0, int(p)) if p.isdecimal() else (1, p.lower()) for p in re.split(r"(\d+)", text) if p)
 
 
 def id_range(ids: Sequence[str], german: bool) -> str:

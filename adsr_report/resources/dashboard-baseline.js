@@ -1,6 +1,6 @@
 /* r-tec Security Scanner dashboard, module of the Baseline-Security Scanner: how the settings are implemented (Group Policy, local policy,
    MDM ...), the details of a setting (expected and actual value, source, explanation), the work packages as cards and the export of the settings
-   as a table. Registered for dashboard.js, which is loaded after it. */
+   as a table, and one page per application checked next to the baseline of the system (Microsoft Office, Google Chrome ...). Registered for dashboard.js, which is loaded after it. */
 var ADSSDashboardModules = typeof ADSSDashboardModules !== 'undefined' ? ADSSDashboardModules : [];
 ADSSDashboardModules.push(function (api) {
   'use strict';
@@ -47,7 +47,7 @@ ADSSDashboardModules.push(function (api) {
       '<section class="panel span-12"><div class="panel-head"><div><h3>' + esc(L.implSplit) + '</h3><div class="sub">' + esc(L.implSplitSub) + '</div></div></div>' + implStackBar() +
       '<table class="data-table" style="margin-top:14px"><thead><tr><th>' + esc(L.kind) + '</th><th class="num">' + esc(L.count) + '</th><th class="num">' + esc(L.share) + '</th><th>' + esc(L.meaning) + '</th></tr></thead><tbody>' +
       IMPL.items.filter(function (k) { return k.n > 0; }).map(function (k) {
-        return '<tr class="click" data-href="' + esc(api.itemsHref({ impl: k.kind })) + '"><td>' + badge(k.kind) + '</td><td class="num">' + k.n + '</td><td class="num">' + Math.round(100 * k.n / total) + ' %</td><td>' + esc(k.text) + '</td></tr>';
+        return '<tr class="click" tabindex="0" data-href="' + esc(api.itemsHref({ impl: k.kind })) + '"><td>' + badge(k.kind) + '</td><td class="num">' + k.n + '</td><td class="num">' + Math.round(100 * k.n / total) + ' %</td><td>' + esc(k.text) + '</td></tr>';
       }).join('') + '</tbody></table></section>';
     if (pol) {
       var row = function (k, v) { return '<tr><td>' + esc(k) + '</td><td>' + esc(v) + '</td></tr>'; };
@@ -59,31 +59,114 @@ ADSSDashboardModules.push(function (api) {
         ((!pol.readable || !pol.complete) && (pol.incompleteNote || pol.problem) ? '<div class="alert-box">' + esc([pol.incompleteNote, pol.problem].filter(Boolean).join(' ')) + '</div>' : '') + '</section>' +
         '<section class="panel span-6"><div class="panel-head"><div><h3>' + esc(L.appliedGpos) + '</h3></div></div>' + (pol.gpos.length ? '<table class="data-table"><thead><tr><th>#</th><th>' + esc(L.name) + '</th><th>' + esc(L.linkedTo) +
         '</th><th class="num">' + esc(L.count) + '</th></tr></thead><tbody>' + pol.gpos.map(function (g) {
-          return '<tr class="click" data-href="' + esc(api.itemsHref({ gpo: g.name })) + '"><td class="num">' + g.precedence + '</td><td>' + esc(g.name) + '</td><td class="id" style="white-space:normal">' + esc(g.link || '–') + '</td><td class="num">' + g.settings + '</td></tr>';
+          return '<tr class="click" tabindex="0" data-href="' + esc(api.itemsHref({ gpo: g.name })) + '"><td class="num">' + g.precedence + '</td><td>' + esc(g.name) + '</td><td class="id" style="white-space:normal">' + esc(g.link || '–') + '</td><td class="num">' + g.settings + '</td></tr>';
         }).join('') + '</tbody></table>' : '<p class="empty">' + esc(L.noGpos) + '</p>') + '</section>';
     }
     html += '<section class="panel span-12"><div class="panel-head"><div><h3>' + esc(L.matrix) + '</h3></div></div><table class="data-table mini-matrix"><thead><tr><th>' + esc(L.area) + '</th>' +
       IMPL.items.map(function (k) { return '<th class="num">' + esc(k.label) + '</th>'; }).join('') + '</tr></thead><tbody>' + D.areas.map(function (a) {
-        return '<tr class="click" data-href="' + esc(api.itemsHref({ area: a.id })) + '"><td>' + esc(a.title) + '</td>' + IMPL.items.map(function (k) { return '<td class="num">' + (a.impl && a.impl[k.kind] != null ? a.impl[k.kind] : '') + '</td>'; }).join('') + '</tr>';
+        return '<tr class="click" tabindex="0" data-href="' + esc(api.itemsHref({ area: a.id })) + '"><td>' + esc(a.title) + '</td>' + IMPL.items.map(function (k) { return '<td class="num">' + (a.impl && a.impl[k.kind] != null ? a.impl[k.kind] : '') + '</td>'; }).join('') + '</tr>';
       }).join('') + '</tbody></table></section></div>';
     if (IMPL.hints.length) { html += '<div class="subhead">' + esc(L.hints) + '</div>' + IMPL.hints.map(function (h) { return '<p class="hint">' + esc(h.text) + '</p>'; }).join(''); }
     main.innerHTML = html;
     api.setList([]);
   }
 
+  // ------------------------------------------------------------ views: the applications (Microsoft Office, ...)
+
+  /* An application checked next to the baseline of the system: the installation, the rating of its baseline, the result per area of the
+     benchmark (for Office per product) and the settings grouped by area and section. A row opens its details in
+     the drawer, like a setting of the system. Each application has its own route (app.route: office, app-google-chrome ...). */
+  var APPS = B.applications || [];
+  function officeBar(pct) {
+    return pct == null ? '<span class="sub-line">–</span>' : '<div class="o-bar"><i style="width:' + pct + '%"></i></div><span class="o-pct">' + pct + ' %</span>';
+  }
+  function viewApp(app, params) {
+    var main = api.main();
+    var area = params.get('area') || '';
+    var open = params.get('open') === '1';
+    var shown = [];
+    var row = function (k, v) { return '<tr><td>' + esc(k) + '</td><td>' + esc(v) + '</td></tr>'; };
+    var html = api.head(M.profileTitle, app.title, api.metaRight()) + '<p class="lead">' + esc(app.text) + '</p><div class="grid g-12">' +
+      '<section class="panel span-5"><div class="panel-head"><div><h3>' + esc(L.officeInstallation) + '</h3></div></div><table class="info-table">' +
+      app.facts.map(function (f) { return row(f[0], f[1]); }).join('') + '</table></section>';
+    var p = app.posture;
+    if (p) {
+      var kpi = function (k, v, crit) { return '<div class="kpi" style="cursor:default"><div class="k">' + esc(k) + '</div><div class="v' + (crit ? ' crit' : '') + '">' + esc(v == null ? '–' : String(v)) + '</div></div>'; };
+      html += '<section class="panel span-7"><div class="panel-head"><div><h3>' + esc(L.officeRating) + '</h3><div class="sub">' + esc(L.officeRatingSub) + '</div></div></div>' +
+        '<div class="kpis" style="margin-top:0;border-top:0;grid-template-columns:repeat(3,1fr)">' + kpi(L.overallIndex, p.index) + kpi(L.grade, p.grade) + kpi(L.checks, p.total) +
+        kpi(api.SL.pass, p.pass) + kpi(api.SL.fail, p.fail, p.fail > 0) + kpi(api.SL.notAssessable, p.notAssessable) + '</div></section>' +
+        '<section class="panel span-12"><div class="panel-head"><div><h3>' + esc(app.areasTitle) + '</h3><div class="sub">' + esc(L.officeProductsSub) + '</div></div></div>' +
+        '<table class="data-table"><thead><tr><th>' + esc(app.areaLabel) + '</th><th>' + esc(L.areaScore) + '</th><th class="num">' + esc(L.checks) + '</th><th class="num">' + esc(api.SL.pass) +
+        '</th><th class="num">' + esc(api.SL.fail) + '</th><th class="num">' + esc(api.SL.notAssessable) + '</th></tr></thead><tbody>' + app.areas.map(function (a) {
+          return '<tr class="click" tabindex="0" data-href="#/' + app.route + '?area=' + encodeURIComponent(a.id) + '"><td>' + sq(a.status, true) + ' ' + esc(a.title) + '</td><td><div class="o-cell">' + officeBar(a.index) +
+            '</div></td><td class="num">' + a.total + '</td><td class="num">' + a.pass + '</td><td class="num">' + a.fail + '</td><td class="num">' + a.notAssessable + '</td></tr>';
+        }).join('') + '</tbody></table></section>';
+    }
+    html += '</div>';
+    if (app.items.length) {
+      var filterHref = function (a, o) { var q = []; if (a) { q.push('area=' + encodeURIComponent(a)); } if (o) { q.push('open=1'); } return '#/' + app.route + (q.length ? '?' + q.join('&') : ''); };
+      html += '<div class="subhead">' + esc(L.officeSettings) + '</div><div class="o-filters"><select id="o-area" aria-label="' + esc(app.areaLabel) + '"><option value="">' + esc(app.allAreas) + '</option>' +
+        app.areas.map(function (a) { return '<option value="' + esc(a.id) + '"' + (a.id === area ? ' selected' : '') + '>' + esc(a.title) + '</option>'; }).join('') + '</select>' +
+        '<button type="button" class="chip" id="o-open" aria-pressed="' + open + '">' + esc(L.officeOpenOnly) + '</button></div>';
+      app.areas.filter(function (a) { return !area || a.id === area; }).forEach(function (a) {
+        var list = app.items.filter(function (f) { return f.area === a.id && (!open || f.status === 'fail'); });
+        if (!list.length) { return; }
+        shown = shown.concat(list.map(function (f) { return f.id; }));
+        html += '<section class="panel o-group"><div class="panel-head"><div><h3>' + esc(a.title) + '</h3><div class="sub">' + esc(cnt(list.length, 'nItems')) + '</div></div></div>' +
+          list.map(function (f) {
+            return '<button type="button" class="o-item" data-finding="' + esc(f.id) + '">' + sq(f.status, true) + '<span class="id">' + esc(f.id) + '</span><span class="t">' + esc(f.title) +
+              (f.section ? '<span class="s">' + esc(f.section) + '</span>' : '') + '</span>' + values(f) + '</button>';
+          }).join('') + '</section>';
+      });
+      main.innerHTML = html;
+      var sel = document.getElementById('o-area');
+      sel.addEventListener('change', function () { location.hash = filterHref(sel.value, open); });
+      document.getElementById('o-open').addEventListener('click', function () { location.hash = filterHref(area, !open); });
+    } else {
+      main.innerHTML = html;
+    }
+    api.setList(shown);
+  }
+
   // ------------------------------------------------------------ hooks
 
+  /* the entries and areas of the applications for the list of all settings; the id of an area names the application, so it is never one of the system */
+  var checked = APPS.filter(function (app) { return app.items.length; });
+  function flat(list) { return [].concat.apply([], list); }
+
   var hooks = {
-    icons: { impl: '<circle cx="5" cy="5" r="2"/><circle cx="15" cy="5" r="2"/><circle cx="10" cy="15" r="2"/><path d="M6.5 6.5L9 13M13.5 6.5L11 13M7 5h6"/>' },
+    baselines: checked.length ? [{ id: 'system', title: L.navSystem }].concat(checked.map(function (app) { return { id: app.id, title: app.title }; })) : null,
+    moreItems: checked.length ? flat(checked.map(function (app) {
+      return app.items.map(function (f) { return Object.assign({}, f, { base: app.id, area: app.id + '/' + f.area, areas: [app.id + '/' + f.area] }); });
+    })) : null,
+    moreAreas: flat(checked.map(function (app) {
+      return app.areas.map(function (a) {
+        var name = a.title === app.title ? a.title : app.title + ': ' + a.title;
+        return { id: app.id + '/' + a.id, code: '', title: name, short: name, route: app.route + '?area=' + encodeURIComponent(a.id) };
+      });
+    })),
+    icons: { office: '<rect x="3" y="3" width="14" height="14"/><path d="M3 8h14M8 8v9"/>', app: '<circle cx="10" cy="10" r="7"/><path d="M3 10h14M10 3c2.5 2.2 2.5 11.8 0 14M10 3c-2.5 2.2-2.5 11.8 0 14"/>', impl: '<circle cx="5" cy="5" r="2"/><circle cx="15" cy="5" r="2"/><circle cx="10" cy="15" r="2"/><path d="M6.5 6.5L9 13M13.5 6.5L11 13M7 5h6"/>' },
+    /* the system and every application checked next to it, each with the list of its areas */
+    navAreas: function () {
+      return api.navGroup('areas', 'areas', L.navSystem, api.countOpen(api.allFindings()), api.areaRows()) + APPS.map(function (app) {
+        if (!app.areas.length) { return api.navItem(app.route, app.icon, app.title); }
+        return api.navGroup(app.route, app.icon, app.title, api.countOpen(app.items), app.areas.map(function (a) { return api.navRow(app.route + '?area=', a, '', a.title); }).join(''));
+      }).join('');
+    },
     nav: function () { return HAS_IMPL ? api.navItem('impl', 'impl', L.navImpl) : ''; },
-    views: HAS_IMPL ? { impl: viewImpl } : {},
-    titles: { impl: L.navImpl },
+    views: (function () {
+      var v = {};
+      if (HAS_IMPL) { v.impl = viewImpl; }
+      APPS.forEach(function (app) { v[app.route] = function (params) { viewApp(app, params); }; });
+      return v;
+    })(),
+    titles: (function () { var t = { impl: L.navImpl, areas: L.navSystem }; APPS.forEach(function (app) { t[app.route] = app.title; }); return t; })(),
     /* the implementation in place of the action plan panel of the overview */
     overviewPanels: function (panels) {
       if (!HAS_IMPL) { return panels; }
       return ['<section class="panel span-4"><div class="panel-head"><div><h3>' + esc(L.implSplit) + '</h3><div class="sub">' + esc(L.implSplitSub) + '</div></div><a class="link-btn" href="#/impl">' + esc(L.showAll) + ' →</a></div>' +
         implStackBar() + '<table class="data-table" style="margin-top:12px">' + IMPL.items.filter(function (k) { return k.n > 0; }).map(function (k) {
-          return '<tr class="click" data-href="' + esc(api.itemsHref({ impl: k.kind })) + '"><td>' + badge(k.kind) + '</td><td class="num">' + k.n + '</td><td class="num">' + Math.round(100 * k.n / total) + ' %</td></tr>';
+          return '<tr class="click" tabindex="0" data-href="' + esc(api.itemsHref({ impl: k.kind })) + '"><td>' + badge(k.kind) + '</td><td class="num">' + k.n + '</td><td class="num">' + Math.round(100 * k.n / total) + ' %</td></tr>';
         }).join('') + '</table></section>', panels[0], panels[1]];
     },
     tableSub: function (f) { return values(f); },
@@ -137,7 +220,7 @@ ADSSDashboardModules.push(function (api) {
     exportItems: function (format, list) {
       var columns = [L.idCol, L.cisCol, L.area, L.title, L.status, L.severity, L.expected, L.actual, L.implementation, L.gpoCol, L.confidence, L.recCol];
       var rows = list.filter(function (f) { return !f.manual; }).map(function (f) {
-        return [f.id, f.cisId, api.areaShort(f.area), f.title, f.label, api.sevLabel(f.severity), f.expected, f.actual, f.impl ? f.impl.label : '',
+        return [f.id, f.cisId, api.areaShort(f.area), f.title, f.label, api.UNRATED[f.status] ? '' : api.sevLabel(f.severity), f.expected, f.actual, f.impl ? f.impl.label : '',
           f.impl && f.impl.layer ? f.impl.layer.name : '', f.impl ? f.impl.confLabel : '', f.recommendation];
       });
       var out = ADSSExport.buildTable(format, { meta: M, labels: L, exportedAt: new Date().toISOString() }, { id: M.baselineId, title: M.baseline, columns: columns, rows: rows, omitted: 0 });
@@ -152,7 +235,7 @@ ADSSDashboardModules.push(function (api) {
         (p.gpo && p.gpo.link ? '<div class="link">' + esc(p.gpo.link) + '</div>' : '') + courseLine + '</span><span class="cnt">' + (p.css ? '<span class="impl ' + p.css + '">' + esc(p.kindLabel) + '</span><br>' : '') +
         esc(cnt(p.items.length, 'nItems')) + '<br>' + p.high + ' ' + esc(L.sevHigh.toLowerCase()) + ' · ' + p.medium + ' ' + esc(L.sevMedium.toLowerCase()) + ' · ' + p.low + ' ' + esc(L.sevLow.toLowerCase()) + '</span></div>' +
         '<table class="data-table"><tbody>' + items.map(function (r) {
-          return '<tr class="click" data-finding="' + esc(r.id) + '"><td>' + sq(r.status, true) + '</td><td class="id">' + esc(r.id) + '</td><td>' + esc(r.title) + '</td><td class="id" style="white-space:normal">' +
+          return '<tr class="click" tabindex="0" data-finding="' + esc(r.id) + '"><td>' + sq(r.status, true) + '</td><td class="id">' + esc(r.id) + '</td><td>' + esc(r.title) + '</td><td class="id" style="white-space:normal">' +
             esc(L.expected) + ': ' + esc(r.expected) + ' · ' + esc(L.actual) + ': ' + esc(r.actual) + '</td></tr>';
         }).join('') + '</tbody></table><p style="margin-top:8px"><a class="link-btn" href="' + esc(href) + '">' + esc(L.openInList) + (p.items.length > 15 ? ' (' + p.items.length + ')' : '') + ' →</a></p></section>';
     },

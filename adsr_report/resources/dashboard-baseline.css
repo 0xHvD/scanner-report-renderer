@@ -18,7 +18,7 @@
 .vals dt { font: 11px/1.6 var(--mono); color: var(--muted); text-transform: uppercase; }
 .vals dd { margin: 0; font: 12.5px/1.5 var(--mono); word-break: break-word; }
 .sub-line { color: var(--muted); font-size: 12.5px; margin-top: 3px; }
-.sub-line b { font: 500 12px var(--mono); color: var(--ink); }
+.sub-line b { font: 500 12px var(--mono); color: var(--ink); overflow-wrap: anywhere; }
 .src-line { font: 12px/1.5 var(--mono); color: var(--muted); word-break: break-all; }
 .alert-box { border: 1px solid var(--magenta); background: var(--magenta-soft); padding: 10px 14px; margin-top: 14px; font-size: 13px; }
 .hint { border-left: 3px solid var(--violet); padding: 2px 0 2px 12px; margin: 10px 0 0; font-size: 13.5px; max-width: 900px; }
@@ -35,3 +35,16 @@
 .status-line { display: flex; flex-wrap: wrap; gap: 6px 16px; }
 .pkg-card-head .course { font: 12px/1.5 var(--mono); color: var(--muted); }
 .pkg-card-head .course b { color: var(--ink); font-weight: 500; }
+/* the page of Microsoft Office */
+.o-cell { display: flex; align-items: center; gap: 10px; min-width: 180px; min-height: 20px; }
+.o-bar { flex: 1; height: 8px; background: var(--line, #e4e3df); position: relative; }
+.o-bar i { position: absolute; inset: 0 auto 0 0; background: var(--violet); }
+.o-pct { font: 12px/1 var(--mono); min-width: 42px; text-align: right; }
+.o-filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 8px 0 14px; }
+.o-group { margin-top: 16px; }
+.o-item { display: grid; grid-template-columns: 18px 150px minmax(0, 1fr); gap: 4px 10px; align-items: start; width: 100%; padding: 8px 0; border: 0; border-top: 1px solid var(--line, #e4e3df); background: none; text-align: left; cursor: pointer; }
+.o-item:hover .t { color: var(--violet); }
+.o-item .id { font: 11.5px/1.5 var(--mono); color: var(--muted); word-break: break-all; }
+.o-item .t { font-size: 13.5px; }
+.o-item .s { display: block; font: 11.5px/1.4 var(--mono); color: var(--muted-2); margin-top: 2px; }
+.o-item .sub-line { grid-column: 3; margin-top: 0; }

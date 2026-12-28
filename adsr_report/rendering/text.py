@@ -64,7 +64,10 @@ _MONTHS_DE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "Aug
 
 def local(value: datetime) -> datetime:
     """DateTimeOffset.ToLocalTime(); a value without an offset is taken as local time."""
-    return value.astimezone()
+    try:
+        return value.astimezone()
+    except OverflowError:   # the year 1, which .NET writes for "no date", has no local time west of UTC
+        return value
 
 
 def date_short(value: datetime, german: bool) -> str:

@@ -586,5 +586,253 @@ class GoldenFileTests(unittest.TestCase):
                     self.assertEqual((EXAMPLES / folder / name).read_bytes(), (Path(out) / name).read_bytes(), name)
 
 
+
+def with_office(document: dict) -> dict:
+    """A baseline file of format 4.0 with Microsoft Office checked next to the baseline of the system (applicationBaselines): two settings of Excel."""
+    d = copy.deepcopy(document)
+    counts = {"total": 2, "pass": 1, "fail": 1, "accepted": 0, "manual": 0, "manualReview": 0, "notAssessable": 0, "notApplicable": 0}
+
+    def item(item_id: str, status: str, display: str) -> dict:
+        return {"id": item_id, "kind": "setting", "title": f"Ensure '{item_id}' is set to 'Enabled'", "area": "microsoft-excel", "areas": ["microsoft-excel"],
+                "severity": "High", "status": status, "displayStatus": display, "summary": "", "description": "", "recommendation": "", "controls": [],
+                "setting": {"expected": "1", "actual": "1" if display == "pass" else "0", "cisId": item_id[7:], "section": "Excel Options > Security",
+                            "profile": "L1", "source": {"collector": "registry", "path": "HKU\\S-1-5-21-1-2-3-1001\\software\\policies\\microsoft\\office\\16.0\\excel\\security",
+                                                        "name": "x", "type": "REG_DWORD", "note": None},
+                            "explanation": None, "implementation": None, "note": None}}
+
+    d["applicationBaselines"] = [{
+        "id": "microsoft-office", "title": "Microsoft Office", "assessed": True,
+        "text": "Gefunden: Microsoft 365 Apps for enterprise 16.0.1 (Click-to-Run).",
+        "installation": {"product": "Microsoft 365 Apps for enterprise", "version": "16.0.1", "installType": "ClickToRun", "registryVersion": "16.0",
+                         "platform": "x64", "channel": "Current Channel", "productIds": ["O365ProPlusRetail"]},
+        "baseline": {"id": "cis-office", "name": "CIS Microsoft Office Enterprise Benchmark v2.0.1", "source": "CIS Benchmark", "catalogVersion": 1, "level": 1,
+                     "excluded": {"byLevel": 11, "byRole": 0, "byVersion": 0}},
+        "rating": {"score": 75, "scoreLabel": "Gewichtete Konformität", "grade": "C", "coverage": 100, "counts": counts,
+                   "failBySeverity": {"critical": 0, "high": 1, "medium": 0, "low": 0, "info": 0},
+                   "secondary": [{"key": "compliancePercent", "label": "Konformität", "value": 50}]},
+        "areas": [{"id": "microsoft-excel", "order": 1, "title": "Microsoft Excel", "shortTitle": "Microsoft Excel", "summary": "", "status": "fail", "score": 50,
+                   "grade": None, "counts": counts, "itemIds": ["CISOFF-2.2.1", "CISOFF-2.2.2"], "openItemIds": ["CISOFF-2.2.2"]}],
+        "items": [item("CISOFF-2.2.1", "Compliant", "pass"), item("CISOFF-2.2.2", "Deviates", "fail")],
+    }]
+    return d
+
+
+class OfficeTests(unittest.TestCase):
+    """Microsoft Office, checked by the scanner next to the baseline of the operating system (applicationBaselines)."""
+
+    def test_office_is_read_apart_from_the_entries_of_the_system(self):
+        source = load_json(MEMBER_DE)
+        doc = parse_baseline_json(with_office(source))
+        office = doc.applications[0]
+        self.assertEqual("microsoft-office", office.id)
+        self.assertTrue(office.assessed)
+        self.assertEqual("C", office.rating.grade)
+        self.assertEqual(["CISOFF-2.2.1", "CISOFF-2.2.2"], [i.id for i in office.items_of(office.areas[0])])
+        self.assertIsNone(doc.item("CISOFF-2.2.1"))
+        self.assertEqual(len(source["items"]), len(doc.items))
+
+    def test_the_dashboard_has_a_page_of_microsoft_office_with_its_products_and_settings(self):
+        doc = parse_baseline_json(with_office(load_json(MEMBER_DE)))
+        html = DashboardRenderer().render(doc)
+        model = dashboard_model(html)
+        office = model["baseline"]["applications"][0]
+        self.assertEqual("Microsoft Office", office["title"])
+        self.assertIn(["Updatekanal", "Current Channel"], office["facts"])
+        self.assertEqual(75, office["posture"]["index"])
+        self.assertEqual("Microsoft Excel", office["areas"][0]["title"])
+        # the open setting first, with its section and its own area
+        self.assertEqual(["CISOFF-2.2.2", "CISOFF-2.2.1"], [i["id"] for i in office["items"]])
+        self.assertEqual("Excel Options > Security", office["items"][0]["section"])
+        self.assertEqual("microsoft-excel", office["items"][0]["area"])
+        # the settings of Office are not in the list of all settings
+        self.assertNotIn("CISOFF-2.2.1", {i["id"] for i in model["items"]})
+        self.assertEqual("office", office["route"])
+        self.assertEqual("Anwendung", office["areaLabel"])
+
+    def test_the_side_bar_names_the_system_and_folds_the_areas(self):
+        data = load_json(MEMBER_DE)
+        self.assertEqual("Windows Server 2022", dashboard_model(DashboardRenderer().render(parse_baseline_json(data)))["labels"]["navSystem"])
+        data["scannerData"]["os"].update(family="Windows 11", windows11Release="26H2")
+        self.assertEqual("Windows 11 26H2", dashboard_model(DashboardRenderer().render(parse_baseline_json(data)))["labels"]["navSystem"])
+        data["scannerData"]["os"].update(family="Windows 10", windows11Release=None, featureRelease="1809")
+        self.assertEqual("Windows 10 1809", dashboard_model(DashboardRenderer().render(parse_baseline_json(data)))["labels"]["navSystem"])
+        data["scannerData"]["os"].update(family=None, featureRelease=None)
+        self.assertEqual("Bereiche", dashboard_model(DashboardRenderer().render(parse_baseline_json(data)))["labels"]["navSystem"])
+        resources = ROOT / "adsr_report" / "resources"
+        script = (resources / "dashboard-baseline.js").read_text(encoding="utf-8")
+        self.assertIn("api.navGroup('areas', 'areas', L.navSystem", script)
+        self.assertIn("api.navGroup(app.route", script)
+        self.assertIn('aria-expanded="false"', (resources / "dashboard.js").read_text(encoding="utf-8"))
+        # the list of all settings holds those of the applications as well, with a filter by baseline
+        self.assertIn("moreItems: checked.length", script)
+        self.assertIn('id="f-base"', (resources / "dashboard.js").read_text(encoding="utf-8"))
+        # a setting of an application opens the drawer, like one of the system: the styles of its headings belong to the drawer
+        self.assertIn('class="o-item" data-finding=', script)
+        self.assertIn("api.setList(shown)", script)
+        # a cell with display: flex leaves the row of the table and breaks its line
+        self.assertNotIn('<td class="o-cell"', script)
+
+    def test_the_open_settings_of_the_areas_add_up_to_those_of_the_application(self):
+        # the side bar shows the number of settings that are not met: per area and, as their sum, per application
+        for app in dashboard_model(DashboardRenderer().render(parse_baseline_json(self.with_browser())))["baseline"]["applications"]:
+            self.assertEqual(sum(1 for i in app["items"] if i["status"] == "fail"), app["posture"]["fail"])
+            for area in app["areas"]:
+                self.assertEqual(sum(1 for i in app["items"] if i["status"] == "fail" and i["area"] == area["id"]), area["fail"])
+
+    def test_a_file_without_office_has_no_page_of_office(self):
+        model = dashboard_model(DashboardRenderer().render(read_baseline()))
+        self.assertEqual([], model["baseline"]["applications"])
+
+    def test_the_findings_file_with_office_follows_the_schema_copy(self):
+        from adsr_report.model.findings_schema import document_violations
+        self.assertEqual([], list(document_violations(with_office(load_json(MEMBER_DE))))[:5])
+
+    def render_office(self, part: ReportPart, assessed: bool = True) -> str:
+        data = with_office(load_json(MEMBER_DE))
+        if not assessed:
+            office = data["applicationBaselines"][0]
+            office.update(assessed=False, rating=None, areas=[], items=[])
+        return ReportRenderer().render(parse_baseline_json(data), ReportOptions(), part)
+
+    def test_the_report_has_a_chapter_of_microsoft_office_with_the_settings_not_met(self):
+        html = self.render_office(ReportPart.MAIN)
+        self.assertIn('data-title="Microsoft Office"', html)
+        self.assertIn("Gefunden: Microsoft 365 Apps for enterprise 16.0.1 (Click-to-Run).", html)
+        for text in ("Gefundene Installation", "Current Channel", "Ergebnis je Anwendung", "Microsoft Excel (1)", "Excel Options &gt; Security"):
+            self.assertIn(text, html, text)
+        # the open setting is listed, the setting met only counted
+        self.assertIn(">CISOFF-2.2.2<", html)
+        self.assertNotIn(">CISOFF-2.2.1<", html)
+        self.assertIn("1 erfüllte Einstellung ist hier nicht einzeln aufgeführt", html)
+        # after the chapters of the areas, before the method
+        self.assertLess(html.index('data-title="Microsoft Office"'), html.index('data-title="Methodik"'))
+        # the cover names the product found
+        self.assertIn("<tr><td>Microsoft Office</td><td>Microsoft 365 Apps for enterprise</td></tr>", html)
+
+    def test_the_appendix_has_a_chapter_of_microsoft_office(self):
+        html = self.render_office(ReportPart.APPENDIX)
+        self.assertIn('data-kicker="B · Microsoft Office"', html)
+        self.assertIn(">CISOFF-2.2.2<", html)
+        self.assertNotIn(">CISOFF-2.2.1<", html)
+        self.assertIn("HKU\\S-1-5-21-1-2-3-1001", html)
+
+    def test_office_that_was_not_assessed_shows_only_what_was_found(self):
+        html = self.render_office(ReportPart.MAIN, assessed=False)
+        self.assertIn('data-title="Microsoft Office"', html)
+        self.assertIn("Gefundene Installation", html)
+        self.assertNotIn("Ergebnis je Anwendung", html)
+        self.assertNotIn('data-kicker="B · Microsoft Office"', self.render_office(ReportPart.APPENDIX, assessed=False))
+
+    def with_browser(self) -> dict:
+        """Office and a second application with product and version only, its area a section of the benchmark."""
+        data = with_office(load_json(MEMBER_DE))
+        browser = copy.deepcopy(data["applicationBaselines"][0])
+        browser.update(id="google-chrome", title="Google Chrome", text="Gefunden: Google Chrome 128.0.6613.120.",
+                       installation={"product": "Google Chrome", "version": "128.0.6613.120"})
+        browser["baseline"]["name"] = "CIS Google Chrome Benchmark v3.0.0"
+        browser["areas"][0].update(id="google-chrome", title="Google Chrome", shortTitle="Google Chrome", itemIds=["CISCHR-1.1", "CISCHR-1.2"], openItemIds=["CISCHR-1.2"])
+        for item, new_id in zip(browser["items"], ("CISCHR-1.1", "CISCHR-1.2")):
+            item.update(id=new_id, area="google-chrome", areas=["google-chrome"])
+            item["setting"]["source"]["path"] = "HKLM\\software\\policies\\google\\chrome"
+        data["applicationBaselines"].append(browser)
+        return data
+
+    def test_a_second_application_has_its_own_page_chapter_and_appendix_chapter(self):
+        from adsr_report.model.findings_schema import document_violations
+        data = self.with_browser()
+        self.assertEqual([], list(document_violations(data))[:5])
+        doc = parse_baseline_json(data)
+        self.assertEqual(["microsoft-office", "google-chrome"], [a.id for a in doc.applications])
+        apps = dashboard_model(DashboardRenderer().render(doc))["baseline"]["applications"]
+        self.assertEqual(["office", "app-google-chrome"], [a["route"] for a in apps])
+        chrome = apps[1]
+        self.assertEqual("Bereich", chrome["areaLabel"])
+        self.assertEqual("Ergebnis je Bereich", chrome["areasTitle"])
+        # product and version only: no row for the kind of installation, the platform or the channel
+        self.assertEqual([["Produkt", "Google Chrome"], ["Version", "128.0.6613.120"], ["Baseline", "CIS Google Chrome Benchmark v3.0.0"]], chrome["facts"])
+
+        main = ReportRenderer().render(doc, ReportOptions(), ReportPart.MAIN)
+        self.assertLess(main.index('data-title="Microsoft Office"'), main.index('data-title="Google Chrome"'))
+        self.assertIn("Ergebnis je Bereich", main)
+        self.assertIn(">CISCHR-1.2<", main)
+        self.assertIn("<tr><td>Google Chrome</td><td>Google Chrome</td></tr>", main)
+        appendix = ReportRenderer().render(doc, ReportOptions(), ReportPart.APPENDIX)
+        self.assertIn('data-kicker="C · Google Chrome"', appendix)
+        self.assertIn("geordnet nach Bereich", appendix)
+
+    def test_a_firefox_preference_is_a_known_collector_and_shows_its_file(self):
+        from adsr_report.model.findings_schema import document_violations
+        data = self.with_browser()
+        firefox = data["applicationBaselines"][1]
+        firefox.update(id="mozilla-firefox", title="Mozilla Firefox", installation={"product": "Mozilla Firefox ESR", "version": "102.15.1", "platform": "x64", "channel": "ESR"})
+        source = firefox["items"][1]["setting"]["source"]
+        source.update(collector="firefox-prefs", path="C:\\Program Files\\Mozilla Firefox\\mozilla.cfg", name="signon.rememberSignons", type="bool")
+        self.assertEqual([], list(document_violations(data))[:5])
+        appendix = ReportRenderer().render(parse_baseline_json(data), ReportOptions(), ReportPart.APPENDIX)
+        self.assertIn("firefox-prefs · C:\\Program Files\\Mozilla Firefox\\mozilla.cfg · signon.rememberSignons · bool", appendix)
+        source["collector"] = "preferences"
+        self.assertTrue(any("collector" in v for v in document_violations(data)))
+
+    def test_microsoft_edge_has_a_chapter_per_benchmark_chapter_and_shows_the_note_on_a_user_policy(self):
+        # the scanner checks Edge against the CIS Microsoft Edge Benchmark: two areas (Microsoft Edge, Microsoft Edge Update), the first with the
+        # id of the application; a computer policy that is missing while a user policy sets it carries a note
+        from adsr_report.model.findings_schema import document_violations
+        data = self.with_browser()
+        edge = data["applicationBaselines"][1]
+        edge.update(id="microsoft-edge", title="Microsoft Edge", text="Gefunden: Microsoft Edge 131.0.2903.112.",
+                    installation={"product": "Microsoft Edge", "version": "131.0.2903.112"})
+        edge["baseline"]["name"] = "CIS Microsoft Edge Benchmark v5.0.1"
+        update_area = copy.deepcopy(edge["areas"][0])
+        edge["areas"][0].update(id="microsoft-edge", title="Microsoft Edge", shortTitle="Microsoft Edge", itemIds=["CISEDGE-1.11.1"], openItemIds=["CISEDGE-1.11.1"])
+        update_area.update(id="microsoft-edge-update", title="Microsoft Edge Update", shortTitle="Microsoft Edge Update", order=2,
+                           itemIds=["CISEDGE-3.1.1"], openItemIds=[])
+        edge["areas"].append(update_area)
+        note = ("A user policy sets the value (profile S-1-5-21-1-2-3-1001: 1); the application applies it to these users only. "
+                "The benchmark checks the computer policy, so the rating follows the computer policy.")
+        # the second item is the open one
+        for item, new_id, area in zip(edge["items"], ("CISEDGE-3.1.1", "CISEDGE-1.11.1"), ("microsoft-edge-update", "microsoft-edge")):
+            item.update(id=new_id, area=area, areas=[area])
+            item["setting"]["source"]["path"] = "HKLM\\software\\policies\\microsoft\\edge"
+        edge["items"][1]["setting"]["note"] = note
+        self.assertEqual([], list(document_violations(data))[:5])
+        doc = parse_baseline_json(data)
+        apps = dashboard_model(DashboardRenderer().render(doc))["baseline"]["applications"]
+        self.assertEqual(["office", "app-microsoft-edge"], [a["route"] for a in apps])
+        main = ReportRenderer().render(doc, ReportOptions(), ReportPart.MAIN)
+        self.assertIn('data-title="Microsoft Edge"', main)
+        self.assertIn("Microsoft Edge Update", main)
+        appendix = ReportRenderer().render(doc, ReportOptions(), ReportPart.APPENDIX)
+        self.assertIn('data-kicker="C · Microsoft Edge"', appendix)
+        self.assertIn("A user policy sets the value", appendix)
+
+    def test_defender_in_passive_mode_has_a_chapter_with_the_reason_and_no_entries(self):
+        # the scanner lists Microsoft Defender Antivirus without a rating in passive mode, or next to a baseline that is not from CIS
+        from adsr_report.model.findings_schema import document_violations
+        data = self.with_browser()
+        reason = "Defender ist auf den passiven Modus gestellt: Den Echtzeitschutz übernimmt ein anderes Produkt."
+        data["applicationBaselines"][1].update(
+            id="microsoft-defender-antivirus", title="Microsoft Defender Antivirus", text=reason, assessed=False, baseline=None, rating=None, areas=[], items=[],
+            installation={"product": "Microsoft Defender Antivirus", "version": "4.18.24090.11"})
+        self.assertEqual([], list(document_violations(data))[:5])
+        doc = parse_baseline_json(data)
+        apps = dashboard_model(DashboardRenderer().render(doc))["baseline"]["applications"]
+        self.assertEqual("app-microsoft-defender-antivirus", apps[1]["route"])
+        main = ReportRenderer().render(doc, ReportOptions(), ReportPart.MAIN)
+        self.assertIn('data-title="Microsoft Defender Antivirus"', main)
+        self.assertIn(reason, main)
+        self.assertNotIn("· Microsoft Defender Antivirus", ReportRenderer().render(doc, ReportOptions(), ReportPart.APPENDIX))
+
+    def test_an_unknown_application_departs_from_the_schema(self):
+        from adsr_report.model.findings_schema import document_violations
+        data = self.with_browser()
+        data["applicationBaselines"][1]["id"] = "notepad"
+        self.assertTrue(any("applicationBaselines[1].id" in v for v in document_violations(data)))
+
+    def test_a_file_without_office_has_no_chapter_of_office(self):
+        for part in (ReportPart.MAIN, ReportPart.APPENDIX):
+            html = ReportRenderer().render(read_baseline(), ReportOptions(), part)
+            self.assertNotIn("Microsoft Office", html)
+
+
 if __name__ == "__main__":
     unittest.main()

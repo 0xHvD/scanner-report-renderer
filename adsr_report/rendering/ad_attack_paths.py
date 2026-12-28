@@ -103,12 +103,13 @@ class AdModule(Module):
     def kpis(self) -> list[tuple[str, object, str]]:
         b = self.b
         r = self.doc.rating
+        critical = r.fail_by_severity.get("critical", 0)
         return [
             (b.l("Prüfgebiete", "Audit areas"), len(self.doc.areas), ""),
             ("Checks", len(self.doc.items), ""),
-            (b.l("Bewertet", "Assessed"), sum(1 for i in self.doc.items if i.is_rated), ""),
+            (b.l("Bewertet", "Assessed"), sum(1 for i in self.doc.items if i.is_rated and i.display_status != DisplayStatus.MANUAL), ""),
             ("Findings", r.counts.get(DisplayStatus.FAIL, 0), ""),
-            (b.l("Kritische Findings", "Critical findings"), r.fail_by_severity.get("critical", 0), "crit"),
+            (b.l("Kritische Findings", "Critical findings"), critical, "crit" if critical > 0 else ""),
         ]
 
     def summary_left(self) -> str:
@@ -244,7 +245,8 @@ class AdModule(Module):
             b.w('<div class="path"><div class="entry"><b>', esc(entry), "</b><span>", esc(kind + exposure), " · ",
                 esc(b.p(length, "1 Schritt", "{n} Schritte", "1 step", "{n} steps")),
                 '</span></div><div class="chain"><span class="node">', esc(entry), "</span>")
-            for step in (s for s in path.get("steps", []) if isinstance(s, dict)):
+            steps = path.get("steps")
+            for step in (s for s in (steps if isinstance(steps, list) else []) if isinstance(s, dict)):
                 tier0 = _text(step, "toKind") == "tier0"
                 b.w('<span class="rel">', esc(_text(step, "relation")), '</span><span class="node', " t0" if tier0 else "", '">',
                     esc((texts.target or _text(step, "to")) if tier0 else _text(step, "to")), "</span>")

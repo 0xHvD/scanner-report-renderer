@@ -1,6 +1,7 @@
 """The parts of the report that only the Baseline-Security Scanner has: how the settings are implemented (Group Policy, local policy, MDM, local
 setting, Windows default), the sources on the computer, the work packages by Group Policy object with their phases and the course of the score,
-the expected and actual value of a setting and the entries of the technical appendix (source of the value, implementation, explanation). Reads
+the expected and actual value of a setting, the entries of the technical appendix (source of the value, implementation, explanation) and the
+applications checked next to the system (applicationBaselines: Microsoft Office), each with a chapter of the report and one of the appendix. Reads
 items[].setting and scannerData of the Baseline-Security Scanner (see $defs/baselineSetting of the schema). The labels of the kinds of
 implementation and the meaning of the values come from reportContent."""
 
@@ -9,7 +10,7 @@ from __future__ import annotations
 import re
 from typing import Any, Optional, Sequence
 
-from ..model.document import Area, DisplayStatus, Item
+from ..model.document import Application, Area, DisplayStatus, Item
 from . import assets as _assets
 from .report import Module, blank
 from .text import esc
@@ -45,7 +46,13 @@ def _int(e: Any, key: str) -> int:
 
 
 def _natural(text: str) -> tuple:
-    return tuple((0, int(part)) if part.isdigit() else (1, part.lower()) for part in re.split(r"(\d+)", text) if part)
+    return tuple((0, int(part)) if part.isdecimal() else (1, part.lower()) for part in re.split(r"(\d+)", text) if part)
+
+
+def _overridden(impl: dict) -> list[dict]:
+    """The policies a value overrides (implementation.overridden); an entry without a policy says nothing and is left out."""
+    v = impl.get("overridden")
+    return [o for o in v if isinstance(o, dict) and isinstance(o.get("layer"), dict)] if isinstance(v, list) else []
 
 
 def setting(item: Item) -> dict:
@@ -116,7 +123,7 @@ class BaselineModule(Module):
         b = self.b
         by = ""
         layer = _obj(impl, "layer")
-        overridden = [o for o in impl.get("overridden", []) if isinstance(o, dict)] if isinstance(impl.get("overridden"), list) else []
+        overridden = _overridden(impl)
         if layer:
             by = f'<span class="by">{esc(_str(layer, "name"))}</span>'
         elif overridden:
@@ -140,6 +147,7 @@ class BaselineModule(Module):
             (b.l("System", "System"), f"{caption} ({_str(os_, 'build')})".strip() if caption else _str(os_, "family")),
             (b.l("Rolle", "Role"), self.doc.content.roles.get(role) or role),
             ("Baseline", self.doc.content.baseline_label or _str(_obj(self.sd, "baseline"), "name")),
+            *((app.title, _str(app.installation, "product")) for app in self.doc.applications if _str(app.installation, "product")),
         ]
 
     def kpis(self) -> list[tuple[str, object, str]]:
@@ -226,7 +234,7 @@ class BaselineModule(Module):
             row(l("Sicherheitsrichtlinie", "Security policy"), self.doc.content.security_policy.get(sec) or sec)
             row("MDM", (l("eingeschrieben", "enrolled") + (f" ({_str(mdm, 'provider')})" if _str(mdm, "provider") else ""))
                 if mdm.get("enrolled") is True else l("nicht eingeschrieben", "not enrolled"))
-            complete = pol.get("complete") is True and pol.get("readable") is True
+            complete = pol.get("complete") is not False and pol.get("readable") is not False
             row(l("Quellen vollständig gelesen", "Sources read completely"), l("ja", "yes") if complete else l("nein", "no"))
             b.w("</tbody></table>")
             if not complete:
@@ -259,6 +267,11 @@ class BaselineModule(Module):
         return ('<p class="vals">' + esc(b.l("Soll", "Expected")) + ": <b>" + esc(_str(s, "expected")) + "</b> · " + esc(b.l("Ist", "Actual")) +
                 ": <b>" + esc(_str(s, "actual") or "–") + "</b></p>")
 
+    def _section(self, item: Item) -> str:
+        """The headings of the benchmark above the setting (setting.section; the Office baseline has them)."""
+        section = _str(setting(item), "section")
+        return f'<p class="sec">{esc(section)}</p>' if section else ""
+
     def row_body(self, item: Item, compact: bool) -> None:
         b = self.b
         impl = implementation(item)
@@ -266,6 +279,7 @@ class BaselineModule(Module):
             if impl is not None:
                 b.w(self.impl_line(impl))
             return
+        b.w(self._section(item))
         b.w(self._values(item))
         b.w(self.impl_line(impl))
         note = _str(setting(item), "note")
@@ -355,6 +369,7 @@ class BaselineModule(Module):
         profile = _str(s, "profile")
         b.w('<div class="row ax"><div class="id">', esc(item.id), ("<br>" + esc(profile)) if profile else "", '</div><div><span class="sq ',
             item.display_status, '"></span></div><div><h4>', esc(self.title(item)), "</h4>")
+        b.w(self._section(item))
         b.w(self._values(item))
         source = _obj(s, "source")
         note = _str(s, "note")
@@ -372,7 +387,7 @@ class BaselineModule(Module):
             if layer:
                 link = f" · {_str(layer, 'link')}" if _str(layer, "link") else ""
                 b.w('<div class="src">', esc(f"{_str(layer, 'name')}{link} · {l('Rang', 'precedence')} {_int(layer, 'precedence')}"), "</div>")
-            for o in (x for x in impl.get("overridden", []) if isinstance(x, dict)):
+            for o in _overridden(impl):
                 b.w('<div class="ov">', esc(f"{l('Weitere Quelle mit anderem Wert', 'Another source with a different value')}: {_str(_obj(o, 'layer'), 'name')} → {_str(o, 'value')}"), "</div>")
             if _str(impl, "note"):
                 b.w('<div class="ov">', esc(_str(impl, "note")), "</div>")
@@ -389,6 +404,109 @@ class BaselineModule(Module):
             label = self.doc.content.controls_label
             b.w('<div class="refs">', esc(f"{label}: " if label else ""), esc(", ".join(item.controls)), "</div>")
         b.w("</div></div>")
+
+
+    # ------------------------------------------------------------------ applications checked next to the system (Microsoft Office, ...)
+
+    def after_areas(self) -> None:
+        for app in self.doc.applications:
+            self._application_chapter(app)
+
+    def _application_chapter(self, app: Application) -> None:
+        """One chapter per application: what was found, the rating apart from the system, the result per product of the benchmark and the settings
+        that are not met, by product. The settings met are counted, not listed; the entries are in the appendix and the dashboard."""
+        b = self.b
+        l = b.l
+        r = app.rating if app.assessed else None
+        box = b.score_box(r.shown_score, r.counts) if r is not None else None
+        b.begin_chapter(app.title, _str(app.baseline, "name"), box, stacked=False)
+        if not blank(app.text):
+            b.w('<p class="lead">', esc(app.text), "</p>")
+        inst = app.installation
+        install_type = _str(inst, "installType")
+        facts = [(l("Produkt", "Product"), _str(inst, "product")), ("Version", _str(inst, "version")),
+                 (l("Installation", "Installation"), "Click-to-Run" if install_type == "ClickToRun" else install_type),
+                 (l("Plattform", "Platform"), _str(inst, "platform")), (l("Updatekanal", "Update channel"), _str(inst, "channel")),
+                 ("Baseline", _str(app.baseline, "name"))]
+        if r is not None:
+            grade = "–" if r.grade == "N/A" else r.grade
+            facts.append((l("Note", "Grade"), f"{grade} · {self.lt_score(r)}"))
+        b.w('<div class="cols-2"><div class="box"><div class="t">', l("Gefundene Installation", "Installation found"), '</div><table class="data-table tight"><tbody>')
+        for key, value in facts:
+            if value:
+                b.w("<tr><td>", esc(key), "</td><td>", esc(value), "</td></tr>")
+        b.w("</tbody></table></div>")
+        areas = [a for a in app.areas if a.item_ids]
+        if r is not None and areas:
+            products = app.areas_are_products
+            b.w('<div class="box"><div class="t">', l("Ergebnis je Anwendung", "Result per application") if products else l("Ergebnis je Bereich", "Result per area"),
+                '</div><table class="data-table tight"><thead><tr><th></th><th>',
+                l("Anwendung", "Application") if products else l("Bereich", "Area"), '</th><th colspan="2">', l("Erfüllt", "Met"), '</th><th class="num">✓ / ✗ / —</th></tr></thead><tbody>')
+            for area in areas:
+                b.w('<tr><td><span class="sq sm ', area.status_css, '"></span></td><td>', esc(area.title), '</td><td style="width:30mm"><span class="bar" style="display:block">',
+                    '<i style="width:', area.score or 0, '%"></i></span></td><td class="num">', esc(self.area_value(area)), '</td><td class="num">',
+                    b.counter_text(area.counts, spaced=False), "</td></tr>")
+            b.w("</tbody></table></div>")
+        b.w("</div>")
+        if r is not None:
+            shown = 0
+            for area in areas:
+                members = [i for i in sorted(app.items_of(area), key=self.sort_key) if i.display_status != DisplayStatus.PASS]
+                if not members:
+                    continue
+                shown += len(members)
+                # the subhead stays on a page with the first setting
+                for n, item in enumerate(members):
+                    if n == 0:
+                        b.w('<div class="keep"><div class="subhead">', esc(f"{area.title} ({len(members)})"), "</div>")
+                    b.row(item, compact=item.display_status in (DisplayStatus.NOT_ASSESSABLE, DisplayStatus.NOT_APPLICABLE))
+                    if n == 0:
+                        b.w("</div>")
+            if shown == 0:
+                b.w('<p class="lead">', esc(self.doc.content.no_open_items), "</p>")
+            passed = r.counts.get(DisplayStatus.PASS, 0)
+            if passed:
+                b.w('<p class="hint">', esc(b.p(passed, "1 erfüllte Einstellung ist hier nicht einzeln aufgeführt; sie steht im Dashboard und in der Befund-JSON.",
+                                                 "{n} erfüllte Einstellungen sind hier nicht einzeln aufgeführt; sie stehen im Dashboard und in der Befund-JSON.",
+                                                 "1 setting that is met is not listed here; it is in the dashboard and in the findings JSON.",
+                                                 "{n} settings that are met are not listed here; they are in the dashboard and in the findings JSON.")), "</p>")
+        b.end_chapter()
+
+    def lt_score(self, r) -> str:
+        """The share met of an application, weighted by severity."""
+        return self.b.l(f"{r.shown_score} % gewichtet", f"{r.shown_score} % weighted") if r.shown_score is not None else "n. b."
+
+    def appendix_extra(self) -> None:
+        """One chapter of the appendix per application that was assessed and has entries to list, by area (for Office by product)."""
+        b = self.b
+        letter = ord("B")
+        for app in self.doc.applications:
+            if not app.assessed:
+                continue
+            items = [i for i in sorted(app.items, key=self.sort_key) if i.display_status in self._LISTED]
+            if not items:
+                continue
+            b.begin_appendix_chapter(chr(letter), app.title)
+            letter += 1
+            name = _str(app.baseline, "name")
+            by_de, by_en = ("Anwendung", "application") if app.areas_are_products else ("Bereich", "area")
+            b.w('<p class="lead">', esc(b.l(f"Für jede offene, akzeptierte, nicht bewertbare und manuell zu prüfende Einstellung der Baseline „{name}“, geordnet nach "
+                                            f"{by_de}: Soll- und Istwert, Quelle des Werts und Umsetzung. Die Ergebnisse gehen nicht in die Bewertung des "
+                                            "Betriebssystems ein.",
+                                            f'For every open, accepted, not assessable and manual setting of the baseline "{name}", ordered by {by_en}: expected '
+                                            "and actual value, source of the value and implementation. The results do not enter the rating of the operating system.")), "</p>")
+            for area in app.areas:
+                ids = {x.upper() for x in area.item_ids}
+                members = [i for i in items if i.id.upper() in ids]
+                if not members:
+                    continue
+                for n, item in enumerate(members):
+                    if n == 0:
+                        b.w('<div class="keep"><div class="subhead">', esc(f"{area.title} ({len(members)})"), "</div>")
+                    self.appendix_entry(item)
+                    if n == 0:
+                        b.w("</div>")
+            b.end_chapter()
 
 
 def _package_kind(package_id: str) -> Optional[str]:

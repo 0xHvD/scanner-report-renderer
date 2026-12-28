@@ -41,7 +41,7 @@ def _run(args: list[str]) -> int:
     i = 0
     while i < len(args):
         arg = args[i]
-        has_value = i + 1 < len(args)
+        has_value = i + 1 < len(args) and not args[i + 1].startswith("--")
         if arg == "--output-dir" and has_value:
             i += 1
             output_dir = args[i]
@@ -66,32 +66,47 @@ def _run(args: list[str]) -> int:
         return _usage("No findings file given.")
 
     options = ReportOptions(customer, author)
+    failed = False
+    written: dict[str, str] = {}   # path without the document suffix -> the findings file it was made from
     for source in inputs:
-        # every file is read into the model of format 4.0, a file of an older layout through the legacy adapter; one render path for every scanner
-        data, violations = read_document_checked(source)
-        _warn_violations(source, violations, schema_file_for(data.source_layout))
-        report_renderer = ReportRenderer()
-        dashboard_renderer = DashboardRenderer()
-        directory = output_dir if output_dir is not None else (os.path.dirname(os.path.abspath(source)) or ".")
-        os.makedirs(directory, exist_ok=True)
-        name = os.path.basename(source)
-        stem = name[: -len("-Findings.json")] if name.lower().endswith("-findings.json") else os.path.splitext(name)[0]
+        # a file that cannot be read does not keep the others from being written
+        try:
+            _render(source, options, output_dir, parts, written)
+        except (InvalidDataError, OSError) as ex:
+            print(f"[ERROR] {ex}", file=sys.stderr)
+            failed = True
 
-        if "report" in parts:
-            report_renderer.write_to_file(data, os.path.join(directory, stem + "-Report.html"), options, ReportPart.MAIN)
-            print(f"Report written to {os.path.join(directory, stem + '-Report.html')}")
+    return 1 if failed else 0
 
-        if "appendix" in parts:
-            path = os.path.join(directory, stem + ("-Anhang.html" if data.german else "-Appendix.html"))
-            report_renderer.write_to_file(data, path, options, ReportPart.APPENDIX)
-            print(f"Technical appendix written to {path}")
 
-        if "dashboard" in parts:
-            path = os.path.join(directory, stem + "-Dashboard.html")
-            dashboard_renderer.write_to_file(data, path, options)
-            print(f"Dashboard written to {path}")
+def _render(source: str, options: ReportOptions, output_dir: Optional[str], parts: set[str], written: dict[str, str]) -> None:
+    # every file is read into the model of format 4.0, a file of an older layout through the legacy adapter; one render path for every scanner
+    data, violations = read_document_checked(source)
+    _warn_violations(source, violations, schema_file_for(data.source_layout))
+    report_renderer = ReportRenderer()
+    dashboard_renderer = DashboardRenderer()
+    directory = output_dir if output_dir is not None else (os.path.dirname(os.path.abspath(source)) or ".")
+    os.makedirs(directory, exist_ok=True)
+    name = os.path.basename(source)
+    stem = name[: -len("-Findings.json")] if name.lower().endswith("-findings.json") else os.path.splitext(name)[0]
+    target = os.path.normcase(os.path.abspath(os.path.join(directory, stem)))
+    if target in written:
+        raise InvalidDataError(f"'{source}' was skipped: its documents would overwrite those of '{written[target]}'. Use another --output-dir.")
+    written[target] = source
 
-    return 0
+    if "report" in parts:
+        report_renderer.write_to_file(data, os.path.join(directory, stem + "-Report.html"), options, ReportPart.MAIN)
+        print(f"Report written to {os.path.join(directory, stem + '-Report.html')}")
+
+    if "appendix" in parts:
+        path = os.path.join(directory, stem + ("-Anhang.html" if data.german else "-Appendix.html"))
+        report_renderer.write_to_file(data, path, options, ReportPart.APPENDIX)
+        print(f"Technical appendix written to {path}")
+
+    if "dashboard" in parts:
+        path = os.path.join(directory, stem + "-Dashboard.html")
+        dashboard_renderer.write_to_file(data, path, options)
+        print(f"Dashboard written to {path}")
 
 
 def _warn_violations(source: str, violations: list[str], schema_file: str) -> None:
